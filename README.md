@@ -1,6 +1,6 @@
-# Fani Al Gibran — Personal Portfolio
+# Al Gibran — Personal Portfolio
 
-A responsive personal portfolio for **Mochammad Fani Al Gibran**, an Informatics Engineering student at Universitas Brawijaya exploring frontend development, software engineering, and applied AI.
+A responsive personal portfolio for **Al Gibran**, an Informatics Engineering student at Universitas Brawijaya exploring frontend development, software engineering, and applied AI.
 
 The experience takes inspiration from an editorial portfolio aesthetic: oversized typography, a minimal off-white palette, a kinetic intro, an adaptive floating navigation, interactive profile and experience cards, category-based tech stack, and a scroll-driven 3D project wheel.
 
@@ -56,4 +56,4 @@ Recommended: Vercel or Netlify.
 - [LinkedIn](https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/)
 
 ---
-Designed and built by **Mochammad Fani Al Gibran**.
+Designed and built by **Al Gibran**.

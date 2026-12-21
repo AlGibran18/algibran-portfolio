@@ -56,8 +56,8 @@ function IntroScreen({ onComplete }) {
     window.setTimeout(onComplete, 250);
   };
   return <div className={'intro-screen' + (leaving ? ' is-leaving' : '')} aria-label="Portfolio introduction">
-    <div className="intro-mark">FG<span>.</span></div>
-    <div className="intro-center"><span className="intro-overline">MOCHAMMAD FANI AL GIBRAN / PORTFOLIO</span><p>{text}</p><span className="intro-progress"><i /></span></div>
+    <div className="intro-mark">AG<span>.</span></div>
+    <div className="intro-center"><span className="intro-overline">AL GIBRAN / PORTFOLIO</span><p>{text}</p><span className="intro-progress"><i /></span></div>
     <button className="intro-skip" onClick={skip}>SKIP INTRO ↗</button>
     <span className="intro-corner">INDONESIA · 2026</span>
   </div>;
@@ -70,7 +70,7 @@ function Header({ menuOpen, setMenuOpen }) {
     <nav className="header-nav header-nav-left" aria-label="Primary navigation">
       {left.map(item => <a key={item.href} href={item.href}>{item.label.toLowerCase()}</a>)}
     </nav>
-    <a className="header-monogram" href="#top" aria-label="Fani Al Gibran home">FG</a>
+    <a className="header-monogram" href="#top" aria-label="Al Gibran home">AG</a>
     <nav className="header-nav header-nav-right" aria-label="More navigation">
       {right.map(item => <a key={item.href} href={item.href}>{item.label.toLowerCase()}</a>)}
     </nav>
@@ -113,7 +113,7 @@ function AdaptiveNavigation() {
   return <div className={'adaptive-nav-position' + (visible ? ' is-visible' : '')}>
     <nav className={'adaptive-nav' + (expanded ? ' is-expanded' : '')} aria-label="Floating section navigation">
       <div className="adaptive-nav-links">{navigation.slice(0, 3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
-      <button type="button" className="adaptive-nav-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Close navigation' : 'Open navigation'}>FG</button>
+      <button type="button" className="adaptive-nav-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Close navigation' : 'Open navigation'}>AG</button>
       <div className="adaptive-nav-links">{navigation.slice(3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
     </nav>
   </div>;
@@ -122,12 +122,12 @@ function AdaptiveNavigation() {
 function Hero() {
   return <section className="hero" aria-labelledby="hero-title">
     <div className="hero-intro"><span>INFORMATICS ENGINEERING<br />STUDENT & BUILDER</span><span>BASED IN INDONESIA<br />{profile.availability.toUpperCase()}</span></div>
-    <h1 id="hero-title" className="hero-title"><span className="hero-line"><span>i’m</span><span>Fani</span></span><span className="hero-line"><span>and i</span><span>build</span></span><span className="hero-line"><span>ideas</span><span>that work.</span></span></h1>
+    <h1 id="hero-title" className="hero-title"><span className="hero-line"><span>i’m</span><span>Al Gibran</span></span><span className="hero-line"><span>and i</span><span>build</span></span><span className="hero-line"><span>ideas</span><span>that work.</span></span></h1>
     <div className="hero-bottom"><p>Exploring frontend development, software engineering, and applied AI to turn ideas into useful digital experiences.</p><a href="#contact">( LET’S CONNECT <ArrowUpRight size={14} /> )</a></div>
-    <div className="hero-art" aria-label="Abstract FG monogram artwork">
+    <div className="hero-art" aria-label="Portrait photograph of Al Gibran">
       <div className="hero-art-glow" /><div className="hero-art-orbit orbit-a" /><div className="hero-art-orbit orbit-b" /><div className="hero-art-orbit orbit-c" />
       <div className="hero-art-cross cross-a" /><div className="hero-art-cross cross-b" />
-      <div className="hero-art-monogram">F<span>G</span></div>
+      <div className="hero-art-photo"><img src="/images/al-gibran-profile.jpg" alt="Portrait of Al Gibran" /></div>
       <div className="hero-art-caption"><span>DESIGN</span><span>DEVELOP</span><span>ITERATE</span></div>
       <div className="hero-art-sticker"><Sparkles size={15} /> BUILT WITH CURIOSITY</div>
       <div className="hero-art-coordinate">07° 57' S / 112° 37' E</div>
@@ -148,8 +148,8 @@ function ProfileCard() {
   const reset = () => setTilt({ x: 0, y: 0 });
   return <div className="profile-card-wrap reveal">
     <div ref={cardRef} className="profile-card" onPointerMove={move} onPointerLeave={reset} style={{ transform: 'rotateX(' + tilt.x + 'deg) rotateY(' + tilt.y + 'deg)' }}>
-      <div className="profile-card-noise" /><div className="profile-card-top"><span>PERSONAL PROFILE</span><span>FG / 01</span></div>
-      <div className="profile-card-center"><div className="profile-card-orbit" /><div className="profile-card-initials">FG</div><span className="profile-card-coordinate">INFORMATICS / UB</span></div>
+      <div className="profile-card-noise" /><div className="profile-card-top"><span>PERSONAL PROFILE</span><span>AG / 01</span></div>
+      <div className="profile-card-center"><div className="profile-card-orbit" /><div className="profile-card-photo"><img src="/images/al-gibran-profile.jpg" alt="Al Gibran" /></div><span className="profile-card-coordinate">INFORMATICS / UB</span></div>
       <div className="profile-card-bottom"><div><small>NAME</small><strong>{profile.name}</strong></div><div><small>FOCUS</small><strong>FRONTEND · AI / ML</strong></div><div className="profile-card-stamp">OPEN<br />TO GROW</div></div>
     </div>
     <div className="profile-card-caption"><span>FIG. 01 — A LITTLE INTRODUCTION</span><span>HOVER TO INTERACT ↗</span></div>
@@ -268,7 +268,7 @@ function WorkWheel() {
               </button>;
             })}
           </div>
-          <div className="work-wheel-center"><span>FG</span></div>
+          <div className="work-wheel-center"><span>AG</span></div>
           <div className="work-wheel-caption"><small>NOW EXPLORING / 0{activeIndex + 1}</small><strong>{activeProject.title}</strong><span>{activeProject.subtitle}</span></div>
         </div>
         <div className="work-index"><div className="work-index-list">{projects.map((project, index) => <button key={project.number} className={index === activeIndex ? 'is-active' : ''} onClick={() => jumpTo(index)}><span>{project.number}</span>{project.title}</button>)}</div><div className="work-progress"><span style={{ transform: 'scaleX(' + Math.max(0.025, progress) + ')' }} /></div></div>
@@ -281,7 +281,7 @@ function WorkWheel() {
 function Contact() {
   return <section className="contact-section" id="contact">
     <div className="contact-topline"><span>HAVE AN IDEA IN MIND?</span><span>LET’S BUILD SOMETHING MEANINGFUL</span></div>
-    <div className="contact-orb" aria-hidden="true"><div /><div /><div /><span>FG</span></div>
+    <div className="contact-orb" aria-hidden="true"><div /><div /><div /><span>AG</span></div>
     <div className="contact-main"><p className="contact-eyebrow">THE NEXT CHAPTER STARTS WITH A CONVERSATION</p><h2><span>Ready</span> <span>to</span><br /><span>make something</span><br /><em>good?</em></h2><p className="contact-description">I am open to internship opportunities, collaborations, and conversations about building useful digital products.</p>
       <div className="contact-actions"><a className="contact-primary" href={profile.linkedin} target="_blank" rel="noreferrer">LET’S CONNECT <ArrowUpRight size={17} /></a><a className="contact-social" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github /></a><a className="contact-social" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin /></a></div>
     </div>
@@ -289,7 +289,7 @@ function Contact() {
 }
 
 function Footer() {
-  return <footer className="footer"><a className="footer-name" href="#top">Fani<span>.</span></a><div className="footer-bottom"><span>FRONTEND / SOFTWARE / AI & ML</span><span>DESIGNED & BUILT BY {profile.name.toUpperCase()}</span><span>© {new Date().getFullYear()}</span></div></footer>;
+  return <footer className="footer"><a className="footer-name" href="#top">Al Gibran<span>.</span></a><div className="footer-bottom"><span>FRONTEND / SOFTWARE / AI & ML</span><span>DESIGNED & BUILT BY {profile.name.toUpperCase()}</span><span>© {new Date().getFullYear()}</span></div></footer>;
 }
 
 export default function App() {
