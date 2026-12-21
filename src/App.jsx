@@ -8,6 +8,34 @@ import { experiences, navigation, profile, projects, skillGroups } from './data/
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
+function ReadingProgress() {
+  const barRef = useRef(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const root = document.documentElement;
+      const range = root.scrollHeight - window.innerHeight;
+      const progress = range > 0 ? clamp(window.scrollY / range, 0, 1) : 0;
+      if (barRef.current) barRef.current.style.transform = 'scaleX(' + progress + ')';
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+    return () => {
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  return <div className="reading-progress" aria-hidden="true"><span ref={barRef} /></div>;
+}
+
 function IntroScreen({ onComplete }) {
   const [text, setText] = useState('Glad you made it here.');
   const [leaving, setLeaving] = useState(false);
@@ -58,7 +86,7 @@ function IntroScreen({ onComplete }) {
   return <div className={'intro-screen' + (leaving ? ' is-leaving' : '')} aria-label="Portfolio introduction">
     <div className="intro-mark">AG<span>.</span></div>
     <div className="intro-center"><span className="intro-overline">AL GIBRAN / PORTFOLIO</span><p>{text}</p><span className="intro-progress"><i /></span></div>
-    <button className="intro-skip" onClick={skip}>SKIP INTRO ↗</button>
+    <button type="button" className="intro-skip" onClick={skip}>SKIP INTRO ↗</button>
     <span className="intro-corner">INDONESIA · 2026</span>
   </div>;
 }
@@ -66,6 +94,18 @@ function IntroScreen({ onComplete }) {
 function Header({ menuOpen, setMenuOpen }) {
   const left = navigation.slice(0, 3);
   const right = navigation.slice(3);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const closeOnEscape = event => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        document.querySelector('.header-menu-button')?.focus();
+      }
+    };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [menuOpen, setMenuOpen]);
+
   return <header className="header" id="top">
     <nav className="header-nav header-nav-left" aria-label="Primary navigation">
       {left.map(item => <a key={item.href} href={item.href}>{item.label.toLowerCase()}</a>)}
@@ -74,7 +114,7 @@ function Header({ menuOpen, setMenuOpen }) {
     <nav className="header-nav header-nav-right" aria-label="More navigation">
       {right.map(item => <a key={item.href} href={item.href}>{item.label.toLowerCase()}</a>)}
     </nav>
-    <button className="header-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
+    <button type="button" className="header-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
     <div className={'mobile-menu' + (menuOpen ? ' is-open' : '')} inert={!menuOpen} aria-hidden={!menuOpen}>
       {navigation.map((item, index) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}><small>0{index + 1}</small>{item.label}</a>)}
     </div>
@@ -112,9 +152,9 @@ function AdaptiveNavigation() {
   }, [expanded]);
   return <div className={'adaptive-nav-position' + (visible ? ' is-visible' : '')}>
     <nav className={'adaptive-nav' + (expanded ? ' is-expanded' : '')} aria-label="Floating section navigation">
-      <div className="adaptive-nav-links">{navigation.slice(0, 3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
+      <div className="adaptive-nav-links">{navigation.slice(0, 3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} aria-current={active === item.href.slice(1) ? 'location' : undefined} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
       <button type="button" className="adaptive-nav-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Close navigation' : 'Open navigation'}>AG</button>
-      <div className="adaptive-nav-links">{navigation.slice(3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
+      <div className="adaptive-nav-links">{navigation.slice(3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} aria-current={active === item.href.slice(1) ? 'location' : undefined} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
     </nav>
   </div>;
 }
@@ -123,7 +163,7 @@ function Hero() {
   return <section className="hero" aria-labelledby="hero-title">
     <div className="hero-intro"><span>INFORMATICS ENGINEERING<br />STUDENT & BUILDER</span><span>BASED IN INDONESIA<br />{profile.availability.toUpperCase()}</span></div>
     <h1 id="hero-title" className="hero-title"><span className="hero-line"><span>i’m</span><span>Al Gibran</span></span><span className="hero-line"><span>and i</span><span>build</span></span><span className="hero-line"><span>ideas</span><span>that work.</span></span></h1>
-    <div className="hero-bottom"><p>Exploring frontend development, software engineering, and applied AI to turn ideas into useful digital experiences.</p><a href="#contact">( LET’S CONNECT <ArrowUpRight size={14} /> )</a></div>
+    <div className="hero-bottom"><p>I build responsive web experiences with thoughtful interactions, while exploring software engineering and applied AI through hands-on projects.</p><a href="#contact">( LET’S CONNECT <ArrowUpRight size={14} /> )</a></div>
     <div className="hero-art" aria-label="Portrait photograph of Al Gibran">
       <div className="hero-art-glow" /><div className="hero-art-orbit orbit-a" /><div className="hero-art-orbit orbit-b" /><div className="hero-art-orbit orbit-c" />
       <div className="hero-art-cross cross-a" /><div className="hero-art-cross cross-b" />
@@ -140,6 +180,8 @@ function ProfileCard() {
   const cardRef = useRef(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const move = event => {
+    if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
@@ -169,18 +211,18 @@ function About() {
       <div className="about-focus"><span className="about-focus-label">AREAS I’M EXPLORING</span>
         {profile.focus.map((item, index) => <div className="focus-row" key={item}><span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={16} /></div>)}
       </div>
-      <a className="inline-link" href={profile.linkedin} target="_blank" rel="noreferrer">MORE ABOUT ME ON LINKEDIN <ArrowUpRight size={15} /></a>
+      <a className="inline-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">MORE ABOUT ME ON LINKEDIN <ArrowUpRight size={15} /></a>
     </div></div>
   </section>;
 }
 
 function Experience() {
   const trackRef = useRef(null);
-  const scroll = direction => trackRef.current?.scrollBy({ left: direction * 360, behavior: 'smooth' });
+  const scroll = direction => trackRef.current?.scrollBy({ left: direction * 360, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   return <section className="experience-section" id="experience">
     <SectionHeading number="02" eyebrow="THE JOURNEY SO FAR" title={<>Beyond<br /><span>the code.</span></>} description="Education, communities, and experiences that continue to shape how I work." />
-    <div className="experience-toolbar"><span>SELECTED EXPERIENCES / 02</span><div><button onClick={() => scroll(-1)} aria-label="Previous experience"><ArrowLeft /></button><button onClick={() => scroll(1)} aria-label="Next experience"><ArrowRight /></button></div></div>
-    <div className="experience-track" ref={trackRef}>
+    <div className="experience-toolbar"><span>SELECTED EXPERIENCES / 02</span><div><button type="button" onClick={() => scroll(-1)} aria-label="Previous experience"><ArrowLeft /></button><button type="button" onClick={() => scroll(1)} aria-label="Next experience"><ArrowRight /></button></div></div>
+    <div className="experience-track" ref={trackRef} role="region" aria-label="Education and organizational experience" tabIndex={0}>
       {experiences.map((item, index) => <article className="experience-card" key={item.number}>
         <div className="experience-card-top"><span>{item.eyebrow}</span><span>{item.number} / 0{experiences.length}</span></div>
         <div className="experience-card-icon">{item.icon === 'education' ? <GraduationCap /> : <Users />}</div>
@@ -249,11 +291,11 @@ function ProjectModal({ project, onClose }) {
   return <div className="project-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <article ref={dialogRef} className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
       <div className="project-modal-top"><span>PROJECT / {project.number}</span><button onClick={onClose} aria-label="Close project details"><X /></button></div>
-      <span className="project-modal-category">{project.category}</span><h3 id="project-modal-title">{project.title}</h3><p className="project-modal-subtitle">{project.subtitle}</p><p id="project-modal-description" className="project-modal-description">{project.description}</p>
+      <span className="project-modal-category">{project.category}</span><h3 id="project-modal-title">{project.title}</h3><span className="project-modal-status">{project.status}</span><p className="project-modal-subtitle">{project.subtitle}</p><p id="project-modal-description" className="project-modal-description">{project.description}</p>
       <div className="project-modal-focus"><small>PROJECT FOCUS</small><p>{project.focus}</p></div>
       <div className="project-modal-focus"><small>KEY DETAILS</small><ul>{project.details.map(detail => <li key={detail}>{detail}</li>)}</ul></div>
       <div className="project-tags">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
-      <a className="project-modal-link" href={project.href} target="_blank" rel="noreferrer">OPEN GITHUB REPOSITORY <ArrowUpRight size={16} /></a>
+      <a className="project-modal-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={'Open ' + project.title + ' GitHub repository in a new tab'}>OPEN GITHUB REPOSITORY <ArrowUpRight size={16} /></a>
     </article>
   </div>;
 }
@@ -286,7 +328,7 @@ function WorkWheel() {
     if (!section) return;
     const maxScroll = section.offsetHeight - window.innerHeight;
     const target = section.getBoundingClientRect().top + window.scrollY + maxScroll * (index / (projects.length - 1));
-    window.scrollTo({ top: target, behavior: 'smooth' });
+    window.scrollTo({ top: target, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
   return <>
     <section className="work-section" id="work" ref={sectionRef}>
@@ -298,7 +340,7 @@ function WorkWheel() {
               const angle = index * 360 / projects.length;
               const distance = Math.abs(index - activeIndex);
               return <button type="button" className={'work-wheel-card ' + project.theme + (index === activeIndex ? ' is-active' : '')} key={project.number} style={{ transform: 'translate(-50%, -50%) rotateY(' + angle + 'deg) translateZ(' + radius + 'px)', opacity: distance === 0 ? 1 : 0.72, zIndex: index === activeIndex ? 5 : 1 }} onClick={() => index === activeIndex ? setModal(project) : jumpTo(index)} aria-label={index === activeIndex ? 'Open details for ' + project.title : 'Select ' + project.title + ' project'} aria-pressed={index === activeIndex}>
-                <span className="wheel-card-index">{project.number} / 05</span><span className="wheel-card-art"><i /><b>{project.theme === 'machineguard' ? 'MG' : project.theme === 'airquality' ? 'PM2.5' : project.theme === 'satria' ? 'SG' : project.theme === 'panenku' ? 'PK' : 'CV'}</b><small>{project.category}</small></span><span className="wheel-card-bottom"><strong>{project.title}</strong><small>{index === activeIndex ? 'CLICK TO EXPLORE ↗' : 'SCROLL TO SELECT'}</small></span>
+                <span className="wheel-card-index">{project.number} / {String(projects.length).padStart(2, '0')}</span><span className="wheel-card-art"><i /><b>{project.theme === 'machineguard' ? 'MG' : project.theme === 'airquality' ? 'PM2.5' : project.theme === 'satria' ? 'SG' : project.theme === 'panenku' ? 'PK' : 'CV'}</b><small>{project.category}</small></span><span className="wheel-card-bottom"><strong>{project.title}</strong><small>{index === activeIndex ? 'CLICK TO EXPLORE ↗' : 'SCROLL TO SELECT'}</small></span>
               </button>;
             })}
           </div>
@@ -317,13 +359,13 @@ function Contact() {
     <div className="contact-topline"><span>HAVE AN IDEA IN MIND?</span><span>LET’S BUILD SOMETHING MEANINGFUL</span></div>
     <div className="contact-orb" aria-hidden="true"><div /><div /><div /><span>AG</span></div>
     <div className="contact-main"><p className="contact-eyebrow">THE NEXT CHAPTER STARTS WITH A CONVERSATION</p><h2><span>Ready</span> <span>to</span><br /><span>make something</span><br /><em>good?</em></h2><p className="contact-description">I am open to internship opportunities, collaborations, and conversations about building useful digital products.</p>
-      <div className="contact-actions"><a className="contact-primary" href={profile.linkedin} target="_blank" rel="noreferrer">LET’S CONNECT <ArrowUpRight size={17} /></a><a className="contact-social" href={profile.github} target="_blank" rel="noreferrer" aria-label="GitHub"><Github /></a><a className="contact-social" href={profile.linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn"><Linkedin /></a></div>
+      <div className="contact-actions"><a className="contact-primary" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LET’S CONNECT <ArrowUpRight size={17} /></a><a className="contact-social" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github /></a><a className="contact-social" href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin /></a></div>
     </div>
   </section>;
 }
 
 function Footer() {
-  return <footer className="footer"><a className="footer-name" href="#top">Al Gibran<span>.</span></a><div className="footer-bottom"><span>FRONTEND / SOFTWARE / AI & ML</span><span>DESIGNED & BUILT BY {profile.name.toUpperCase()}</span><span>© {new Date().getFullYear()}</span></div></footer>;
+  return <footer className="footer"><a className="footer-name" href="#top">Al Gibran<span>.</span></a><div className="footer-bottom"><span>FRONTEND / SOFTWARE / AI & ML</span><span>DESIGNED & BUILT BY {profile.name.toUpperCase()}</span><span>© {new Date().getFullYear()}</span><a className="back-to-top" href="#top">BACK TO TOP <ArrowUpRight size={13} /></a></div></footer>;
 }
 
 export default function App() {
@@ -358,11 +400,13 @@ export default function App() {
 
 
   return <div className="portfolio-app">
+    <ReadingProgress />
     {!introDone && <IntroScreen onComplete={finishIntro} />}
     <div className={'site-frame' + (introDone ? ' is-ready' : '')} inert={!introDone}>
+      <a className="skip-to-content" href="#main-content">SKIP TO CONTENT</a>
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <AdaptiveNavigation />
-      <main><Hero /><About /><Experience /><TechStack /><WorkWheel /><Contact /></main>
+      <main id="main-content" tabIndex={-1}><Hero /><About /><Experience /><TechStack /><WorkWheel /><Contact /></main>
       <Footer />
     </div>
   </div>;
