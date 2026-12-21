@@ -1,6 +1,8 @@
 # Fani Al Gibran — Personal Portfolio
 
-A personal portfolio website for **Mochammad Fani Al Gibran**, an Informatics Engineering student interested in frontend development and thoughtful digital experiences.
+A responsive personal portfolio for **Mochammad Fani Al Gibran**, an Informatics Engineering student at Universitas Brawijaya exploring frontend development, software engineering, and applied AI.
+
+The experience takes inspiration from an editorial portfolio aesthetic: oversized typography, a minimal off-white palette, a kinetic intro, an adaptive floating navigation, interactive profile and experience cards, category-based tech stack, and a scroll-driven 3D project wheel.
 
 ## Tech stack
 - React
@@ -39,10 +41,10 @@ algibran-portfolio/
         └── portfolio.js
 ```
 
-## Customization
-- Update profile, experience, skills, and projects in `src/data/portfolio.js`.
-- Update components in `src/App.jsx`.
-- Update design tokens, layout, and responsive breakpoints in `src/styles.css`.
+## Customize the content
+- Update profile, education, experience, skills, and projects in `src/data/portfolio.js`.
+- Update React components and interactions in `src/App.jsx`.
+- Update visual tokens, animation, layout, and responsive behavior in `src/styles.css`.
 
 ## Deployment
 Recommended: Vercel or Netlify.
