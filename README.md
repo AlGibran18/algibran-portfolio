@@ -1,6 +1,6 @@
-# Al Gibran — Personal Portfolio
+# Gibran — Personal Portfolio
 
-A responsive personal portfolio for **Al Gibran**, an Informatics Engineering student at Universitas Brawijaya exploring frontend development, software engineering, and applied AI.
+A responsive personal portfolio for **Gibran**, an Informatics Engineering student at Universitas Brawijaya exploring frontend development, software engineering, and applied AI.
 
 The experience takes inspiration from an editorial portfolio aesthetic: oversized typography, a minimal off-white palette, a kinetic intro, adaptive floating navigation, interactive profile and experience cards, category-based tech stack, and a scroll-driven 3D project wheel.
 
@@ -37,7 +37,7 @@ algibran-portfolio/
 ├── public/
 │   ├── favicon.svg
 │   └── images/
-│       └── al-gibran-profile.jpg
+│       └── gibran-profile.jpg
 ├── vite.config.js
 └── src/
     ├── App.jsx
@@ -51,7 +51,7 @@ algibran-portfolio/
 - Update profile, education, experience, skills, and projects in `src/data/portfolio.js`.
 - Update React components and interactions in `src/App.jsx`.
 - Update visual tokens, animation, layout, and responsive behavior in `src/styles.css`.
-- Replace the portrait at `public/images/al-gibran-profile.jpg` to update the hero and profile card image.
+- Replace the portrait at `public/images/gibran-profile.jpg` to update the hero and profile card image.
 - Update the SVG mark at `public/favicon.svg` to change the browser tab icon.
 
 ## Deployment
@@ -64,4 +64,4 @@ Recommended: Vercel or Netlify.
 - [LinkedIn](https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/)
 
 ---
-Designed and built by **Al Gibran**.
+Designed and built by **Gibran**.

@@ -1,7 +1,7 @@
 export const profile = {
-  name: 'Al Gibran',
-  shortName: 'Al Gibran',
-  monogram: 'AG',
+  name: 'Gibran',
+  shortName: 'Gibran',
+  monogram: 'G',
   headline: 'Informatics Engineering Student at Universitas Brawijaya | Frontend Development & Applied AI',
   role: 'Informatics Engineering Student · Frontend Development Focus',
   focus: ['Frontend Development', 'Software Engineering', 'AI & Machine Learning'],
