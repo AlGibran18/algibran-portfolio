@@ -2,7 +2,9 @@
 
 A responsive personal portfolio for **Al Gibran**, an Informatics Engineering student at Universitas Brawijaya exploring frontend development, software engineering, and applied AI.
 
-The experience takes inspiration from an editorial portfolio aesthetic: oversized typography, a minimal off-white palette, a kinetic intro, an adaptive floating navigation, interactive profile and experience cards, category-based tech stack, and a scroll-driven 3D project wheel.
+The experience takes inspiration from an editorial portfolio aesthetic: oversized typography, a minimal off-white palette, a kinetic intro, adaptive floating navigation, interactive profile and experience cards, category-based tech stack, and a scroll-driven 3D project wheel.
+
+The interface also includes scroll-reveal transitions, keyboard-accessible project details, responsive navigation, reduced-motion support, and a portrait asset optimized for the hero and profile card.
 
 ## Tech stack
 - React
@@ -45,6 +47,7 @@ algibran-portfolio/
 - Update profile, education, experience, skills, and projects in `src/data/portfolio.js`.
 - Update React components and interactions in `src/App.jsx`.
 - Update visual tokens, animation, layout, and responsive behavior in `src/styles.css`.
+- Replace the portrait at `public/images/al-gibran-profile.jpg` to update the hero and profile card image.
 
 ## Deployment
 Recommended: Vercel or Netlify.

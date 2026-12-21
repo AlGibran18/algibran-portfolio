@@ -75,7 +75,7 @@ function Header({ menuOpen, setMenuOpen }) {
       {right.map(item => <a key={item.href} href={item.href}>{item.label.toLowerCase()}</a>)}
     </nav>
     <button className="header-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
-    <div className={'mobile-menu' + (menuOpen ? ' is-open' : '')}>
+    <div className={'mobile-menu' + (menuOpen ? ' is-open' : '')} inert={!menuOpen} aria-hidden={!menuOpen}>
       {navigation.map((item, index) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}><small>0{index + 1}</small>{item.label}</a>)}
     </div>
   </header>;
@@ -127,7 +127,7 @@ function Hero() {
     <div className="hero-art" aria-label="Portrait photograph of Al Gibran">
       <div className="hero-art-glow" /><div className="hero-art-orbit orbit-a" /><div className="hero-art-orbit orbit-b" /><div className="hero-art-orbit orbit-c" />
       <div className="hero-art-cross cross-a" /><div className="hero-art-cross cross-b" />
-      <div className="hero-art-photo"><img src="/images/al-gibran-profile.jpg" alt="Portrait of Al Gibran" /></div>
+      <div className="hero-art-photo"><img src="/images/al-gibran-profile.jpg" alt="Portrait of Al Gibran" loading="eager" fetchPriority="high" decoding="async" /></div>
       <div className="hero-art-caption"><span>DESIGN</span><span>DEVELOP</span><span>ITERATE</span></div>
       <div className="hero-art-sticker"><Sparkles size={15} /> BUILT WITH CURIOSITY</div>
       <div className="hero-art-coordinate">07° 57' S / 112° 37' E</div>
@@ -149,7 +149,7 @@ function ProfileCard() {
   return <div className="profile-card-wrap reveal">
     <div ref={cardRef} className="profile-card" onPointerMove={move} onPointerLeave={reset} style={{ transform: 'rotateX(' + tilt.x + 'deg) rotateY(' + tilt.y + 'deg)' }}>
       <div className="profile-card-noise" /><div className="profile-card-top"><span>PERSONAL PROFILE</span><span>AG / 01</span></div>
-      <div className="profile-card-center"><div className="profile-card-orbit" /><div className="profile-card-photo"><img src="/images/al-gibran-profile.jpg" alt="Al Gibran" /></div><span className="profile-card-coordinate">INFORMATICS / UB</span></div>
+      <div className="profile-card-center"><div className="profile-card-orbit" /><div className="profile-card-photo"><img src="/images/al-gibran-profile.jpg" alt="Al Gibran" loading="lazy" decoding="async" /></div><span className="profile-card-coordinate">INFORMATICS / UB</span></div>
       <div className="profile-card-bottom"><div><small>NAME</small><strong>{profile.name}</strong></div><div><small>FOCUS</small><strong>FRONTEND · AI / ML</strong></div><div className="profile-card-stamp">OPEN<br />TO GROW</div></div>
     </div>
     <div className="profile-card-caption"><span>FIG. 01 — A LITTLE INTRODUCTION</span><span>HOVER TO INTERACT ↗</span></div>
@@ -199,23 +199,57 @@ function TechStack() {
   return <section className="tech-section" id="tech-stack">
     <SectionHeading number="03" eyebrow="TOOLS OF THE TRADE" title={<>The stack behind<br /><span>the ideas.</span></>} description="Technologies and practices I have explored across coursework and projects." />
     <div className="tech-layout">
-      <div className="tech-tabs">{skillGroups.map((item, index) => <button key={item.label} className={active === index ? 'is-active' : ''} onClick={() => setActive(index)}><span>0{index + 1}</span>{item.label}<ArrowUpRight size={15} /></button>)}</div>
+      <div className="tech-tabs" role="group" aria-label="Technology categories">{skillGroups.map((item, index) => <button key={item.label} type="button" aria-pressed={active === index} className={active === index ? 'is-active' : ''} onClick={() => setActive(index)}><span>0{index + 1}</span>{item.label}<ArrowUpRight size={15} /></button>)}</div>
       <div className="tech-panel" key={group.label}><div className="tech-panel-top"><span>SKILL SET / 0{active + 1}</span><Code2 size={18} /></div><h3>{group.label}</h3><p>{group.description}</p><div className="tech-pills">{group.skills.map((skill, index) => <span key={skill} style={{ '--pill-index': index }}>{skill}</span>)}</div><div className="tech-panel-foot"><span>{String(group.skills.length).padStart(2, '0')} TECHNOLOGIES</span><span>LEARNING BY BUILDING ✳</span></div></div>
     </div>
   </section>;
 }
 
 function ProjectModal({ project, onClose }) {
+  const dialogRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
   useEffect(() => {
-    const close = event => { if (event.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', close);
+    const previousFocus = document.activeElement;
+    const dialog = dialogRef.current;
+    const closeButton = dialog?.querySelector('button');
+    closeButton?.focus();
+
+    const handleKeyDown = event => {
+      if (event.key === 'Escape') {
+        onCloseRef.current();
+        return;
+      }
+      if (event.key !== 'Tab' || !dialog) return;
+
+      const focusable = [...dialog.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter(element => !element.hasAttribute('hidden'));
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
     document.body.classList.add('modal-open');
-    return () => { document.removeEventListener('keydown', close); document.body.classList.remove('modal-open'); };
-  }, [onClose]);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.classList.remove('modal-open');
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, []);
+
   return <div className="project-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <article className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title">
+    <article ref={dialogRef} className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
       <div className="project-modal-top"><span>PROJECT / {project.number}</span><button onClick={onClose} aria-label="Close project details"><X /></button></div>
-      <span className="project-modal-category">{project.category}</span><h3 id="project-modal-title">{project.title}</h3><p className="project-modal-subtitle">{project.subtitle}</p><p className="project-modal-description">{project.description}</p>
+      <span className="project-modal-category">{project.category}</span><h3 id="project-modal-title">{project.title}</h3><p className="project-modal-subtitle">{project.subtitle}</p><p id="project-modal-description" className="project-modal-description">{project.description}</p>
       <div className="project-modal-focus"><small>PROJECT FOCUS</small><p>{project.focus}</p></div>
       <div className="project-modal-focus"><small>KEY DETAILS</small><ul>{project.details.map(detail => <li key={detail}>{detail}</li>)}</ul></div>
       <div className="project-tags">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
@@ -263,7 +297,7 @@ function WorkWheel() {
             {projects.map((project, index) => {
               const angle = index * 360 / projects.length;
               const distance = Math.abs(index - activeIndex);
-              return <button type="button" className={'work-wheel-card ' + project.theme + (index === activeIndex ? ' is-active' : '')} key={project.number} style={{ transform: 'translate(-50%, -50%) rotateY(' + angle + 'deg) translateZ(' + radius + 'px)', opacity: distance === 0 ? 1 : 0.72, zIndex: index === activeIndex ? 5 : 1 }} onClick={() => index === activeIndex && setModal(project)} aria-label={'Open details for ' + project.title}>
+              return <button type="button" className={'work-wheel-card ' + project.theme + (index === activeIndex ? ' is-active' : '')} key={project.number} style={{ transform: 'translate(-50%, -50%) rotateY(' + angle + 'deg) translateZ(' + radius + 'px)', opacity: distance === 0 ? 1 : 0.72, zIndex: index === activeIndex ? 5 : 1 }} onClick={() => index === activeIndex ? setModal(project) : jumpTo(index)} aria-label={index === activeIndex ? 'Open details for ' + project.title : 'Select ' + project.title + ' project'} aria-pressed={index === activeIndex}>
                 <span className="wheel-card-index">{project.number} / 05</span><span className="wheel-card-art"><i /><b>{project.theme === 'machineguard' ? 'MG' : project.theme === 'airquality' ? 'PM2.5' : project.theme === 'satria' ? 'SG' : project.theme === 'panenku' ? 'PK' : 'CV'}</b><small>{project.category}</small></span><span className="wheel-card-bottom"><strong>{project.title}</strong><small>{index === activeIndex ? 'CLICK TO EXPLORE ↗' : 'SCROLL TO SELECT'}</small></span>
               </button>;
             })}
@@ -300,6 +334,29 @@ export default function App() {
     document.documentElement.classList.toggle('intro-active', !introDone);
     return () => document.documentElement.classList.remove('intro-active');
   }, [introDone]);
+  useEffect(() => {
+    const items = document.querySelectorAll('.reveal');
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (reducedMotion || !('IntersectionObserver' in window)) {
+      items.forEach(item => item.classList.add('is-visible'));
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -48px 0px' });
+
+    items.forEach(item => observer.observe(item));
+    return () => observer.disconnect();
+  }, []);
+
+
   return <div className="portfolio-app">
     {!introDone && <IntroScreen onComplete={finishIntro} />}
     <div className={'site-frame' + (introDone ? ' is-ready' : '')} inert={!introDone}>
