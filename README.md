@@ -14,12 +14,12 @@ The interface also includes scroll-reveal transitions, a reading-progress indica
 - Lucide React
 
 ## Getting started
-Requirements: Node.js 18+ and npm.
+Requirements: Node.js 22+ and npm.
 
 ```bash
 git clone https://github.com/AlGibran18/algibran-portfolio.git
 cd algibran-portfolio
-npm install
+npm ci
 npm run dev
 ```
 
@@ -52,7 +52,7 @@ algibran-portfolio/
 - Update profile, education, experience, skills, and projects in `src/data/portfolio.js`.
 - Update React components and interactions in `src/App.jsx`.
 - Update visual tokens, animation, layout, and responsive behavior in `src/styles.css`.
-- Replace the portrait at `public/images/gibran-profile.jpg` to update the hero and profile card image.
+- Replace the original portrait and regenerate the 320, 640, and 1024 pixel WebP variants in `public/images/`.
 - Update the SVG mark at `public/favicon.svg` to change the browser tab icon.
 
 ## Project case studies
@@ -62,9 +62,14 @@ Each entry in `src/data/portfolio.js` has a summary, project type, role, and str
 Project previews use repository assets, original gameplay captures, an original course design diagram, and charts derived from published experiment data. The image captions document their provenance. Jakarta PM2.5 results use simulated data, Panenku's current implementation is linked through its integration branch, and CountVision is presented as a review of the original team's published work.
 
 ## Deployment
-Recommended: Vercel or Netlify.
+The repository includes Vercel and Netlify build configuration.
 - Build command: `npm run build`
 - Output directory: `dist`
+- Import the GitHub repository into either provider and select `main` as the production branch.
+- The build discovers the production origin from Vercel or Netlify. Set the optional public `SITE_URL` environment variable if a custom origin is preferred, then rebuild. The production build generates absolute canonical and social image URLs and a sitemap. Preview builds receive a noindex directive.
+- For a local build without a production origin, the canonical URL and sitemap are omitted. The social preview asset remains available at `/images/social-preview.jpg`.
+
+The original JPG project evidence remains available through full-size links; display versions use optimized WebP when available. Fonts are self-hosted WOFF2 files from Fontsource. Their SIL Open Font License texts are included in `public/licenses/`.
 
 ## Links
 - [GitHub](https://github.com/AlGibran18)

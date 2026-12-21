@@ -299,6 +299,7 @@ export const projects = [
     theme: 'satria',
     preview: {
       image: '/images/projects/satria-gameplay.jpg',
+      displayImage: '/images/projects/satria-gameplay.webp',
       alt: 'Original third-person Godot gameplay screenshot showing a firefighter, observation post, support crew, and flames in a simulated forest',
       width: 1600,
       height: 818,
@@ -354,6 +355,7 @@ export const projects = [
       gallery: [
         {
           image: '/images/projects/satria-posko.jpg',
+          displayImage: '/images/projects/satria-posko.webp',
           alt: 'Original before and after comparison of the observation post materials and environment in the Satria Gambut game',
           width: 1600,
           height: 490,
@@ -460,6 +462,7 @@ export const projects = [
       gallery: [
         {
           image: '/images/projects/panenku-checkout-diagram.jpg',
+          displayImage: '/images/projects/panenku-checkout-diagram.webp',
           alt: 'Original Panenku checkout and atomic stock reservation flowchart: validations, signed total review, database locks, stock checks, commit or rollback, and post-checkout transitions',
           width: 4236,
           height: 3684,
@@ -509,6 +512,7 @@ export const projects = [
     theme: 'countvision',
     preview: {
       image: '/images/projects/countvision-demo.jpg',
+      displayImage: '/images/projects/countvision-demo.webp',
       alt: 'Team repository demo output showing grapes detected with YOLO bounding boxes and confidence scores',
       width: 768,
       height: 1079,

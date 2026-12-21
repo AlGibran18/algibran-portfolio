@@ -66,17 +66,17 @@ function IntroScreen({ onComplete }) {
       timer.current = window.setTimeout(() => finish(0), 0);
     } else {
       const tick = () => {
-        const progress = clamp((performance.now() - started) / 1250, 0, 1);
+        const progress = clamp((performance.now() - started) / 650, 0, 1);
         const revealed = Math.floor(progress * phrase.length);
         setText(phrase.split('').map((char, index) => {
           if (char === ' ' || index < revealed) return char;
           return chars[Math.floor(Math.random() * chars.length)];
         }).join(''));
         if (progress < 1) frame.current = requestAnimationFrame(tick);
-        else timer.current = window.setTimeout(() => finish(650), 350);
+        else timer.current = window.setTimeout(() => finish(240), 90);
       };
       frame.current = requestAnimationFrame(tick);
-      fallback.current = window.setTimeout(() => finish(500), 5000);
+      fallback.current = window.setTimeout(() => finish(240), 2500);
     }
 
     return () => {
@@ -86,7 +86,7 @@ function IntroScreen({ onComplete }) {
     };
   }, [finish, phrase]);
 
-  const skip = () => finish(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
+  const skip = () => finish(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240);
 
   return <div className={'intro-screen' + (leaving ? ' is-leaving' : '')} aria-label="Portfolio introduction">
     <div className="intro-mark">G<span>.</span></div>
@@ -117,7 +117,7 @@ function Header({ menuOpen, setMenuOpen }) {
   }, [menuOpen, setMenuOpen]);
 
   return <header className="header" id="top">
-    <a className="header-monogram" href="#top" aria-label="Gibran home">
+    <a className="header-monogram" href="#top">
       <span className="brand-mark" aria-hidden="true">G<span>.</span></span>
       <span className="brand-name">Gibran<span>.</span></span>
     </a>
@@ -201,7 +201,9 @@ function ProfilePortrait({ eager = false }) {
   if (failed) return <span className="portrait-fallback" role="img" aria-label="Gibran monogram">G.</span>;
 
   return <img
-    src="/images/gibran-profile.jpg"
+    src={eager ? "/images/gibran-profile-640.webp" : "/images/gibran-profile-320.webp"}
+    srcSet={eager ? "/images/gibran-profile-320.webp 320w, /images/gibran-profile-640.webp 640w, /images/gibran-profile-1024.webp 1024w" : undefined}
+    sizes={eager ? "(max-width: 480px) 80vw, (max-width: 700px) 404px, (max-width: 850px) 43vw, 494px" : undefined}
     alt="Portrait of Gibran"
     width="1024"
     height="1536"
@@ -244,18 +246,49 @@ function Hero() {
 
 function ProfileCard() {
   const cardRef = useRef(null);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const frameRef = useRef(0);
+  const pointerRef = useRef(null);
+
+  const reset = useCallback(() => {
+    cancelAnimationFrame(frameRef.current);
+    frameRef.current = 0;
+    pointerRef.current = null;
+    cardRef.current?.style.removeProperty('--profile-tilt-x');
+    cardRef.current?.style.removeProperty('--profile-tilt-y');
+  }, []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const resetOnPreference = () => { if (reduced.matches) reset(); };
+    reduced.addEventListener('change', resetOnPreference);
+    return () => {
+      reduced.removeEventListener('change', resetOnPreference);
+      reset();
+    };
+  }, [reset]);
+
   const move = event => {
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width;
-    const y = (event.clientY - rect.top) / rect.height;
-    setTilt({ x: (0.5 - y) * 7, y: (x - 0.5) * 9 });
+    pointerRef.current = { x: event.clientX, y: event.clientY };
+    if (frameRef.current) return;
+
+    frameRef.current = requestAnimationFrame(() => {
+      frameRef.current = 0;
+      const card = cardRef.current;
+      const pointer = pointerRef.current;
+      if (!card || !pointer) return;
+      const rect = card.parentElement.getBoundingClientRect();
+      const x = clamp((pointer.x - rect.left) / rect.width, 0, 1);
+      const y = clamp((pointer.y - rect.top) / rect.height, 0, 1);
+      card.style.setProperty('--profile-tilt-x', (0.5 - y) * 7 + 'deg');
+      card.style.setProperty('--profile-tilt-y', (x - 0.5) * 9 + 'deg');
+    });
   };
-  const reset = () => setTilt({ x: 0, y: 0 });
+
   return <div className="profile-card-wrap reveal">
-    <div ref={cardRef} className="profile-card" onPointerMove={move} onPointerLeave={reset} style={{ transform: 'rotateX(' + tilt.x + 'deg) rotateY(' + tilt.y + 'deg)' }}>
+    <div ref={cardRef} className="profile-card" onPointerMove={move} onPointerLeave={reset} onPointerCancel={reset}>
       <div className="profile-card-top"><span>Personal profile</span><span className="profile-card-mark" aria-hidden="true">G.</span></div>
       <div className="profile-card-center">
         <div className="profile-card-photo"><ProfilePortrait /></div>
@@ -328,7 +361,7 @@ function Experience() {
     <SectionHeading eyebrow="Experience & education" title={<>Learning through <span>experience.</span></>} description="The coursework, teamwork, and moments of growth behind my development journey." />
     <div className="experience-toolbar"><span>{experiences.length} experiences</span><div><button type="button" disabled={!bounds.previous} onClick={() => scroll(-1)} aria-label="Previous experience"><ArrowLeft /></button><button type="button" disabled={!bounds.next} onClick={() => scroll(1)} aria-label="Next experience"><ArrowRight /></button></div></div>
     <div className="experience-track" ref={trackRef} role="region" aria-label="Education and organizational experience" tabIndex={bounds.previous || bounds.next ? 0 : undefined}>
-      {experiences.map(item => <article className="experience-card" key={item.number}>
+      {experiences.map(item => <article className="experience-card reveal" key={item.number}>
         <div className="experience-card-top"><span>{item.eyebrow}</span><span className="experience-card-period">{item.period}</span></div>
         <div className="experience-card-icon">{item.icon === 'education' ? <GraduationCap /> : <Users />}</div>
         <div className="experience-card-copy"><h3>{item.title}</h3><strong>{item.organization}</strong><p>{item.description}</p></div>
@@ -348,7 +381,7 @@ function TechStack() {
 
   return <section className="tech-section" id="tech-stack">
     <SectionHeading eyebrow="Technology & tools" title={<>A toolkit for <span>building.</span></>} description="Languages, frameworks, and practices I have explored through coursework and personal projects." />
-    <div className="tech-layout">
+    <div className="tech-layout reveal">
       <div className="tech-tabs" role="group" aria-label="Technology categories">
         {skillGroups.map((item, index) => {
           const Icon = skillIcons[index];
@@ -368,20 +401,20 @@ function TechStack() {
   </section>;
 }
 
-function EvidenceImage({ asset, eager = false }) {
+function EvidenceImage({ asset }) {
   const [failed, setFailed] = useState(false);
 
   if (failed) return <span className="project-visual-fallback" role="img" aria-label="Project visual unavailable">Preview unavailable</span>;
 
-  return <img src={asset.image} alt={asset.alt} width={asset.width} height={asset.height}
-    loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} />;
+  return <img src={asset.displayImage || asset.image} alt={asset.alt} width={asset.width} height={asset.height}
+    loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
-function ProjectVisual({ project, eager = false }) {
+function ProjectVisual({ project }) {
   const preview = project.preview;
 
   return <span className={'project-visual project-visual-' + project.theme}>
-    <span className="project-visual-image"><EvidenceImage key={preview.image} asset={preview} eager={eager} /></span>
+    <span className="project-visual-image"><EvidenceImage key={preview.image} asset={preview} /></span>
     <span className="project-visual-caption">{preview.label}</span>
   </span>;
 }
@@ -404,13 +437,18 @@ function CaseStudyEvidence({ asset }) {
 
 function CaseStudySection({ id, title, children }) {
   return <section className="case-study-section" aria-labelledby={'case-' + id}>
-    <h4 id={'case-' + id} tabIndex={-1}>{title}</h4>
+    <h3 id={'case-' + id} tabIndex={-1}>{title}</h3>
     {children}
   </section>;
 }
 
 function ProjectModal({ project, onClose }) {
   const dialogRef = useRef(null);
+  const sectionNavRef = useRef(null);
+  const closeTimer = useRef(0);
+  const closingRef = useRef(false);
+  const [closing, setClosing] = useState(false);
+  const [activeSection, setActiveSection] = useState(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const study = project.caseStudy;
@@ -424,12 +462,26 @@ function ProjectModal({ project, onClose }) {
     { id: 'sources', label: 'Sources' },
   ];
 
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onCloseRef.current();
+      return;
+    }
+    setClosing(true);
+    closeTimer.current = window.setTimeout(() => onCloseRef.current(), 160);
+  }, []);
+
   const jumpToSection = id => {
-    const heading = dialogRef.current?.querySelector('#case-' + id);
+    const dialog = dialogRef.current;
+    const heading = dialog?.querySelector('#case-' + id);
     if (!heading) return;
     heading.focus({ preventScroll: true });
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    heading.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+    const padding = parseFloat(getComputedStyle(dialog).scrollPaddingTop);
+    const top = dialog.scrollTop + heading.getBoundingClientRect().top - dialog.getBoundingClientRect().top - dialog.clientTop - padding - 8;
+    dialog.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
   };
 
   useEffect(() => {
@@ -443,7 +495,7 @@ function ProjectModal({ project, onClose }) {
 
     const handleKeyDown = event => {
       if (event.key === 'Escape') {
-        onCloseRef.current();
+        requestClose();
         return;
       }
       if (event.key !== 'Tab' || !dialog) return;
@@ -466,17 +518,60 @@ function ProjectModal({ project, onClose }) {
     document.body.classList.add('modal-open');
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
+      window.clearTimeout(closeTimer.current);
       document.body.classList.remove('modal-open');
       if (background) background.inert = wasInert;
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
     };
+  }, [requestClose]);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const nav = sectionNavRef.current;
+    const header = dialog.querySelector('.project-modal-top');
+    const headings = [...dialog.querySelectorAll('.case-study-section h3')];
+    let frame = 0;
+
+    const update = () => {
+      frame = 0;
+      const scrollPadding = parseFloat(getComputedStyle(dialog).scrollPaddingTop) || header.offsetHeight + nav.offsetHeight;
+      const readingLine = dialog.getBoundingClientRect().top + dialog.clientTop + scrollPadding + 45;
+      let current = null;
+      for (const heading of headings) {
+        if (heading.closest('.case-study-section').getBoundingClientRect().top <= readingLine) current = heading.id.slice(5);
+      }
+      if (dialog.scrollTop > 0 && dialog.scrollTop >= dialog.scrollHeight - dialog.clientHeight - 2) {
+        current = headings.at(-1).id.slice(5);
+      }
+      setActiveSection(previous => previous === current ? previous : current);
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    dialog.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+    return () => {
+      dialog.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
-  return createPortal(<div className="project-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <article ref={dialogRef} className="project-modal case-study-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
+  useEffect(() => {
+    if (!activeSection) return;
+    const nav = sectionNavRef.current;
+    const button = nav.querySelector('[aria-current="location"]');
+    if (!button) return;
+    const bounds = nav.getBoundingClientRect();
+    const target = button.getBoundingClientRect();
+    if (target.left < bounds.left) nav.scrollLeft += target.left - bounds.left - 8;
+    else if (target.right > bounds.right) nav.scrollLeft += target.right - bounds.right + 8;
+  }, [activeSection]);
+
+  return createPortal(<div className={'project-modal-backdrop' + (closing ? ' is-closing' : '')} onMouseDown={event => { if (event.target === event.currentTarget) requestClose(); }}>
+    <div ref={dialogRef} className="project-modal case-study-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
       <header className="project-modal-top">
         <span>CASE STUDY / {project.number}</span>
-        <button type="button" onClick={onClose} aria-label="Close case study"><X /></button>
+        <button type="button" onClick={requestClose} aria-label="Close case study"><X /></button>
       </header>
       <div className="case-study-content">
         <div className="case-study-intro">
@@ -500,8 +595,8 @@ function ProjectModal({ project, onClose }) {
           </div>)}
         </dl>
 
-        <nav className="case-study-nav" aria-label="Case study sections">
-          {sections.map(section => <button type="button" key={section.id} onClick={() => jumpToSection(section.id)}>{section.label}</button>)}
+        <nav ref={sectionNavRef} className="case-study-nav" aria-label="Case study sections">
+          {sections.map(section => <button type="button" key={section.id} aria-current={activeSection === section.id ? 'location' : undefined} onClick={() => jumpToSection(section.id)}>{section.label}</button>)}
         </nav>
 
         <CaseStudySection id="problem" title="The problem"><p>{study.problem}</p></CaseStudySection>
@@ -510,7 +605,7 @@ function ProjectModal({ project, onClose }) {
           <div className="case-study-steps">
             {study.approach.map((step, index) => <article className="case-study-step" key={step.title}>
               <span className="case-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-              <div><h5>{step.title}</h5><p>{step.description}</p></div>
+              <div><h4>{step.title}</h4><p>{step.description}</p></div>
             </article>)}
           </div>
         </CaseStudySection>
@@ -538,10 +633,10 @@ function ProjectModal({ project, onClose }) {
           <ul className="case-study-sources">
             {study.sources.map(item => <li key={item.href}><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}<ArrowUpRight size={16} /></a></li>)}
           </ul>
-          <a className="project-modal-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={'Open ' + project.title + ' GitHub project in a new tab'}><Github size={18} /> View GitHub project <ArrowUpRight size={17} /></a>
+          <a className="project-modal-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={'View GitHub project: ' + project.title + ' (opens in a new tab)'}><Github size={18} /> View GitHub project <ArrowUpRight size={17} /></a>
         </CaseStudySection>
       </div>
-    </article>
+    </div>
   </div>, document.body);
 }
 
@@ -549,12 +644,27 @@ const compactWorkQuery = '(max-width: 850px), (max-height: 680px), (prefers-redu
 
 function WorkWheel() {
   const sectionRef = useRef(null);
+  const wheelRef = useRef(null);
+  const progressRef = useRef(null);
+  const indexRef = useRef(null);
+  const activeIndexRef = useRef(0);
   const [compact, setCompact] = useState(() => window.matchMedia(compactWorkQuery).matches);
-  const [progress, setProgress] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [modal, setModal] = useState(null);
-  const activeIndex = Math.min(projects.length - 1, Math.round(progress * (projects.length - 1)));
   const activeProject = projects[activeIndex];
-  const rotation = -(progress * (projects.length - 1) * 360 / projects.length);
+
+  const applyProgress = useCallback(value => {
+    const progress = clamp(value, 0, 1);
+    const nextIndex = Math.round(progress * (projects.length - 1));
+    const rotation = -(progress * (projects.length - 1) * 360 / projects.length);
+    wheelRef.current?.style.setProperty('--wheel-rotation', rotation + 'deg');
+    if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(0.025, progress) + ')';
+
+    if (activeIndexRef.current !== nextIndex) {
+      activeIndexRef.current = nextIndex;
+      setActiveIndex(nextIndex);
+    }
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia(compactWorkQuery);
@@ -564,32 +674,49 @@ function WorkWheel() {
   }, []);
 
   useEffect(() => {
-    if (compact) return;
+    if (compact) {
+      applyProgress(activeIndexRef.current / Math.max(1, projects.length - 1));
+      return;
+    }
     let raf = 0;
     const update = () => {
       raf = 0;
       if (!sectionRef.current) return;
       const rect = sectionRef.current.getBoundingClientRect();
       const distance = rect.height - sectionRef.current.querySelector('.work-sticky').offsetHeight;
-      setProgress(clamp(distance > 0 ? -rect.top / distance : 0, 0, 1));
+      applyProgress(distance > 0 ? -rect.top / distance : 0);
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     update();
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, [compact]);
+  }, [compact, applyProgress]);
 
   const jumpTo = index => {
     const nextProgress = index / Math.max(1, projects.length - 1);
     if (compact) {
-      setProgress(nextProgress);
+      applyProgress(nextProgress);
       return;
     }
     const section = sectionRef.current;
+    if (!section) return;
     const maxScroll = Math.max(0, section.offsetHeight - section.querySelector('.work-sticky').offsetHeight);
     const target = section.getBoundingClientRect().top + window.scrollY + maxScroll * nextProgress;
     window.scrollTo({ top: target, behavior: 'smooth' });
+  };
+
+  const handleIndexKey = (event, index) => {
+    const offsets = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+    let next;
+    if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = projects.length - 1;
+    else if (event.key in offsets) next = clamp(index + offsets[event.key], 0, projects.length - 1);
+    else return;
+
+    event.preventDefault();
+    indexRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true });
+    if (next !== activeIndexRef.current) jumpTo(next);
   };
 
   const visibleProjects = compact ? [activeProject] : projects;
@@ -597,32 +724,32 @@ function WorkWheel() {
   return <>
     <section className={'work-section' + (compact ? ' is-compact' : '')} id="work" ref={sectionRef}>
       <div className="work-sticky">
-        <div className="work-heading">
+        <div className="work-heading reveal">
           <p className="section-eyebrow">Selected work</p><h2>Ideas, <em>in practice.</em></h2>
           <p>Explore the problem, contribution, and evidence behind {projects.length} projects and technical reviews.</p>
           {!compact && <span className="work-scroll-hint"><ArrowDown size={16} /> Scroll or select a project</span>}
         </div>
-        <div className="work-index">
-          <div className="work-index-list" role="group" aria-label="Select project">
-            {projects.map((project, index) => <button type="button" key={project.number} className={index === activeIndex ? 'is-active' : ''} aria-pressed={index === activeIndex} onClick={() => jumpTo(index)}>
+        <div className="work-index reveal">
+          <div ref={indexRef} className="work-index-list" role="group" aria-label="Select project">
+            {projects.map((project, index) => <button type="button" key={project.number} className={index === activeIndex ? 'is-active' : ''} aria-pressed={index === activeIndex} onClick={() => jumpTo(index)} onKeyDown={event => handleIndexKey(event, index)}>
               <span className="project-select-number">{project.number}</span><span className="project-select-name">{project.title}</span><ArrowRight size={17} />
             </button>)}
           </div>
-          <div className="work-progress" aria-hidden="true"><span style={{ transform: 'scaleX(' + Math.max(0.025, progress) + ')' }} /></div>
+          <div className="work-progress" aria-hidden="true"><span ref={progressRef} /></div>
+          <span className="sr-only" aria-live={compact ? 'polite' : 'off'}>{activeProject.title} selected</span>
         </div>
         <div className="work-stage">
-          <div className="work-wheel" style={compact ? undefined : { transform: 'rotateY(' + rotation + 'deg)' }}>
+          <div ref={wheelRef} className="work-wheel">
             {visibleProjects.map(project => {
               const index = projects.indexOf(project);
               const isActive = index === activeIndex;
               const angle = index * 360 / projects.length;
               return <button type="button" className={'work-wheel-card ' + project.theme + (isActive ? ' is-active' : '')} key={project.number}
-                style={compact ? undefined : { transform: 'translate(-50%, -50%) rotateY(' + angle + 'deg) translateZ(var(--wheel-radius))', opacity: isActive ? 1 : 0.72, zIndex: isActive ? 5 : 1 }}
+                style={compact ? undefined : { transform: 'translate(-50%, -50%) rotateY(' + angle + 'deg) translateZ(var(--wheel-radius))', zIndex: isActive ? 5 : 1 }}
                 onClick={() => isActive ? setModal(project) : jumpTo(index)}
-                tabIndex={isActive ? 0 : -1}
-                aria-label={isActive ? 'Open case study for ' + project.title : 'Select ' + project.title + ' project'}>
+                tabIndex={isActive ? 0 : -1}>
                 <span className="wheel-card-top"><span>{project.category}</span><span className="wheel-card-status">{project.status}</span></span>
-                <ProjectVisual project={project} eager={isActive} />
+                <ProjectVisual project={project} />
                 <span className="wheel-card-bottom"><strong>{project.title}</strong><span className="wheel-card-role">{project.role}</span><span className="wheel-card-subtitle">{project.subtitle}</span><span className="wheel-card-tags">{project.stack.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</span><span className="wheel-card-action">{isActive ? 'Read case study' : 'Select project'} <ArrowUpRight size={17} /></span></span>
               </button>;
             })}
@@ -637,7 +764,7 @@ function WorkWheel() {
 
 function Contact() {
   return <section className="contact-section" id="contact">
-    <div className="contact-main">
+    <div className="contact-main reveal">
       <div className="contact-status"><span className="status-dot" aria-hidden="true" /> Open to frontend internships</div>
       <h2>Let’s build<br /><em>something useful.</em></h2>
       <p className="contact-description">I’m open to internship opportunities, collaborations, and conversations about thoughtful digital products.</p>
@@ -659,9 +786,17 @@ function Footer() {
 }
 
 export default function App() {
-  const [introDone, setIntroDone] = useState(false);
+  const [introDone, setIntroDone] = useState(() => {
+    if (window.location.hash || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    try { return sessionStorage.getItem('gibran-intro-seen') === '1'; }
+    catch { return false; }
+  });
   const [menuOpen, setMenuOpen] = useState(false);
-  const finishIntro = useCallback(() => setIntroDone(true), []);
+  const finishIntro = useCallback(() => {
+    setIntroDone(true);
+    try { sessionStorage.setItem('gibran-intro-seen', '1'); }
+    catch { /* Storage may be disabled. */ }
+  }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('intro-active', !introDone);
     return () => document.documentElement.classList.remove('intro-active');
