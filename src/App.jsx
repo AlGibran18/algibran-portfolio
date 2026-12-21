@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Code2, Cpu, Database,
-  Github, GraduationCap, Layers3, Linkedin, Mail, Menu, MousePointer2,
-  Sparkles, Users, X, ExternalLink
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, Braces, Code2,
+  Github, GraduationCap, Linkedin, MapPin, Menu, MousePointer2,
+  Users, Wrench, X
 } from 'lucide-react';
 import { experiences, navigation, profile, projects, skillGroups } from './data/portfolio.js';
 
@@ -37,52 +38,56 @@ function ReadingProgress() {
 }
 
 function IntroScreen({ onComplete }) {
-  const [text, setText] = useState('Glad you made it here.');
+  const phrase = 'Glad you made it here.';
+  const [text, setText] = useState(phrase);
   const [leaving, setLeaving] = useState(false);
   const complete = useRef(false);
-  useEffect(() => {
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const phrase = 'Glad you made it here.';
-    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&';
-    let frame = 0;
-    const started = performance.now();
-    const duration = reduced ? 80 : 1250;
-    const tick = () => {
-      const progress = clamp((performance.now() - started) / duration, 0, 1);
-      const revealed = Math.floor(progress * phrase.length);
-      setText(phrase.split('').map((char, index) => {
-        if (char === ' ' || index < revealed) return char;
-        return chars[Math.floor(Math.random() * chars.length)];
-      }).join(''));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else {
-        setText(phrase);
-        window.setTimeout(() => {
-          if (complete.current) return;
-          complete.current = true;
-          setLeaving(true);
-          window.setTimeout(onComplete, reduced ? 0 : 650);
-        }, reduced ? 0 : 350);
-      }
-    };
-    frame = requestAnimationFrame(tick);
-    const fallback = window.setTimeout(() => {
-      if (complete.current) return;
-      complete.current = true;
-      setLeaving(true);
-      window.setTimeout(onComplete, 500);
-    }, 5000);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.clearTimeout(fallback);
-    };
-  }, [onComplete]);
-  const skip = () => {
+  const frame = useRef(0);
+  const timer = useRef(0);
+  const fallback = useRef(0);
+
+  const finish = useCallback(delay => {
     if (complete.current) return;
     complete.current = true;
+    cancelAnimationFrame(frame.current);
+    window.clearTimeout(timer.current);
+    window.clearTimeout(fallback.current);
+    setText(phrase);
     setLeaving(true);
-    window.setTimeout(onComplete, 250);
-  };
+    timer.current = window.setTimeout(onComplete, delay);
+  }, [onComplete, phrase]);
+
+  useEffect(() => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&';
+    const started = performance.now();
+
+    if (reduced) {
+      timer.current = window.setTimeout(() => finish(0), 0);
+    } else {
+      const tick = () => {
+        const progress = clamp((performance.now() - started) / 1250, 0, 1);
+        const revealed = Math.floor(progress * phrase.length);
+        setText(phrase.split('').map((char, index) => {
+          if (char === ' ' || index < revealed) return char;
+          return chars[Math.floor(Math.random() * chars.length)];
+        }).join(''));
+        if (progress < 1) frame.current = requestAnimationFrame(tick);
+        else timer.current = window.setTimeout(() => finish(650), 350);
+      };
+      frame.current = requestAnimationFrame(tick);
+      fallback.current = window.setTimeout(() => finish(500), 5000);
+    }
+
+    return () => {
+      cancelAnimationFrame(frame.current);
+      window.clearTimeout(timer.current);
+      window.clearTimeout(fallback.current);
+    };
+  }, [finish, phrase]);
+
+  const skip = () => finish(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 250);
+
   return <div className={'intro-screen' + (leaving ? ' is-leaving' : '')} aria-label="Portfolio introduction">
     <div className="intro-mark">G<span>.</span></div>
     <div className="intro-center"><span className="intro-overline">GIBRAN / PORTFOLIO</span><p>{text}</p><span className="intro-progress"><i /></span></div>
@@ -92,8 +97,13 @@ function IntroScreen({ onComplete }) {
 }
 
 function Header({ menuOpen, setMenuOpen }) {
-  const left = navigation.slice(0, 3);
-  const right = navigation.slice(3);
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 701px)');
+    const closeOnResize = event => { if (event.matches) setMenuOpen(false); };
+    desktop.addEventListener('change', closeOnResize);
+    return () => desktop.removeEventListener('change', closeOnResize);
+  }, [setMenuOpen]);
+
   useEffect(() => {
     if (!menuOpen) return undefined;
     const closeOnEscape = event => {
@@ -107,17 +117,21 @@ function Header({ menuOpen, setMenuOpen }) {
   }, [menuOpen, setMenuOpen]);
 
   return <header className="header" id="top">
-    <nav className="header-nav header-nav-left" aria-label="Primary navigation">
-      {left.map(item => <a key={item.href} href={item.href}>{item.label.toLowerCase()}</a>)}
+    <a className="header-monogram" href="#top" aria-label="Gibran home">
+      <span className="brand-mark" aria-hidden="true">G<span>.</span></span>
+      <span className="brand-name">Gibran<span>.</span></span>
+    </a>
+    <nav className="header-nav" aria-label="Primary navigation">
+      {navigation.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
     </nav>
-    <a className="header-monogram" href="#top" aria-label="Gibran home">G</a>
-    <nav className="header-nav header-nav-right" aria-label="More navigation">
-      {right.map(item => <a key={item.href} href={item.href}>{item.label.toLowerCase()}</a>)}
+    <a className="header-contact" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={15} /></a>
+    <button type="button" className="header-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
+    <nav id="mobile-menu" aria-label="Mobile navigation" className={'mobile-menu' + (menuOpen ? ' is-open' : '')} inert={!menuOpen} aria-hidden={!menuOpen}>
+      {navigation.map(item => <a key={item.href} href={item.href} onClick={() => {
+        document.querySelector('.header-menu-button')?.focus({ preventScroll: true });
+        setMenuOpen(false);
+      }}>{item.label}<ArrowUpRight size={16} /></a>)}
     </nav>
-    <button type="button" className="header-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
-    <div className={'mobile-menu' + (menuOpen ? ' is-open' : '')} inert={!menuOpen} aria-hidden={!menuOpen}>
-      {navigation.map((item, index) => <a key={item.href} href={item.href} onClick={() => setMenuOpen(false)}><small>0{index + 1}</small>{item.label}</a>)}
-    </div>
   </header>;
 }
 
@@ -125,12 +139,27 @@ function AdaptiveNavigation() {
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [active, setActive] = useState('top');
+  const navRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  const close = useCallback(() => {
+    toggleRef.current?.focus({ preventScroll: true });
+    setExpanded(false);
+  }, []);
+
   useEffect(() => {
     let raf = 0;
     const update = () => {
       raf = 0;
       const header = document.querySelector('.header');
-      setVisible(Boolean(header && header.getBoundingClientRect().bottom <= 0));
+      const show = Boolean(header && header.getBoundingClientRect().bottom <= 0);
+      if (!show) {
+        if (navRef.current?.contains(document.activeElement)) {
+          header?.querySelector('.header-monogram')?.focus({ preventScroll: true });
+        }
+        setExpanded(false);
+      }
+      setVisible(show);
       let current = 'top';
       navigation.slice(1).forEach(item => {
         const section = document.querySelector(item.href);
@@ -144,35 +173,72 @@ function AdaptiveNavigation() {
     update();
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
   }, []);
+
   useEffect(() => {
     if (!expanded) return;
-    const close = event => { if (event.key === 'Escape') setExpanded(false); };
-    document.addEventListener('keydown', close);
-    return () => document.removeEventListener('keydown', close);
-  }, [expanded]);
-  return <div className={'adaptive-nav-position' + (visible ? ' is-visible' : '')}>
+    const closeOnEscape = event => { if (event.key === 'Escape') close(); };
+    document.addEventListener('keydown', closeOnEscape);
+    return () => document.removeEventListener('keydown', closeOnEscape);
+  }, [expanded, close]);
+
+  const renderLinks = items => items.map(item => <a key={item.href} href={item.href}
+    className={active === item.href.slice(1) ? 'is-active' : ''}
+    aria-current={active === item.href.slice(1) ? 'location' : undefined}
+    onClick={close}>{item.label}</a>);
+
+  return <div ref={navRef} className={'adaptive-nav-position' + (visible ? ' is-visible' : '')} inert={!visible} aria-hidden={!visible}>
     <nav className={'adaptive-nav' + (expanded ? ' is-expanded' : '')} aria-label="Floating section navigation">
-      <div className="adaptive-nav-links">{navigation.slice(0, 3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} aria-current={active === item.href.slice(1) ? 'location' : undefined} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
-      <button type="button" className="adaptive-nav-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Close navigation' : 'Open navigation'}>G</button>
-      <div className="adaptive-nav-links">{navigation.slice(3).map(item => <a key={item.href} href={item.href} className={active === item.href.slice(1) ? 'is-active' : ''} aria-current={active === item.href.slice(1) ? 'location' : undefined} onClick={() => setExpanded(false)}>{item.label}</a>)}</div>
+      <button ref={toggleRef} type="button" className="adaptive-nav-toggle" aria-expanded={expanded} aria-controls="floating-links-left floating-links-right" onClick={() => setExpanded(!expanded)} aria-label={expanded ? 'Close navigation' : 'Open navigation'}>G</button>
+      <div id="floating-links-left" className="adaptive-nav-links adaptive-nav-left" inert={!expanded} aria-hidden={!expanded}>{renderLinks(navigation.slice(0, 3))}</div>
+      <div id="floating-links-right" className="adaptive-nav-links adaptive-nav-right" inert={!expanded} aria-hidden={!expanded}>{renderLinks(navigation.slice(3))}</div>
     </nav>
   </div>;
 }
 
+function ProfilePortrait({ eager = false }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) return <span className="portrait-fallback" role="img" aria-label="Gibran monogram">G.</span>;
+
+  return <img
+    src="/images/gibran-profile.jpg"
+    alt="Portrait of Gibran"
+    width="1024"
+    height="1536"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchPriority={eager ? 'high' : undefined}
+    decoding="async"
+    onError={() => setFailed(true)}
+  />;
+}
+
 function Hero() {
   return <section className="hero" aria-labelledby="hero-title">
-    <div className="hero-intro"><span>INFORMATICS ENGINEERING<br />STUDENT & BUILDER</span><span>BASED IN INDONESIA<br />{profile.availability.toUpperCase()}</span></div>
-    <h1 id="hero-title" className="hero-title"><span className="hero-line"><span>i’m</span><span>Gibran</span></span><span className="hero-line"><span>and i</span><span>build</span></span><span className="hero-line"><span>ideas</span><span>that work.</span></span></h1>
-    <div className="hero-bottom"><p>I build responsive web experiences with thoughtful interactions, while exploring software engineering and applied AI through hands-on projects.</p><a href="#contact">( LET’S CONNECT <ArrowUpRight size={14} /> )</a></div>
-    <div className="hero-art" aria-label="Portrait photograph of Gibran">
-      <div className="hero-art-glow" /><div className="hero-art-orbit orbit-a" /><div className="hero-art-orbit orbit-b" /><div className="hero-art-orbit orbit-c" />
-      <div className="hero-art-cross cross-a" /><div className="hero-art-cross cross-b" />
-      <div className="hero-art-photo"><img src="/images/gibran-profile.jpg" alt="Portrait of Gibran" loading="eager" fetchPriority="high" decoding="async" /></div>
-      <div className="hero-art-caption"><span>DESIGN</span><span>DEVELOP</span><span>ITERATE</span></div>
-      <div className="hero-art-sticker"><Sparkles size={15} /> BUILT WITH CURIOSITY</div>
-      <div className="hero-art-coordinate">07° 57' S / 112° 37' E</div>
+    <div className="hero-content">
+      <div className="hero-status"><span className="status-dot" aria-hidden="true" />Open to frontend internships</div>
+      <h1 id="hero-title" className="hero-title">
+        <span className="hero-line">I’m Gibran.</span>
+        <span className="hero-line">Building for</span>
+        <span className="hero-line hero-accent">the web.</span>
+      </h1>
+      <p className="hero-description">An Informatics Engineering student at Universitas Brawijaya. I enjoy building thoughtful, responsive interfaces and exploring what’s possible with software and AI.</p>
+      <div className="hero-actions">
+        <a className="button button-primary" href="#work">Explore my work <ArrowDown size={18} /></a>
+        <a className="button button-secondary" href="#contact">Get in touch <ArrowUpRight size={18} /></a>
+      </div>
+      <div className="hero-context"><span><MapPin size={16} /> Based in Indonesia</span><span><GraduationCap size={17} /> Universitas Brawijaya</span></div>
     </div>
-    <div className="hero-scroll"><span>SCROLL TO EXPLORE</span><ArrowDown size={15} /><span>01 — 06</span></div>
+    <figure className="hero-art">
+      <div className="hero-art-photo">
+        <ProfilePortrait eager />
+        <span className="hero-monogram" aria-hidden="true">G<span>.</span></span>
+      </div>
+      <figcaption className="hero-art-caption">
+        <span>Gibran</span>
+        <span>Frontend · Software · AI</span>
+      </figcaption>
+    </figure>
+    <div className="hero-scroll"><a href="#about">Scroll to explore <ArrowDown size={17} /></a></div>
   </section>;
 }
 
@@ -181,69 +247,165 @@ function ProfileCard() {
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const move = event => {
     if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const rect = cardRef.current.getBoundingClientRect();
     const x = (event.clientX - rect.left) / rect.width;
     const y = (event.clientY - rect.top) / rect.height;
-    setTilt({ x: (0.5 - y) * 13, y: (x - 0.5) * 16 });
+    setTilt({ x: (0.5 - y) * 7, y: (x - 0.5) * 9 });
   };
   const reset = () => setTilt({ x: 0, y: 0 });
   return <div className="profile-card-wrap reveal">
     <div ref={cardRef} className="profile-card" onPointerMove={move} onPointerLeave={reset} style={{ transform: 'rotateX(' + tilt.x + 'deg) rotateY(' + tilt.y + 'deg)' }}>
-      <div className="profile-card-noise" /><div className="profile-card-top"><span>PERSONAL PROFILE</span><span>G / 01</span></div>
-      <div className="profile-card-center"><div className="profile-card-orbit" /><div className="profile-card-photo"><img src="/images/gibran-profile.jpg" alt="Gibran" loading="lazy" decoding="async" /></div><span className="profile-card-coordinate">INFORMATICS / UB</span></div>
-      <div className="profile-card-bottom"><div><small>NAME</small><strong>{profile.name}</strong></div><div><small>FOCUS</small><strong>FRONTEND · AI / ML</strong></div><div className="profile-card-stamp">OPEN<br />TO GROW</div></div>
+      <div className="profile-card-top"><span>Personal profile</span><span className="profile-card-mark" aria-hidden="true">G.</span></div>
+      <div className="profile-card-center">
+        <div className="profile-card-photo"><ProfilePortrait /></div>
+        <div className="profile-card-identity"><h3>{profile.name}</h3><p>Informatics Engineering</p><span>{profile.university}</span></div>
+      </div>
+      <dl className="profile-card-facts">
+        <div><dt>Focus</dt><dd>Frontend Development</dd></div>
+        <div><dt>Exploring</dt><dd>Software Engineering & Applied AI</dd></div>
+      </dl>
+      <div className="profile-card-bottom"><span className="status-dot" aria-hidden="true" /> Open to internship opportunities</div>
     </div>
-    <div className="profile-card-caption"><span>FIG. 01 — A LITTLE INTRODUCTION</span><span>HOVER TO INTERACT ↗</span></div>
+    <p className="profile-card-caption">Move your pointer to interact <ArrowUpRight size={15} /></p>
   </div>;
 }
 
-function SectionHeading({ number, eyebrow, title, description }) {
-  return <div className="section-heading reveal"><div className="section-heading-index"><span>{number}</span><i />{eyebrow}</div><div className="section-heading-content"><h2>{title}</h2><p>{description}</p></div></div>;
+function SectionHeading({ eyebrow, title, description }) {
+  return <div className="section-heading reveal">
+    <div className="section-heading-main"><p className="section-eyebrow">{eyebrow}</p><h2>{title}</h2></div>
+    {description && <p className="section-description">{description}</p>}
+  </div>;
 }
 
 function About() {
   return <section className="about section-grid" id="about">
-    <SectionHeading number="01" eyebrow="A LITTLE ABOUT ME" title={<>Curious by nature.<br /><span>Intentional by design.</span></>} description="A little context about the person behind the pixels and code." />
+    <SectionHeading eyebrow="About me" title={<>Curiosity meets <span>craft.</span></>} description="A little about what I study, what I enjoy building, and how I approach a problem." />
     <div className="about-content"><ProfileCard /><div className="about-copy reveal">
-      <p className="about-lead">{profile.about}</p><p>{profile.approach}</p>
-      <div className="about-facts"><div><small>EDUCATION</small><strong>{profile.university}</strong><span>{profile.faculty}</span></div><div><small>BASED IN</small><strong>{profile.location}</strong><span>Open to collaboration</span></div></div>
-      <div className="about-focus"><span className="about-focus-label">AREAS I’M EXPLORING</span>
-        {profile.focus.map((item, index) => <div className="focus-row" key={item}><span>0{index + 1}</span><strong>{item}</strong><ArrowUpRight size={16} /></div>)}
+      <p className="about-lead">I like turning ideas into interfaces that feel clear, thoughtful, and easy to use.</p>
+      <p>{profile.about}</p><p>{profile.approach}</p>
+      <div className="about-focus"><span className="about-focus-label">Areas of focus</span>
+        {profile.focus.map(item => <div className="focus-row" key={item}>{item}</div>)}
       </div>
-      <a className="inline-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">MORE ABOUT ME ON LINKEDIN <ArrowUpRight size={15} /></a>
+      <a className="inline-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">More about me on LinkedIn <ArrowUpRight size={17} /></a>
     </div></div>
   </section>;
 }
 
 function Experience() {
   const trackRef = useRef(null);
-  const scroll = direction => trackRef.current?.scrollBy({ left: direction * 360, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  const [bounds, setBounds] = useState({ previous: false, next: false });
+
+  useEffect(() => {
+    const track = trackRef.current;
+    const update = () => {
+      const previous = track.scrollLeft > 1;
+      const next = track.scrollLeft < track.scrollWidth - track.clientWidth - 1;
+      setBounds(current => current.previous === previous && current.next === next ? current : { previous, next });
+    };
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(update) : null;
+    observer?.observe(track);
+    update();
+    return () => {
+      track.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      observer?.disconnect();
+    };
+  }, []);
+
+  const scroll = direction => {
+    const track = trackRef.current;
+    const card = track.querySelector('.experience-card');
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    track.scrollBy({
+      left: direction * (card.getBoundingClientRect().width + gap),
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+    });
+  };
   return <section className="experience-section" id="experience">
-    <SectionHeading number="02" eyebrow="THE JOURNEY SO FAR" title={<>Beyond<br /><span>the code.</span></>} description="Education, communities, and experiences that continue to shape how I work." />
-    <div className="experience-toolbar"><span>SELECTED EXPERIENCES / 02</span><div><button type="button" onClick={() => scroll(-1)} aria-label="Previous experience"><ArrowLeft /></button><button type="button" onClick={() => scroll(1)} aria-label="Next experience"><ArrowRight /></button></div></div>
-    <div className="experience-track" ref={trackRef} role="region" aria-label="Education and organizational experience" tabIndex={0}>
-      {experiences.map((item, index) => <article className="experience-card" key={item.number}>
-        <div className="experience-card-top"><span>{item.eyebrow}</span><span>{item.number} / 0{experiences.length}</span></div>
+    <SectionHeading eyebrow="Experience & education" title={<>Learning through <span>experience.</span></>} description="The coursework, teamwork, and moments of growth behind my development journey." />
+    <div className="experience-toolbar"><span>{experiences.length} experiences</span><div><button type="button" disabled={!bounds.previous} onClick={() => scroll(-1)} aria-label="Previous experience"><ArrowLeft /></button><button type="button" disabled={!bounds.next} onClick={() => scroll(1)} aria-label="Next experience"><ArrowRight /></button></div></div>
+    <div className="experience-track" ref={trackRef} role="region" aria-label="Education and organizational experience" tabIndex={bounds.previous || bounds.next ? 0 : undefined}>
+      {experiences.map(item => <article className="experience-card" key={item.number}>
+        <div className="experience-card-top"><span>{item.eyebrow}</span><span className="experience-card-period">{item.period}</span></div>
         <div className="experience-card-icon">{item.icon === 'education' ? <GraduationCap /> : <Users />}</div>
-        <div className="experience-card-copy"><small>{item.period}</small><h3>{item.title}</h3><strong>{item.organization}</strong><p>{item.description}</p></div>
+        <div className="experience-card-copy"><h3>{item.title}</h3><strong>{item.organization}</strong><p>{item.description}</p></div>
         <div className="experience-card-tags">{item.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
-        <div className="experience-card-watermark">0{index + 1}</div>
       </article>)}
     </div>
-    <p className="experience-hint"><MousePointer2 size={14} /> DRAG OR USE THE ARROWS TO EXPLORE <span>↔</span></p>
+    {(bounds.previous || bounds.next) && <p className="experience-hint"><MousePointer2 size={14} /> Swipe or use the arrows to explore</p>}
   </section>;
 }
+
+const skillIcons = [Code2, Braces, BrainCircuit, Wrench];
 
 function TechStack() {
   const [active, setActive] = useState(0);
   const group = skillGroups[active];
+  const ActiveIcon = skillIcons[active];
+
   return <section className="tech-section" id="tech-stack">
-    <SectionHeading number="03" eyebrow="TOOLS OF THE TRADE" title={<>The stack behind<br /><span>the ideas.</span></>} description="Technologies and practices I have explored across coursework and projects." />
+    <SectionHeading eyebrow="Technology & tools" title={<>A toolkit for <span>building.</span></>} description="Languages, frameworks, and practices I have explored through coursework and personal projects." />
     <div className="tech-layout">
-      <div className="tech-tabs" role="group" aria-label="Technology categories">{skillGroups.map((item, index) => <button key={item.label} type="button" aria-pressed={active === index} className={active === index ? 'is-active' : ''} onClick={() => setActive(index)}><span>0{index + 1}</span>{item.label}<ArrowUpRight size={15} /></button>)}</div>
-      <div className="tech-panel" key={group.label}><div className="tech-panel-top"><span>SKILL SET / 0{active + 1}</span><Code2 size={18} /></div><h3>{group.label}</h3><p>{group.description}</p><div className="tech-pills">{group.skills.map((skill, index) => <span key={skill} style={{ '--pill-index': index }}>{skill}</span>)}</div><div className="tech-panel-foot"><span>{String(group.skills.length).padStart(2, '0')} TECHNOLOGIES</span><span>LEARNING BY BUILDING ✳</span></div></div>
+      <div className="tech-tabs" role="group" aria-label="Technology categories">
+        {skillGroups.map((item, index) => {
+          const Icon = skillIcons[index];
+          return <button key={item.label} type="button" aria-pressed={active === index} aria-controls="tech-panel" className={active === index ? 'is-active' : ''} onClick={() => setActive(index)}>
+            <span className="tech-tab-icon"><Icon size={21} /></span><span>{item.label}</span><ArrowUpRight size={17} />
+          </button>;
+        })}
+      </div>
+      <div id="tech-panel" className="tech-panel" role="region" aria-live="polite">
+        <div className="tech-panel-content" key={group.label}>
+          <div className="tech-panel-top"><span>{group.skills.length} technologies</span><ActiveIcon size={29} /></div>
+          <h3>{group.label}</h3><p>{group.description}</p>
+          <ul className="tech-pills" aria-label="Technologies">{group.skills.map((skill, index) => <li key={skill} style={{ '--pill-index': index }}>{skill}</li>)}</ul>
+        </div>
+      </div>
     </div>
+  </section>;
+}
+
+function EvidenceImage({ asset, eager = false }) {
+  const [failed, setFailed] = useState(false);
+
+  if (failed) return <span className="project-visual-fallback" role="img" aria-label="Project visual unavailable">Preview unavailable</span>;
+
+  return <img src={asset.image} alt={asset.alt} width={asset.width} height={asset.height}
+    loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)} />;
+}
+
+function ProjectVisual({ project, eager = false }) {
+  const preview = project.preview;
+
+  return <span className={'project-visual project-visual-' + project.theme}>
+    <span className="project-visual-image"><EvidenceImage key={preview.image} asset={preview} eager={eager} /></span>
+    <span className="project-visual-caption">{preview.label}</span>
+  </span>;
+}
+
+function CaseStudyEvidence({ asset }) {
+  return <figure className="case-evidence">
+    <div className={'case-evidence-image' + (asset.width < 300 ? ' is-logo' : '')}>
+      <EvidenceImage asset={asset} />
+    </div>
+    <figcaption>
+      <strong>{asset.label}</strong>
+      <p>{asset.caption}</p>
+      <div className="case-evidence-links">
+        <a href={asset.image} target="_blank" rel="noopener noreferrer" aria-label={'Open full-size image: ' + asset.label}>Open full-size image <ArrowUpRight size={14} /></a>
+        {asset.source && <a href={asset.source} target="_blank" rel="noopener noreferrer" aria-label={'View source: ' + asset.label}>View source <ArrowUpRight size={14} /></a>}
+      </div>
+    </figcaption>
+  </figure>;
+}
+
+function CaseStudySection({ id, title, children }) {
+  return <section className="case-study-section" aria-labelledby={'case-' + id}>
+    <h4 id={'case-' + id} tabIndex={-1}>{title}</h4>
+    {children}
   </section>;
 }
 
@@ -251,11 +413,32 @@ function ProjectModal({ project, onClose }) {
   const dialogRef = useRef(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
+  const study = project.caseStudy;
+  const sections = [
+    { id: 'problem', label: 'Problem' },
+    { id: 'approach', label: 'Approach' },
+    { id: 'contribution', label: study.contributionHeading },
+    { id: 'results', label: 'Results' },
+    { id: 'evidence', label: 'Visual evidence' },
+    { id: 'limitations', label: 'Limitations' },
+    { id: 'sources', label: 'Sources' },
+  ];
+
+  const jumpToSection = id => {
+    const heading = dialogRef.current?.querySelector('#case-' + id);
+    if (!heading) return;
+    heading.focus({ preventScroll: true });
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    heading.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' });
+  };
 
   useEffect(() => {
     const previousFocus = document.activeElement;
     const dialog = dialogRef.current;
     const closeButton = dialog?.querySelector('button');
+    const background = document.querySelector('.site-frame');
+    const wasInert = background?.inert;
+    if (background) background.inert = true;
     closeButton?.focus();
 
     const handleKeyDown = event => {
@@ -284,36 +467,110 @@ function ProjectModal({ project, onClose }) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.classList.remove('modal-open');
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (background) background.inert = wasInert;
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus({ preventScroll: true });
     };
   }, []);
 
-  return <div className="project-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
-    <article ref={dialogRef} className="project-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
-      <div className="project-modal-top"><span>PROJECT / {project.number}</span><button onClick={onClose} aria-label="Close project details"><X /></button></div>
-      <span className="project-modal-category">{project.category}</span><h3 id="project-modal-title">{project.title}</h3><span className="project-modal-status">{project.status}</span><p className="project-modal-subtitle">{project.subtitle}</p><p id="project-modal-description" className="project-modal-description">{project.description}</p>
-      <div className="project-modal-focus"><small>PROJECT FOCUS</small><p>{project.focus}</p></div>
-      <div className="project-modal-focus"><small>KEY DETAILS</small><ul>{project.details.map(detail => <li key={detail}>{detail}</li>)}</ul></div>
-      <div className="project-tags">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
-      <a className="project-modal-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={'Open ' + project.title + ' GitHub repository in a new tab'}>OPEN GITHUB REPOSITORY <ArrowUpRight size={16} /></a>
+  return createPortal(<div className="project-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
+    <article ref={dialogRef} className="project-modal case-study-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
+      <header className="project-modal-top">
+        <span>CASE STUDY / {project.number}</span>
+        <button type="button" onClick={onClose} aria-label="Close case study"><X /></button>
+      </header>
+      <div className="case-study-content">
+        <div className="case-study-intro">
+          <div>
+            <span className="project-modal-category">{project.category}</span>
+            <h2 id="project-modal-title">{project.title}</h2>
+            <p className="project-modal-subtitle">{project.subtitle}</p>
+            <p id="project-modal-description" className="project-modal-description">{project.description}</p>
+          </div>
+          <dl className="case-study-meta">
+            <div><dt>Project type</dt><dd>{project.type}</dd></div>
+            <div><dt>Role / scope</dt><dd>{project.role}</dd></div>
+            <div><dt>Status</dt><dd><span className="project-modal-status">{project.status}</span></dd></div>
+            <div><dt>Repository</dt><dd><a className="case-repository-link" href={project.href} target="_blank" rel="noopener noreferrer"><Github size={17} /> View code <ArrowUpRight size={15} /></a></dd></div>
+          </dl>
+        </div>
+
+        <dl className="case-study-metrics" aria-label="Project highlights">
+          {study.metrics.map(metric => <div key={metric.label} className="case-metric">
+            <dt>{metric.label}</dt><dd><strong>{metric.value}</strong><span>{metric.detail}</span></dd>
+          </div>)}
+        </dl>
+
+        <nav className="case-study-nav" aria-label="Case study sections">
+          {sections.map(section => <button type="button" key={section.id} onClick={() => jumpToSection(section.id)}>{section.label}</button>)}
+        </nav>
+
+        <CaseStudySection id="problem" title="The problem"><p>{study.problem}</p></CaseStudySection>
+
+        <CaseStudySection id="approach" title="The approach">
+          <div className="case-study-steps">
+            {study.approach.map((step, index) => <article className="case-study-step" key={step.title}>
+              <span className="case-step-number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div><h5>{step.title}</h5><p>{step.description}</p></div>
+            </article>)}
+          </div>
+        </CaseStudySection>
+
+        <CaseStudySection id="contribution" title={study.contributionHeading}>
+          <div className="case-contribution">
+            <p>{study.contributionIntro}</p>
+            <ul>{study.contributions.map(item => <li key={item}>{item}</li>)}</ul>
+          </div>
+        </CaseStudySection>
+
+        <CaseStudySection id="results" title="Results & outcomes"><p>{study.results}</p><div className="project-tags" aria-label="Technology stack">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div></CaseStudySection>
+
+        <CaseStudySection id="evidence" title="Visual evidence">
+          <div className="case-study-gallery">
+            {[project.preview, ...study.gallery].map(asset => <CaseStudyEvidence key={asset.image} asset={asset} />)}
+          </div>
+        </CaseStudySection>
+
+        <CaseStudySection id="limitations" title="Scope & limitations">
+          <ul className="case-limitations">{study.limitations.map(item => <li key={item}>{item}</li>)}</ul>
+        </CaseStudySection>
+
+        <CaseStudySection id="sources" title="Sources & technical evidence">
+          <ul className="case-study-sources">
+            {study.sources.map(item => <li key={item.href}><a href={item.href} target="_blank" rel="noopener noreferrer">{item.label}<ArrowUpRight size={16} /></a></li>)}
+          </ul>
+          <a className="project-modal-link" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={'Open ' + project.title + ' GitHub project in a new tab'}><Github size={18} /> View GitHub project <ArrowUpRight size={17} /></a>
+        </CaseStudySection>
+      </div>
     </article>
-  </div>;
+  </div>, document.body);
 }
+
+const compactWorkQuery = '(max-width: 850px), (max-height: 680px), (prefers-reduced-motion: reduce)';
 
 function WorkWheel() {
   const sectionRef = useRef(null);
+  const [compact, setCompact] = useState(() => window.matchMedia(compactWorkQuery).matches);
   const [progress, setProgress] = useState(0);
   const [modal, setModal] = useState(null);
   const activeIndex = Math.min(projects.length - 1, Math.round(progress * (projects.length - 1)));
   const activeProject = projects[activeIndex];
-  const radius = typeof window !== 'undefined' && window.innerWidth < 700 ? 205 : 365;
+  const rotation = -(progress * (projects.length - 1) * 360 / projects.length);
+
   useEffect(() => {
+    const query = window.matchMedia(compactWorkQuery);
+    const update = event => setCompact(event.matches);
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    if (compact) return;
     let raf = 0;
     const update = () => {
       raf = 0;
       if (!sectionRef.current) return;
       const rect = sectionRef.current.getBoundingClientRect();
-      const distance = rect.height - window.innerHeight;
+      const distance = rect.height - sectionRef.current.querySelector('.work-sticky').offsetHeight;
       setProgress(clamp(distance > 0 ? -rect.top / distance : 0, 0, 1));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
@@ -321,33 +578,57 @@ function WorkWheel() {
     window.addEventListener('resize', onScroll);
     update();
     return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, []);
-  const rotation = -(progress * (projects.length - 1) * 360 / projects.length);
+  }, [compact]);
+
   const jumpTo = index => {
+    const nextProgress = index / Math.max(1, projects.length - 1);
+    if (compact) {
+      setProgress(nextProgress);
+      return;
+    }
     const section = sectionRef.current;
-    if (!section) return;
-    const maxScroll = section.offsetHeight - window.innerHeight;
-    const target = section.getBoundingClientRect().top + window.scrollY + maxScroll * (index / (projects.length - 1));
-    window.scrollTo({ top: target, behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const maxScroll = Math.max(0, section.offsetHeight - section.querySelector('.work-sticky').offsetHeight);
+    const target = section.getBoundingClientRect().top + window.scrollY + maxScroll * nextProgress;
+    window.scrollTo({ top: target, behavior: 'smooth' });
   };
+
+  const visibleProjects = compact ? [activeProject] : projects;
+
   return <>
-    <section className="work-section" id="work" ref={sectionRef}>
+    <section className={'work-section' + (compact ? ' is-compact' : '')} id="work" ref={sectionRef}>
       <div className="work-sticky">
-        <div className="work-heading"><div><span className="work-eyebrow">04 / SELECTED WORK</span><h2>Projects with<br /><em>purpose.</em></h2><p>A collection of ideas, experiments, and digital products built through curiosity.</p></div><span className="work-scroll-hint">SCROLL TO EXPLORE <ArrowDown size={14} /></span></div>
+        <div className="work-heading">
+          <p className="section-eyebrow">Selected work</p><h2>Ideas, <em>in practice.</em></h2>
+          <p>Explore the problem, contribution, and evidence behind {projects.length} projects and technical reviews.</p>
+          {!compact && <span className="work-scroll-hint"><ArrowDown size={16} /> Scroll or select a project</span>}
+        </div>
+        <div className="work-index">
+          <div className="work-index-list" role="group" aria-label="Select project">
+            {projects.map((project, index) => <button type="button" key={project.number} className={index === activeIndex ? 'is-active' : ''} aria-pressed={index === activeIndex} onClick={() => jumpTo(index)}>
+              <span className="project-select-number">{project.number}</span><span className="project-select-name">{project.title}</span><ArrowRight size={17} />
+            </button>)}
+          </div>
+          <div className="work-progress" aria-hidden="true"><span style={{ transform: 'scaleX(' + Math.max(0.025, progress) + ')' }} /></div>
+        </div>
         <div className="work-stage">
-          <div className="work-wheel" style={{ transform: 'rotateY(' + rotation + 'deg)' }}>
-            {projects.map((project, index) => {
+          <div className="work-wheel" style={compact ? undefined : { transform: 'rotateY(' + rotation + 'deg)' }}>
+            {visibleProjects.map(project => {
+              const index = projects.indexOf(project);
+              const isActive = index === activeIndex;
               const angle = index * 360 / projects.length;
-              const distance = Math.abs(index - activeIndex);
-              return <button type="button" className={'work-wheel-card ' + project.theme + (index === activeIndex ? ' is-active' : '')} key={project.number} style={{ transform: 'translate(-50%, -50%) rotateY(' + angle + 'deg) translateZ(' + radius + 'px)', opacity: distance === 0 ? 1 : 0.72, zIndex: index === activeIndex ? 5 : 1 }} onClick={() => index === activeIndex ? setModal(project) : jumpTo(index)} aria-label={index === activeIndex ? 'Open details for ' + project.title : 'Select ' + project.title + ' project'} aria-pressed={index === activeIndex}>
-                <span className="wheel-card-index">{project.number} / {String(projects.length).padStart(2, '0')}</span><span className="wheel-card-art"><i /><b>{project.theme === 'machineguard' ? 'MG' : project.theme === 'airquality' ? 'PM2.5' : project.theme === 'satria' ? 'SG' : project.theme === 'panenku' ? 'PK' : 'CV'}</b><small>{project.category}</small></span><span className="wheel-card-bottom"><strong>{project.title}</strong><small>{index === activeIndex ? 'CLICK TO EXPLORE ↗' : 'SCROLL TO SELECT'}</small></span>
+              return <button type="button" className={'work-wheel-card ' + project.theme + (isActive ? ' is-active' : '')} key={project.number}
+                style={compact ? undefined : { transform: 'translate(-50%, -50%) rotateY(' + angle + 'deg) translateZ(var(--wheel-radius))', opacity: isActive ? 1 : 0.72, zIndex: isActive ? 5 : 1 }}
+                onClick={() => isActive ? setModal(project) : jumpTo(index)}
+                tabIndex={isActive ? 0 : -1}
+                aria-label={isActive ? 'Open case study for ' + project.title : 'Select ' + project.title + ' project'}>
+                <span className="wheel-card-top"><span>{project.category}</span><span className="wheel-card-status">{project.status}</span></span>
+                <ProjectVisual project={project} eager={isActive} />
+                <span className="wheel-card-bottom"><strong>{project.title}</strong><span className="wheel-card-role">{project.role}</span><span className="wheel-card-subtitle">{project.subtitle}</span><span className="wheel-card-tags">{project.stack.slice(0, 3).map(tag => <span key={tag}>{tag}</span>)}</span><span className="wheel-card-action">{isActive ? 'Read case study' : 'Select project'} <ArrowUpRight size={17} /></span></span>
               </button>;
             })}
           </div>
-          <div className="work-wheel-center"><span>G</span></div>
-          <div className="work-wheel-caption"><small>NOW EXPLORING / 0{activeIndex + 1}</small><strong>{activeProject.title}</strong><span>{activeProject.subtitle}</span></div>
+
         </div>
-        <div className="work-index"><div className="work-index-list">{projects.map((project, index) => <button key={project.number} className={index === activeIndex ? 'is-active' : ''} onClick={() => jumpTo(index)}><span>{project.number}</span>{project.title}</button>)}</div><div className="work-progress"><span style={{ transform: 'scaleX(' + Math.max(0.025, progress) + ')' }} /></div></div>
       </div>
     </section>
     {modal && <ProjectModal project={modal} onClose={() => setModal(null)} />}
@@ -356,22 +637,31 @@ function WorkWheel() {
 
 function Contact() {
   return <section className="contact-section" id="contact">
-    <div className="contact-topline"><span>HAVE AN IDEA IN MIND?</span><span>LET’S BUILD SOMETHING MEANINGFUL</span></div>
-    <div className="contact-orb" aria-hidden="true"><div /><div /><div /><span>G</span></div>
-    <div className="contact-main"><p className="contact-eyebrow">THE NEXT CHAPTER STARTS WITH A CONVERSATION</p><h2><span>Ready</span> <span>to</span><br /><span>make something</span><br /><em>good?</em></h2><p className="contact-description">I am open to internship opportunities, collaborations, and conversations about building useful digital products.</p>
-      <div className="contact-actions"><a className="contact-primary" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LET’S CONNECT <ArrowUpRight size={17} /></a><a className="contact-social" href={profile.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub"><Github /></a><a className="contact-social" href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><Linkedin /></a></div>
+    <div className="contact-main">
+      <div className="contact-status"><span className="status-dot" aria-hidden="true" /> Open to frontend internships</div>
+      <h2>Let’s build<br /><em>something useful.</em></h2>
+      <p className="contact-description">I’m open to internship opportunities, collaborations, and conversations about thoughtful digital products.</p>
+      <div className="contact-actions">
+        <a className="button contact-primary" href={profile.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn <ArrowUpRight size={20} /></a>
+        <a className="button contact-secondary" href={profile.github} target="_blank" rel="noopener noreferrer"><Github size={19} /> Explore my GitHub <ArrowUpRight size={17} /></a>
+      </div>
     </div>
+    <div className="contact-monogram" aria-hidden="true">G<span>.</span></div>
   </section>;
 }
 
 function Footer() {
-  return <footer className="footer"><a className="footer-name" href="#top">Gibran<span>.</span></a><div className="footer-bottom"><span>FRONTEND / SOFTWARE / AI & ML</span><span>DESIGNED & BUILT BY {profile.name.toUpperCase()}</span><span>© {new Date().getFullYear()}</span><a className="back-to-top" href="#top">BACK TO TOP <ArrowUpRight size={13} /></a></div></footer>;
+  return <footer className="footer">
+    <a className="footer-brand" href="#top"><span className="brand-mark" aria-hidden="true">G<span>.</span></span><span>Gibran<span>.</span></span></a>
+    <p>Designed & built by Gibran · © {new Date().getFullYear()}</p>
+    <a className="back-to-top" href="#top">Back to top <ArrowUpRight size={17} /></a>
+  </footer>;
 }
 
 export default function App() {
   const [introDone, setIntroDone] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const finishIntro = () => setIntroDone(true);
+  const finishIntro = useCallback(() => setIntroDone(true), []);
   useEffect(() => {
     document.documentElement.classList.toggle('intro-active', !introDone);
     return () => document.documentElement.classList.remove('intro-active');
