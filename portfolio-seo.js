@@ -23,16 +23,17 @@ function staticPortfolio() {
     '</p><p><strong>Role:</strong> ' + text(project.role) + '</p><a href="' +
     text(project.href) + '">View repository</a></article>').join('');
   return '<main class="static-portfolio"><header><p>Gibran · Personal portfolio</p>' +
-    '<h1>Gibran — Frontend Developer Portfolio</h1><p>' + text(profile.headline) +
+    '<h1>Gibran — Software &amp; AI Portfolio</h1><p>' + text(profile.headline) +
     '</p><p>' + text(profile.availability) + '</p><nav aria-label="Portfolio sections">' +
     '<a href="#about">About</a> · <a href="#experience">Experience</a> · <a href="#tech-stack">Tech stack</a> · <a href="#work">Selected work</a> · <a href="#contact">Contact</a></nav></header>' +
-    '<section id="about"><h2>About Gibran</h2><p>' + text(profile.about) + '</p></section>' +
+    '<section id="about"><h2>About Gibran</h2><p>' + text(profile.about) + '</p>' +
+    profile.focus.map(item => '<article><h3>' + text(item.title) + '</h3><p>' + text(item.description) + '</p></article>').join('') + '</section>' +
     '<section id="experience"><h2>Education &amp; experience</h2>' +
     experiences.map(item => '<article><h3>' + text(item.title) + '</h3><p>' + text(item.organization) + '</p><p>' + text(item.description) + '</p></article>').join('') + '</section>' +
     '<section id="tech-stack"><h2>Technology stack</h2>' +
     skillGroups.map(group => '<article><h3>' + text(group.label) + '</h3><p>' + text(group.skills.join(', ')) + '</p></article>').join('') + '</section>' +
     '<section id="work"><h2>Selected projects</h2>' + projectList + '</section>' +
-    '<section id="contact"><h2>Contact</h2><p><a href="' + text(profile.linkedin) + '">LinkedIn</a> · <a href="' + text(profile.github) + '">GitHub</a></p></section></main>';
+    '<section id="contact"><h2>Contact</h2><p><a href="mailto:' + text(profile.email) + '">' + text(profile.email) + '</a> · <a href="' + text(profile.instagram) + '">' + text(profile.instagramHandle) + '</a> · <a href="' + text(profile.linkedin) + '">LinkedIn</a> · <a href="' + text(profile.github) + '">GitHub</a></p></section></main>';
 }
 
 export function portfolioSeo(env = process.env) {
@@ -49,7 +50,7 @@ export function portfolioSeo(env = process.env) {
       name: profile.name,
       description: profile.headline,
       ...(siteUrl && { url: siteUrl, image: new URL('images/gibran-profile.jpg', siteUrl).href }),
-      sameAs: [profile.github, profile.linkedin],
+      sameAs: [profile.github, profile.linkedin, profile.instagram],
       affiliation: { '@type': 'CollegeOrUniversity', name: profile.university },
     },
   };
@@ -62,7 +63,7 @@ export function portfolioSeo(env = process.env) {
         { tag: 'meta', attrs: { property: 'og:image', content: image }, injectTo: 'head' },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' }, injectTo: 'head' },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' }, injectTo: 'head' },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Gibran portfolio with his portrait and frontend development headline' }, injectTo: 'head' },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Gibran portfolio with his monochrome portrait and software and AI engineering headline' }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'twitter:image', content: image }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'twitter:image:alt', content: 'Gibran portfolio with his portrait' }, injectTo: 'head' },
         { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(structuredData).replace(/</g, '\\u003c'), injectTo: 'head' },
