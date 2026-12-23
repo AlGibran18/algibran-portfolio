@@ -48,7 +48,6 @@
 .chart-legend .is-positive { background: #c2622f; }
 .chart-legend .is-negative { background: #1377a3; }
 
-.featured-card .featured-visual.has-chart { aspect-ratio: auto; display: grid; align-items: center; padding: clamp(20px, 2.8vw, 40px); background: #f3f6ef; }
 .case-evidence-chart { padding: 18px 16px; border-bottom: 1px solid var(--line); background: #f7f9f3; }
 .evidence-preview-figure .evidence-chart { padding: 8px 4px; }
 .chart-thumbnail { position: absolute; inset: 14% 10% auto; display: grid; gap: 5px; }

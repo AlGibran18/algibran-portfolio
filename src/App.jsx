@@ -8,7 +8,7 @@ import {
   Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, MousePointer2, Server, Workflow,
   Users, Wrench, X
 } from 'lucide-react';
-import { experiences, featuredProjects, navigation, profile, projects, reviews, skillGroups } from './data/portfolio.js';
+import { experiences, navigation, profile, projects, reviews, skillGroups } from './data/portfolio.js';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -970,34 +970,6 @@ function ProjectModal({ project, origin, onClose }) {
 
 const compactWorkQuery = '(max-height: 290px), (prefers-reduced-motion: reduce)';
 
-function FeaturedWork({ onOpen }) {
-  return <section className="featured-work" aria-labelledby="featured-title">
-    <div className="work-heading reveal">
-      <div><p className="section-eyebrow">Selected work</p><h2 id="featured-title">Ideas, <em>in practice.</em></h2></div>
-      <p>Three projects to start with. Each one opens a case study with the problem, my contribution, and the evidence.</p>
-    </div>
-    <div className="featured-grid">
-      {featuredProjects.map(({ project, asset, metrics }) => <article className={'featured-card reveal ' + project.theme} key={project.number}>
-        <div className={'featured-visual' + (asset.chart ? ' has-chart' : '')}>{asset.chart ? <EvidenceChart name={asset.chart} /> : <EvidenceImage asset={asset} />}</div>
-        <div className="featured-copy">
-          <p className="featured-meta">{project.type}</p>
-          <h3>{project.title}</h3>
-          <p className="featured-role">{project.role}</p>
-          <p className="featured-description">{project.description}</p>
-          <dl className="featured-metrics">
-            {metrics.map(metric => <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd><dd className="featured-metric-detail">{metric.detail}</dd></div>)}
-          </dl>
-          <div className="featured-actions">
-            <button type="button" className="button button-primary" aria-label={'Read case study: ' + project.title}
-              onClick={event => onOpen(project, event.currentTarget.closest('.featured-card'))}>Read case study <ArrowUpRight size={16} /></button>
-            <a className="button button-secondary" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={'View code: ' + project.title}><Github size={16} /> Code</a>
-          </div>
-        </div>
-      </article>)}
-    </div>
-  </section>;
-}
-
 // Reviews of other teams' work share the wheel but keep their own label.
 const collection = [...projects, ...reviews];
 const entryLabel = entry => (reviews.includes(entry) ? 'REVIEW / ' : 'PROJECT / ') + entry.number;
@@ -1230,7 +1202,7 @@ function WorkWheel({ onOpen: openProject }) {
   return <section className={'work-section' + (compact ? ' is-compact' : '')} aria-labelledby="all-projects-title" ref={sectionRef}>
       <div className="work-sticky">
         <div className="work-heading reveal">
-          <div><p className="section-eyebrow">All projects</p><h2 id="all-projects-title">The full <em>collection.</em></h2></div>
+          <div><p className="section-eyebrow">Selected work</p><h2 id="all-projects-title">Ideas, <em>in practice.</em></h2></div>
           <p>Browse {projects.length} projects and a technical review of another team's published work.</p>
         </div>
         <div className="work-index reveal">
@@ -1275,7 +1247,6 @@ function Work() {
   };
 
   return <div id="work">
-    <FeaturedWork onOpen={openProject} />
     <WorkWheel onOpen={openProject} />
     {modal && <ProjectModal project={modal.project} origin={modal.origin} onClose={() => setModal(null)} />}
   </div>;

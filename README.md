@@ -4,7 +4,7 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
 
 **Live site:** [algibran-portfolio.vercel.app](https://algibran-portfolio.vercel.app)
 
-## Featured projects
+## Projects
 
 | Project | Role | Focus |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Each project has a case study covering the problem, approach, contribution, resu
 
 - Animated intro and staged hero entrance
 - Live neural network that visitors train in the browser, written without ML libraries
-- Large project cards, plus a scroll-driven project wheel on tablet and desktop
+- Scroll-driven project wheel that opens each case study
 - Case study reader with interactive charts, visual evidence, and source links
 - Responsive layouts for phone, tablet, and desktop
 - Keyboard navigation, skip link, and reduced-motion support
@@ -76,7 +76,6 @@ algibran-portfolio/
 ## Editing content
 
 - **Profile, experience, skills, and projects:** `src/data/portfolio.js`
-- **Large project cards:** `featuredProjects` in the same file
 - **Reviews of other teams' work:** `reviews`, shown in the project wheel with a review label
 - **Layout, colors, and animation:** `src/styles.css`
 

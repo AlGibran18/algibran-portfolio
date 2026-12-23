@@ -657,17 +657,3 @@ export const reviews = [
     },
   },
 ];
-
-// Large cards at the top of the work section. `metrics` selects entries from caseStudy.metrics.
-export const featuredProjects = [
-  { title: 'MachineGuard AI', metrics: [0, 1] },
-  { title: 'Panenku', metrics: [1, 2], visual: 'gallery' },
-  { title: 'Satria Gambut', metrics: [1, 0] },
-].map(({ title, metrics, visual }) => {
-  const project = projects.find(item => item.title === title);
-  return {
-    project,
-    asset: visual === 'gallery' ? project.caseStudy.gallery[0] : project.preview,
-    metrics: metrics.map(index => project.caseStudy.metrics[index]),
-  };
-});
