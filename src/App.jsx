@@ -962,15 +962,14 @@ function ProjectModal({ project, origin, onClose }) {
 
 const compactWorkQuery = '(max-height: 290px), (prefers-reduced-motion: reduce)';
 
-function FeaturedWork({ phone, onOpen }) {
-  const cards = featuredProjects.filter(item => phone || !item.phoneOnly);
+function FeaturedWork({ onOpen }) {
   return <section className="featured-work" aria-labelledby="featured-title">
     <div className="work-heading reveal">
       <div><p className="section-eyebrow">Selected work</p><h2 id="featured-title">Ideas, <em>in practice.</em></h2></div>
-      <p>{phone ? 'Four projects.' : 'Three projects to start with.'} Each one opens a case study with the problem, my contribution, and the evidence.</p>
+      <p>Three projects to start with. Each one opens a case study with the problem, my contribution, and the evidence.</p>
     </div>
     <div className="featured-grid">
-      {cards.map(({ project, asset, metrics }) => <article className={'featured-card reveal ' + project.theme} key={project.number}>
+      {featuredProjects.map(({ project, asset, metrics }) => <article className={'featured-card reveal ' + project.theme} key={project.number}>
         <div className={'featured-visual' + (asset.chart ? ' has-chart' : '')}>{asset.chart ? <EvidenceChart name={asset.chart} /> : <EvidenceImage asset={asset} />}</div>
         <div className="featured-copy">
           <p className="featured-meta">{project.type}</p>
@@ -1037,10 +1036,10 @@ function WorkWheel({ onOpen: openProject }) {
     const cardHeight = cards[0]?.offsetHeight || 130;
     const cardWidth = cards[0]?.offsetWidth || 180;
     const spacing = narrow
-      ? Math.min(stage.clientWidth * .25, 130)
+      ? Math.min(stage.clientWidth * .3, 150)
       : Math.min(stage.clientHeight * .26, 195);
     const carouselScale = narrow
-      ? Math.min(1.9, Math.max(1.15, Math.min(stage.clientWidth / (cardWidth * 1.8), stage.clientHeight / (cardHeight * 2.7))))
+      ? Math.min(2.5, Math.max(1.15, Math.min(stage.clientWidth / (cardWidth * 1.62), stage.clientHeight / (cardHeight * 2.7))))
       : Math.min(1.85, Math.max(1.4, stage.clientHeight / (cardHeight * 2.25)));
     const carouselOffset = stage.clientWidth * .14;
     // The overview ring unfolds into a vertical, perspective carousel.
@@ -1262,34 +1261,16 @@ function WorkWheel({ onOpen: openProject }) {
     </section>;
 }
 
-const phoneWorkQuery = '(max-width: 700px), (max-height: 500px) and (pointer: coarse)';
-
 function Work() {
-  const rootRef = useRef(null);
-  const mountedRef = useRef(false);
-  const [phone, setPhone] = useState(() => window.matchMedia(phoneWorkQuery).matches);
   const [modal, setModal] = useState(null);
-
-  useEffect(() => {
-    const query = window.matchMedia(phoneWorkQuery);
-    const update = event => setPhone(event.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-
-  useEffect(() => {
-    // Content mounted after a resize or rotation misses the page's scroll-reveal observer.
-    if (mountedRef.current) rootRef.current.querySelectorAll('.reveal').forEach(item => item.classList.add('is-visible'));
-    mountedRef.current = true;
-  }, [phone]);
 
   const openProject = (project, source) => {
     setModal({ project, origin: source instanceof HTMLElement ? { element: source, rect: source.getBoundingClientRect() } : null });
   };
 
-  return <div id="work" ref={rootRef}>
-    <FeaturedWork phone={phone} onOpen={openProject} />
-    {!phone && <WorkWheel onOpen={openProject} />}
+  return <div id="work">
+    <FeaturedWork onOpen={openProject} />
+    <WorkWheel onOpen={openProject} />
     <WorkReviews onOpen={openProject} />
     {modal && <ProjectModal project={modal.project} origin={modal.origin} onClose={() => setModal(null)} />}
   </div>;
