@@ -1,22 +1,36 @@
-# Gibran — Personal Portfolio
+# Mochammad Fani Al Gibran — Portfolio
 
-A responsive personal portfolio for **Gibran**, an Informatics Engineering student at Universitas Brawijaya exploring frontend development, software engineering, and applied AI.
+Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering student at Universitas Brawijaya focused on AI/ML engineering, with experience in backend development and system analysis.
 
-The experience takes inspiration from an editorial portfolio aesthetic: oversized typography, a minimal off-white palette, a kinetic intro, adaptive floating navigation, interactive profile and experience cards, category-based tech stack, and a scroll-driven project folder wheel that unfolds into a perspective carousel.
+**Live site:** [algibran-portfolio.vercel.app](https://algibran-portfolio.vercel.app)
 
-The interface also includes scroll-reveal transitions, a reading-progress indicator, skip navigation, keyboard-accessible project case studies, responsive navigation, reduced-motion support, and a portrait asset optimized for the hero and profile card.
+## Featured projects
 
-The motion design study references [Geisarrr/WebPorto](https://github.com/Geisarrr/WebPorto), including the circular-to-carousel transition, hinged folder interaction, and origin-based case-study animation. The portfolio adapts these interaction patterns to Gibran's own project data, visual assets, and React components.
+| Project | Role | Focus |
+| --- | --- | --- |
+| [MachineGuard AI](https://github.com/AlGibran18/MachineGuard-AI) | End-to-end MLOps developer | Predictive maintenance benchmark and MLOps platform |
+| [Jakarta PM2.5 Forecasting](https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops) | End-to-end MLOps developer | Short-term forecasting pipeline on simulated data |
+| [Panenku](https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix) | Backend lead, stock and checkout (team project) | Farm-to-buyer Android marketplace |
+| [Satria Gambut](https://github.com/AlGibran18/ProjekAkhir-KomGraf-SatriaGambut) | Full-stack game developer (team project) | 3D peatland-fire response simulation |
+
+Each project has a case study covering the problem, approach, contribution, results, limitations, and sources.
+
+## Features
+
+- Animated intro and staged hero entrance
+- Large project cards, plus a scroll-driven project wheel on tablet and desktop
+- Case study reader with visual evidence and source links
+- Responsive layouts for phone, tablet, and desktop
+- Keyboard navigation, skip link, and reduced-motion support
+- Search and social metadata, sitemap, and structured data generated at build time
 
 ## Tech stack
-- React
-- Vite
-- JavaScript
-- CSS
-- Lucide React
+
+React, Vite, JavaScript, CSS, and Lucide React.
 
 ## Getting started
-Requirements: Node.js 22+ and npm.
+
+Requires Node.js 22+ and npm.
 
 ```bash
 git clone https://github.com/AlGibran18/algibran-portfolio.git
@@ -25,57 +39,52 @@ npm ci
 npm run dev
 ```
 
-## Production build
+Build and preview the production version:
+
 ```bash
 npm run build
 npm run preview
 ```
 
 ## Project structure
+
 ```text
 algibran-portfolio/
 ├── index.html
-├── package.json
-├── public/
-│   ├── favicon.svg
-│   └── images/
-│       ├── gibran-profile.jpg
-│       └── projects/          # Authentic captures, report visuals, and evidence charts
+├── portfolio-seo.js        # Metadata, sitemap, and static fallback
 ├── vite.config.js
+├── public/
+│   ├── images/             # Portraits, project visuals, technology icons
+│   └── licenses/           # Font and icon licenses
 └── src/
-    ├── App.jsx
-    ├── main.jsx
+    ├── App.jsx             # Page sections and interactions
+    ├── ContactOrb.jsx
     ├── styles.css
+    ├── fonts/
     └── data/
-        └── portfolio.js
+        └── portfolio.js    # Profile, experience, skills, and projects
 ```
 
-## Customize the content
-- Update profile, education, experience, skills, and projects in `src/data/portfolio.js`.
-- Update React components and interactions in `src/App.jsx`.
-- Update visual tokens, animation, layout, and responsive behavior in `src/styles.css`.
-- Replace the original profile photograph and its responsive WebP variants in `public/images/`. The editorial hero portrait is an AI-edited version of the photographs supplied by Gibran, stored separately as 480, 768, and 1024 pixel WebP versions.
-- Update the SVG mark at `public/favicon.svg` to change the browser tab icon.
+## Editing content
 
-## Project case studies
-
-The three large cards at the top of the work section are chosen in `featuredProjects`; reviews of other teams' work live in `reviews`, separate from `projects`. Each entry in `src/data/portfolio.js` has a summary, project type, role, and structured `caseStudy` with the problem, approach, contribution or review scope, results, limitations, visual evidence, and public source links.
-
-Project previews use repository assets, original gameplay captures, an original course design diagram, and charts derived from published experiment data. The image captions document their provenance. Jakarta PM2.5 results use simulated data, Panenku's current implementation is linked through its integration branch, and CountVision is presented as a review of the original team's published work.
+- **Profile, experience, skills, and projects:** `src/data/portfolio.js`
+- **Large project cards:** `featuredProjects` in the same file
+- **Reviews of other teams' work:** `reviews`, kept separate from `projects`
+- **Layout, colors, and animation:** `src/styles.css`
 
 ## Deployment
-The repository includes Vercel and Netlify build configuration.
-- Build command: `npm run build`
-- Output directory: `dist`
-- Import the GitHub repository into either provider and select `main` as the production branch.
-- The build discovers the production origin from Vercel or Netlify. Set the optional public `SITE_URL` environment variable if a custom origin is preferred, then rebuild. The production build generates absolute canonical and social image URLs and a sitemap. Preview builds receive a noindex directive.
-- For a local build without a production origin, the canonical URL and sitemap are omitted. The social preview asset remains available at `/images/social-preview.jpg`.
 
-The original JPG project evidence remains available through full-size links; display versions use optimized WebP when available. Fonts are self-hosted WOFF2 files from Fontsource. Their SIL Open Font License texts are included in `public/licenses/`. The technology orbit uses selected self-hosted Simple Icons SVGs; the CC0 license and disclaimer are included there as well.
+The site deploys to Vercel from `main`. A Netlify configuration is also included. The build command is `npm run build` and the output directory is `dist`.
 
-## Links
-- [GitHub](https://github.com/AlGibran18)
-- [LinkedIn](https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/)
+Set the optional `SITE_URL` environment variable to use a custom domain in canonical links, social images, and the sitemap.
 
----
-Designed and built by **Gibran**.
+## Credits
+
+- **CountVision** is presented as a review. The research, code, and visuals belong to the [original team](https://github.com/AnizaHelwa/CountVision).
+- **Fonts:** DM Sans, DM Mono, and Space Grotesk, under the SIL Open Font License.
+- **Technology icons:** [Simple Icons](https://simpleicons.org), CC0.
+- The hero portrait is an AI-edited version of my own photograph.
+
+## Contact
+
+[GitHub](https://github.com/AlGibran18) · [LinkedIn](https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/)
