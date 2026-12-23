@@ -543,10 +543,10 @@ export const projects = [
   },
 ];
 
-// Published work by other teams, reviewed here and kept apart from Gibran's own projects.
+// Published work by other teams, labelled as a review wherever it appears beside Gibran's own projects.
 export const reviews = [
   {
-    number: 'REVIEW',
+    number: '05',
     title: 'CountVision Review',
     subtitle: 'Technical review of image preprocessing for grape counting',
     category: 'COMPUTER VISION · RESEARCH REVIEW',

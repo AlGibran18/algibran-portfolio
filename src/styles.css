@@ -573,7 +573,7 @@ img { display: block; max-width: 100%; }
 /* Radial project folders. Scroll rotates the wheel; each folder opens its own case study. */
 .work-section {
   position: relative;
-  height: 260vh;
+  height: 300vh;
   border-top: 1px solid var(--line);
 }
 .work-sticky {
@@ -791,7 +791,7 @@ img { display: block; max-width: 100%; }
 }
 .work-center-open:hover { background: #e4ebdb; border-color: var(--olive); }
 .work-index { grid-row: 3; min-width: 0; z-index: 5; }
-.work-index-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.work-index-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
 .work-index-list button {
   display: grid;
   grid-template-columns: 21px minmax(0, 1fr);
@@ -2568,13 +2568,6 @@ img { display: block; max-width: 100%; }
   .featured-actions .button { min-height: 46px; padding: 10px 14px; font-size: 14px; gap: 8px; }
 }
 
-.work-reviews { padding: 34px 0 44px; border-top: 1px solid var(--line); }
-.work-reviews .section-eyebrow { margin: 0 0 14px; }
-.review-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); text-align: left; transition: border-color 180ms; }
-.review-row:hover { border-color: var(--olive); }
-.review-row > span { display: grid; gap: 4px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.review-row strong { color: var(--ink); font: 600 18px/1.25 var(--display); }
-.review-row svg { flex-shrink: 0; color: var(--olive); }
 
 /* Keep small folder labels legible; the category repeats in the case study. */
 .work-section:not(.is-compact) .folder-category { display: none; }
@@ -2620,3 +2613,6 @@ img { display: block; max-width: 100%; }
 .work-stage.is-narrow .work-center h3 { font-size: clamp(15px, min(4.5cqw, 6cqh), 24px); overflow-wrap: normal; }
 .work-index-list .project-select-name { overflow-wrap: normal; }
 @media (max-height: 500px) { .work-index-list button { font-size: 11px; } }
+
+/* Wide stages use an oval ring, leaving room for the label between the side folders. */
+.work-stage:not(.is-narrow) .work-orbit-guide { scale: 1.24 1; }

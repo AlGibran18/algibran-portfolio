@@ -618,7 +618,7 @@ function ProjectFolder({ project, active, angle, onOpen }) {
       <strong>{project.preview.label}</strong>
     </span>
     <span className="folder-document folder-document-study" aria-hidden="true">
-      <span className="folder-document-label">CASE STUDY / {project.number}</span>
+      <span className="folder-document-label">{reviews.includes(project) ? 'REVIEW' : 'CASE STUDY'} / {project.number}</span>
       <strong>{project.role}</strong>
       <span className="folder-document-stack">{project.stack.slice(0, 3).join(' · ')}</span>
     </span>
@@ -627,7 +627,7 @@ function ProjectFolder({ project, active, angle, onOpen }) {
       <strong className="folder-title">{project.title}</strong>
       <span className="folder-subtitle">{project.subtitle}</span>
       <span className="folder-action" aria-hidden="true"><ArrowUpRight size={15} /></span>
-      <span className="sr-only">Open case study</span>
+      <span className="sr-only">{reviews.includes(project) ? 'Open technical review' : 'Open case study'}</span>
     </span>
   </button>;
 }
@@ -859,7 +859,7 @@ function ProjectModal({ project, origin, onClose }) {
   return createPortal(<div className={'project-modal-backdrop' + (hasOrigin ? ' has-origin' : '') + (closing ? ' is-closing' : '')} onMouseDown={event => { if (event.target === event.currentTarget) requestClose(); }}>
     <div ref={dialogRef} className="project-modal case-study-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
       <header className="project-modal-top">
-        <span>{reviews.includes(project) ? 'TECHNICAL REVIEW' : 'CASE STUDY / ' + project.number}</span>
+        <span>{reviews.includes(project) ? 'TECHNICAL REVIEW / ' + project.number : 'CASE STUDY / ' + project.number}</span>
         <button type="button" onClick={requestClose} aria-label="Close case study"><X /></button>
       </header>
       <div className="case-study-content">
@@ -990,15 +990,9 @@ function FeaturedWork({ onOpen }) {
   </section>;
 }
 
-function WorkReviews({ onOpen }) {
-  return <section className="work-reviews reveal" aria-labelledby="reviews-title">
-    <h2 id="reviews-title" className="section-eyebrow">Technical review</h2>
-    {reviews.map(review => <button type="button" className="review-row" key={review.title} onClick={event => onOpen(review, event.currentTarget)}>
-      <span><strong>{review.title}</strong><span>{review.subtitle}. The research and code belong to the original team.</span></span>
-      <ArrowUpRight size={18} aria-hidden="true" />
-    </button>)}
-  </section>;
-}
+// Reviews of other teams' work share the wheel but keep their own label.
+const collection = [...projects, ...reviews];
+const entryLabel = entry => (reviews.includes(entry) ? 'REVIEW / ' : 'PROJECT / ') + entry.number;
 
 function WorkWheel({ onOpen: openProject }) {
   const sectionRef = useRef(null);
@@ -1011,7 +1005,7 @@ function WorkWheel({ onOpen: openProject }) {
   const suppressClickRef = useRef(0);
   const [compact, setCompact] = useState(() => window.matchMedia(compactWorkQuery).matches);
   const [activeIndex, setActiveIndex] = useState(0);
-  const activeProject = projects[activeIndex];
+  const activeProject = collection[activeIndex];
 
   const selectIndex = useCallback(index => {
     if (activeIndexRef.current === index) return;
@@ -1021,10 +1015,10 @@ function WorkWheel({ onOpen: openProject }) {
 
   const drawWheel = useCallback(value => {
     const progress = clamp(value, 0, 1);
-    const turns = progress * projects.length;
+    const turns = progress * collection.length;
     const phase = clamp(turns, 0, 1);
     const blend = phase * phase * (3 - 2 * phase);
-    const position = clamp(turns - 1, 0, projects.length - 1);
+    const position = clamp(turns - 1, 0, collection.length - 1);
     const stage = stageRef.current;
     const wheel = wheelRef.current;
     if (!stage || !wheel) return;
@@ -1032,7 +1026,7 @@ function WorkWheel({ onOpen: openProject }) {
     stage.classList.toggle('is-narrow', narrow);
     const cards = [...wheel.querySelectorAll('.project-folder')];
     const ringRadius = (stage.querySelector('.work-orbit-guide')?.offsetWidth || 0) / 2;
-    stage.classList.toggle('is-dense-orbit', narrow && ringRadius < 106 && blend < .55);
+    stage.classList.toggle('is-dense-orbit', narrow && ringRadius < (stage.clientHeight < 400 ? 125 : 106) && blend < .55);
     const cardHeight = cards[0]?.offsetHeight || 130;
     const cardWidth = cards[0]?.offsetWidth || 180;
     const spacing = narrow
@@ -1044,12 +1038,12 @@ function WorkWheel({ onOpen: openProject }) {
     const carouselOffset = stage.clientWidth * .14;
     // The overview ring unfolds into a vertical, perspective carousel.
     cards.forEach((card, index) => {
-      const initialAngle = index * 360 / projects.length;
+      const initialAngle = index * 360 / collection.length;
       const angle = initialAngle > 180 ? initialAngle - 360 : initialAngle;
       const radians = angle * Math.PI / 180;
       const distance = index - position;
       const depth = Math.min(1, Math.abs(distance));
-      const ringX = Math.sin(radians) * ringRadius;
+      const ringX = Math.sin(radians) * ringRadius * (narrow ? 1 : 1.24);
       const ringY = -Math.cos(radians) * ringRadius;
       const carouselX = narrow ? distance * spacing : carouselOffset;
       const carouselY = narrow ? stage.clientHeight * .18 : distance * spacing;
@@ -1096,7 +1090,7 @@ function WorkWheel({ onOpen: openProject }) {
 
   const selectCompact = index => {
     selectIndex(index);
-    if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(.025, index / Math.max(1, projects.length - 1)) + ')';
+    if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(.025, index / Math.max(1, collection.length - 1)) + ')';
   };
 
   useEffect(() => {
@@ -1108,7 +1102,7 @@ function WorkWheel({ onOpen: openProject }) {
 
   useEffect(() => {
     if (compact) {
-      if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(.025, activeIndexRef.current / Math.max(1, projects.length - 1)) + ')';
+      if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(.025, activeIndexRef.current / Math.max(1, collection.length - 1)) + ')';
       return;
     }
 
@@ -1180,7 +1174,7 @@ function WorkWheel({ onOpen: openProject }) {
     const section = sectionRef.current;
     if (!section) return;
     const maxScroll = Math.max(0, section.offsetHeight - section.querySelector('.work-sticky').offsetHeight);
-    const target = section.getBoundingClientRect().top + window.scrollY + maxScroll * (index + 1) / projects.length;
+    const target = section.getBoundingClientRect().top + window.scrollY + maxScroll * (index + 1) / collection.length;
     window.scrollTo({ top: target, behavior: 'smooth' });
   };
 
@@ -1197,7 +1191,7 @@ function WorkWheel({ onOpen: openProject }) {
     const dy = event.clientY - start.y;
     if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.35) return;
     suppressClickRef.current = performance.now() + 350;
-    jumpTo(clamp(activeIndexRef.current + (dx < 0 ? 1 : -1), 0, projects.length - 1));
+    jumpTo(clamp(activeIndexRef.current + (dx < 0 ? 1 : -1), 0, collection.length - 1));
   };
   const cancelSwipe = () => { swipeRef.current = null; };
   const guardSwipeClick = event => {
@@ -1210,8 +1204,8 @@ function WorkWheel({ onOpen: openProject }) {
     const offsets = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
     let next;
     if (event.key === 'Home') next = 0;
-    else if (event.key === 'End') next = projects.length - 1;
-    else if (event.key in offsets) next = clamp(index + offsets[event.key], 0, projects.length - 1);
+    else if (event.key === 'End') next = collection.length - 1;
+    else if (event.key in offsets) next = clamp(index + offsets[event.key], 0, collection.length - 1);
     else return;
 
     event.preventDefault();
@@ -1219,17 +1213,17 @@ function WorkWheel({ onOpen: openProject }) {
     if (next !== activeIndexRef.current) jumpTo(next);
   };
 
-  const visibleProjects = compact ? [activeProject] : projects;
+  const visibleProjects = compact ? [activeProject] : collection;
 
   return <section className={'work-section' + (compact ? ' is-compact' : '')} aria-labelledby="all-projects-title" ref={sectionRef}>
       <div className="work-sticky">
         <div className="work-heading reveal">
           <div><p className="section-eyebrow">All projects</p><h2 id="all-projects-title">The full <em>collection.</em></h2></div>
-          <p>Browse all {projects.length} projects and open any case study.</p>
+          <p>Browse {projects.length} projects and a technical review of another team's published work.</p>
         </div>
         <div className="work-index reveal">
           <div ref={indexRef} className="work-index-list" role="group" aria-label="Select project">
-            {projects.map((project, index) => <button type="button" key={project.number} className={index === activeIndex ? 'is-active' : ''} aria-pressed={index === activeIndex} onClick={() => jumpTo(index)} onKeyDown={event => handleIndexKey(event, index)}>
+            {collection.map((project, index) => <button type="button" key={project.number} className={index === activeIndex ? 'is-active' : ''} aria-pressed={index === activeIndex} onClick={() => jumpTo(index)} onKeyDown={event => handleIndexKey(event, index)}>
               <span className="project-select-number">{project.number}</span><span className="project-select-name">{project.title}</span>
             </button>)}
           </div>
@@ -1242,18 +1236,18 @@ function WorkWheel({ onOpen: openProject }) {
           <div className="work-orbit-guide" aria-hidden="true" />
           <div ref={wheelRef} className="work-wheel">
             {visibleProjects.map(project => {
-              const index = projects.indexOf(project);
+              const index = collection.indexOf(project);
               return <ProjectFolder key={project.number} project={project}
-                active={index === activeIndex} angle={index * 360 / projects.length}
+                active={index === activeIndex} angle={index * 360 / collection.length}
                 onOpen={event => openProject(project, event.currentTarget)} />;
             })}
           </div>
           {!compact && <div className="work-center">
             <div className="work-center-content" key={activeProject.number}>
-              <span className="work-center-label">PROJECT / {activeProject.number}</span>
+              <span className="work-center-label">{entryLabel(activeProject)}</span>
               <h3>{activeProject.title}</h3>
               <p>{activeProject.role}</p>
-              <button type="button" className="work-center-open" onClick={event => openProject(activeProject, wheelRef.current?.querySelector('.work-wheel-card.is-active') || event.currentTarget)}>Read case study <ArrowUpRight size={15} /></button>
+              <button type="button" className="work-center-open" onClick={event => openProject(activeProject, wheelRef.current?.querySelector('.work-wheel-card.is-active') || event.currentTarget)}>{reviews.includes(activeProject) ? 'Read review' : 'Read case study'} <ArrowUpRight size={15} /></button>
             </div>
           </div>}
         </div>
@@ -1271,7 +1265,6 @@ function Work() {
   return <div id="work">
     <FeaturedWork onOpen={openProject} />
     <WorkWheel onOpen={openProject} />
-    <WorkReviews onOpen={openProject} />
     {modal && <ProjectModal project={modal.project} origin={modal.origin} onClose={() => setModal(null)} />}
   </div>;
 }

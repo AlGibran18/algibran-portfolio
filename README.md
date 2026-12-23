@@ -77,7 +77,7 @@ algibran-portfolio/
 
 - **Profile, experience, skills, and projects:** `src/data/portfolio.js`
 - **Large project cards:** `featuredProjects` in the same file
-- **Reviews of other teams' work:** `reviews`, kept separate from `projects`
+- **Reviews of other teams' work:** `reviews`, shown in the project wheel with a review label
 - **Layout, colors, and animation:** `src/styles.css`
 
 ## Deployment
