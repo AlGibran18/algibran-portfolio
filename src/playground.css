@@ -1,0 +1,83 @@
+/* A dark, interactive interlude between the hero and the About section. */
+.playground {
+  --light: #f8f8f4;
+  --soft: #b4c1b3;
+  --edge: #3a493e;
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr);
+  align-items: center;
+  gap: clamp(28px, 4.4vw, 68px);
+  margin: clamp(16px, 3vh, 36px) 0 clamp(48px, 8vh, 88px);
+  padding: clamp(28px, 4.2vw, 64px);
+  border-radius: 28px;
+  background: #18221c;
+  color: var(--light);
+}
+.playground-copy, .playground-stage { min-width: 0; }
+.playground-eyebrow { margin: 0 0 15px; color: var(--accent); font: 500 12px/1.4 var(--mono); letter-spacing: .095em; text-transform: uppercase; }
+.playground h2 { margin: 0; font: 560 clamp(36px, 4vw, 60px)/1.04 var(--display); letter-spacing: -.055em; }
+.playground h2 em { color: var(--accent); font-style: normal; }
+.playground-intro { max-width: 420px; margin: 20px 0 0; color: var(--soft); font-size: 16px; line-height: 1.65; }
+.playground-field { margin-top: 24px; }
+.playground-label { display: block; margin-bottom: 9px; color: var(--soft); font-size: 13px; }
+.playground-options, .playground-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.playground button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 16px;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--light);
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 160ms, border-color 160ms, color 160ms;
+}
+.playground button:hover { border-color: var(--soft); }
+.playground button[aria-pressed='true'] { background: var(--light); border-color: var(--light); color: #18221c; }
+.playground :is(button, canvas):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.playground-swatch { width: 12px; height: 12px; box-shadow: 0 0 0 1px #18221c80; }
+.playground-swatch.is-circle { border-radius: 50%; }
+.playground-swatch.is-diamond { transform: rotate(45deg) scale(.9); }
+
+.playground-canvas { position: relative; }
+.playground canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 16px;
+  background: #202c24;
+  cursor: crosshair;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.playground-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; color: var(--light); font-size: 16px; text-align: center; pointer-events: none; }
+.playground-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 18px; }
+.playground-stats { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; }
+.playground-stats > div { min-width: 56px; }
+.playground-stats dt { color: var(--soft); font-size: 12px; line-height: 1.4; }
+.playground-stats dd { margin: 3px 0 0; font: 600 18px/1.2 var(--display); font-variant-numeric: tabular-nums; }
+.playground-stats > div:first-child { min-width: 76px; }
+.playground-stats dd.is-learning { color: var(--accent); }
+.playground-note { margin: 16px 0 0; color: var(--soft); font-size: 13px; line-height: 1.55; }
+
+@media (max-width: 1000px) {
+  .playground { grid-template-columns: minmax(0, 1fr); }
+  .playground-intro { max-width: 560px; }
+}
+@media (max-width: 700px) {
+  .playground { gap: 24px; padding: 30px 18px 24px; border-radius: 22px; margin-inline: -6px; }
+  .playground h2 { font-size: clamp(33px, 9.4vw, 46px); }
+  .playground-field { margin-top: 18px; }
+  .playground button { padding-inline: 14px; }
+  .playground canvas { aspect-ratio: 1; }
+  .playground-stats { width: 100%; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px; }
+  .playground-stats > div, .playground-stats > div:first-child { min-width: 0; }
+  .playground-stats dd { font-size: 16px; }
+  .playground-stats dt { font-size: 12px; }
+}
+@media (max-width: 380px) {
+  .playground-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

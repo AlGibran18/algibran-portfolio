@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ContactOrb from './ContactOrb.jsx';
+import ModelPlayground from './ModelPlayground.jsx';
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, Maximize2,
   Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, MousePointer2, Server, Workflow,
@@ -1437,7 +1438,7 @@ export default function App() {
       <a className="skip-to-content" href="#main-content">SKIP TO CONTENT</a>
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <AdaptiveNavigation />
-      <main id="main-content" tabIndex={-1}><Hero /><About /><Experience /><TechStack /><Work /><Contact /></main>
+      <main id="main-content" tabIndex={-1}><Hero /><ModelPlayground /><About /><Experience /><TechStack /><Work /><Contact /></main>
       <Footer />
     </div>
   </div>;

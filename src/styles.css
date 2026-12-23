@@ -2599,3 +2599,6 @@ img { display: block; max-width: 100%; }
   .featured-work { padding-bottom: 36px; }
   .featured-grid { gap: 16px; }
 }
+
+/* The floating navigation also passes over the dark model demo. */
+.adaptive-nav { background-color: #f8f8f4e6; }

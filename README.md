@@ -18,6 +18,7 @@ Each project has a case study covering the problem, approach, contribution, resu
 ## Features
 
 - Animated intro and staged hero entrance
+- Live neural network that visitors train in the browser, written without ML libraries
 - Large project cards, plus a scroll-driven project wheel on tablet and desktop
 - Case study reader with visual evidence and source links
 - Responsive layouts for phone, tablet, and desktop
@@ -59,6 +60,9 @@ algibran-portfolio/
 └── src/
     ├── App.jsx             # Page sections and interactions
     ├── ContactOrb.jsx
+    ├── ModelPlayground.jsx # Interactive training demo
+    ├── tinyNetwork.js      # Backpropagation, Adam, and example data
+    ├── playground.css
     ├── styles.css
     ├── fonts/
     └── data/
