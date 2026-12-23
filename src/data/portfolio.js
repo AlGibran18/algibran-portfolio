@@ -640,12 +640,15 @@ export const reviews = [
 // Large cards at the top of the work section. `metrics` selects entries from caseStudy.metrics.
 export const featuredProjects = [
   { title: 'MachineGuard AI', metrics: [0, 1] },
+  // Shown as a card on phones only; larger screens present it in the project wheel.
+  { title: 'Jakarta PM2.5 Forecasting', metrics: [0, 2], phoneOnly: true },
   { title: 'Panenku', metrics: [1, 2], visual: 'gallery' },
   { title: 'Satria Gambut', metrics: [1, 0] },
-].map(({ title, metrics, visual }) => {
+].map(({ title, metrics, visual, phoneOnly = false }) => {
   const project = projects.find(item => item.title === title);
   return {
     project,
+    phoneOnly,
     asset: visual === 'gallery' ? project.caseStudy.gallery[0] : project.preview,
     metrics: metrics.map(index => project.caseStudy.metrics[index]),
   };
