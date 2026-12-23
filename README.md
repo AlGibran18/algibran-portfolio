@@ -20,7 +20,7 @@ Each project has a case study covering the problem, approach, contribution, resu
 - Animated intro and staged hero entrance
 - Live neural network that visitors train in the browser, written without ML libraries
 - Large project cards, plus a scroll-driven project wheel on tablet and desktop
-- Case study reader with visual evidence and source links
+- Case study reader with interactive charts, visual evidence, and source links
 - Responsive layouts for phone, tablet, and desktop
 - Keyboard navigation, skip link, and reduced-motion support
 - Search and social metadata, sitemap, and structured data generated at build time
@@ -65,7 +65,9 @@ algibran-portfolio/
     ├── playground.css
     ├── styles.css
     ├── fonts/
+    ├── EvidenceChart.jsx   # Interactive project charts
     └── data/
+        ├── charts.js       # Chart values from the project repositories
         └── portfolio.js    # Profile, experience, skills, and projects
 ```
 

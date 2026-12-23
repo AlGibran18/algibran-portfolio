@@ -124,6 +124,7 @@ export const projects = [
     theme: 'machineguard',
     preview: {
       image: '/images/projects/machineguard-shap.png',
+      chart: 'shapImportance',
       alt: 'XGBoost feature importance chart using SHAP values on the AI4I validation dataset',
       width: 975,
       height: 562,
@@ -180,20 +181,22 @@ export const projects = [
       gallery: [
         {
           image: '/images/projects/machineguard-shap-examples.png',
+          chart: 'shapExamples',
           alt: 'Signed SHAP contributions for a detected failure, an alert without recorded failure, and a missed failure',
           width: 1425,
           height: 537,
           label: 'Individual SHAP explanations',
-          caption: 'Authentic repository analysis of three validation observations, including both successful and missed alerts.',
+          caption: 'Repository analysis of three validation observations, including both successful and missed alerts.',
           source: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/reports/shap_examples.png',
         },
         {
           image: '/images/projects/machineguard-drift.png',
+          chart: 'driftAlerts',
           alt: 'Cumulative distributions for torque and XGBoost failure score under original and shifted validation conditions',
           width: 1375,
           height: 562,
           label: 'Batch drift experiment',
-          caption: 'Repository report comparing reference, validation, and deliberately shifted distributions for benchmark monitoring.',
+          caption: 'Alert rates from the repository drift report. The original chart shows the full torque and score distributions.',
           source: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/reports/drift_distributions.png',
         },
       ],
@@ -235,6 +238,7 @@ export const projects = [
     theme: 'airquality',
     preview: {
       image: '/images/projects/jakarta-pm25-test-mae.png',
+      chart: 'pm25Error',
       alt: 'Bar chart comparing test MAE of persistence baseline 4.56 and selected XGBoost 1.92 micrograms per cubic meter on simulated data',
       width: 1245,
       height: 795,
@@ -291,6 +295,7 @@ export const projects = [
       gallery: [
         {
           image: '/images/projects/jakarta-pm25-validation.png',
+          chart: 'pm25Selection',
           alt: 'Horizontal bar chart of validation RMSE for four XGBoost candidates, highlighting run 2 as the minimum',
           width: 1245,
           height: 795,
@@ -611,6 +616,7 @@ export const reviews = [
       gallery: [
         {
           image: '/images/projects/countvision-mae-comparison.png',
+          chart: 'countingError',
           alt: 'Horizontal bar chart of counting MAE for YOLO11n P0–P4 test variants, highlighting P4 at 0.125 grapes per photo',
           width: 1245,
           height: 795,

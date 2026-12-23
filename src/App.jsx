@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import ContactOrb from './ContactOrb.jsx';
+import EvidenceChart, { ChartThumbnail } from './EvidenceChart.jsx';
 import ModelPlayground from './ModelPlayground.jsx';
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, Maximize2,
@@ -606,7 +607,7 @@ function ProjectFolder({ project, active, angle, onOpen }) {
     style={{ '--folder-angle': angle + 'deg' }}
     onClick={onOpen} tabIndex={active ? 0 : -1}>
     <span className="folder-back" aria-hidden="true">
-      <span className="folder-cover"><EvidenceImage key={project.preview.image} asset={project.preview} /></span>
+      <span className="folder-cover">{project.preview.chart ? <ChartThumbnail name={project.preview.chart} /> : <EvidenceImage key={project.preview.image} asset={project.preview} />}</span>
     </span>
     <span className="folder-document folder-document-evidence" aria-hidden="true">
       <span className="folder-document-label">VISUAL EVIDENCE</span>
@@ -628,16 +629,16 @@ function ProjectFolder({ project, active, angle, onOpen }) {
 }
 function CaseStudyEvidence({ asset, onPreview }) {
   return <figure className="case-evidence">
-    <button type="button" className={'case-evidence-image' + (asset.width < 300 ? ' is-logo' : '')}
+    {asset.chart ? <div className="case-evidence-chart"><EvidenceChart name={asset.chart} /></div> : <button type="button" className={'case-evidence-image' + (asset.width < 300 ? ' is-logo' : '')}
       aria-label={'Preview image: ' + asset.label} onClick={onPreview}>
       <EvidenceImage asset={asset} />
       <span className="case-evidence-expand" aria-hidden="true"><Maximize2 size={17} /></span>
-    </button>
+    </button>}
     <figcaption>
       <strong>{asset.label}</strong>
       <p>{asset.caption}</p>
       <div className="case-evidence-links">
-        <a href={asset.image} target="_blank" rel="noopener noreferrer" aria-label={'Open full-size image: ' + asset.label}>Open full-size image <ArrowUpRight size={14} /></a>
+        <a href={asset.image} target="_blank" rel="noopener noreferrer" aria-label={(asset.chart ? 'Open original chart: ' : 'Open full-size image: ') + asset.label}>{asset.chart ? 'Open original chart' : 'Open full-size image'} <ArrowUpRight size={14} /></a>
         {asset.source && <a href={asset.source} target="_blank" rel="noopener noreferrer" aria-label={'View source: ' + asset.label}>View source <ArrowUpRight size={14} /></a>}
       </div>
     </figcaption>
@@ -940,7 +941,8 @@ function ProjectModal({ project, origin, onClose }) {
           <button type="button" className="evidence-preview-close" onClick={closeEvidence} aria-label="Close image preview"><X size={22} /></button>
         </header>
         <figure className="evidence-preview-figure">
-          <EvidenceImage key={activeEvidence.image} asset={{ ...activeEvidence, displayImage: activeEvidence.image }} />
+          {activeEvidence.chart ? <EvidenceChart key={activeEvidence.chart} name={activeEvidence.chart} />
+            : <EvidenceImage key={activeEvidence.image} asset={{ ...activeEvidence, displayImage: activeEvidence.image }} />}
           <figcaption>{activeEvidence.caption}</figcaption>
         </figure>
         <div className="evidence-preview-controls">
@@ -965,7 +967,7 @@ function FeaturedWork({ phone, onOpen }) {
     </div>
     <div className="featured-grid">
       {cards.map(({ project, asset, metrics }) => <article className={'featured-card reveal ' + project.theme} key={project.number}>
-        <div className="featured-visual"><EvidenceImage asset={asset} /></div>
+        <div className={'featured-visual' + (asset.chart ? ' has-chart' : '')}>{asset.chart ? <EvidenceChart name={asset.chart} /> : <EvidenceImage asset={asset} />}</div>
         <div className="featured-copy">
           <p className="featured-meta">{project.type}</p>
           <h3>{project.title}</h3>
