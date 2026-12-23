@@ -22,8 +22,8 @@ function staticPortfolio() {
     '<article><h3>' + text(project.title) + '</h3><p>' + text(project.description) +
     '</p><p><strong>Role:</strong> ' + text(project.role) + '</p><a href="' +
     text(project.href) + '">View repository</a></article>').join('');
-  return '<main class="static-portfolio"><header><p>Gibran · Personal portfolio</p>' +
-    '<h1>Gibran — Software &amp; AI Portfolio</h1><p>' + text(profile.headline) +
+  return '<main class="static-portfolio"><header><p>Mochammad Fani Al Gibran · Personal portfolio</p>' +
+    '<h1>Mochammad Fani Al Gibran — AI / ML Engineering Portfolio</h1><p>' + text(profile.headline) +
     '</p><p>' + text(profile.availability) + '</p><nav aria-label="Portfolio sections">' +
     '<a href="#about">About</a> · <a href="#experience">Experience</a> · <a href="#tech-stack">Tech stack</a> · <a href="#work">Selected work</a> · <a href="#contact">Contact</a></nav></header>' +
     '<section id="about"><h2>About Gibran</h2><p>' + text(profile.about) + '</p>' +
@@ -47,7 +47,8 @@ export function portfolioSeo(env = process.env) {
     ...(siteUrl && { url: siteUrl }),
     mainEntity: {
       '@type': 'Person',
-      name: profile.name,
+      name: profile.fullName,
+      alternateName: profile.name,
       description: profile.headline,
       ...(siteUrl && { url: siteUrl, image: new URL('images/gibran-profile.jpg', siteUrl).href }),
       sameAs: [profile.github, profile.linkedin, profile.instagram],

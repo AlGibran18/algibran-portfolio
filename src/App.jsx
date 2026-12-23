@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import ContactOrb from './ContactOrb.jsx';
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, Maximize2,
-  Github, GraduationCap, Instagram, Linkedin, MapPin, Menu, MousePointer2, Server, Workflow,
+  Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, MousePointer2, Server, Workflow,
   Users, Wrench, X
 } from 'lucide-react';
 import { experiences, featuredProjects, navigation, profile, projects, reviews, skillGroups } from './data/portfolio.js';
@@ -38,7 +38,7 @@ function ReadingProgress() {
   return <div className="reading-progress" aria-hidden="true"><span ref={barRef} /></div>;
 }
 
-const introTiming = { reveal: 420, hold: 120, fade: 160 };
+const introTiming = { reveal: 1750, hold: 700, fade: 500 };
 
 function IntroScreen({ onComplete }) {
   const phrase = 'Let’s make something useful.';
@@ -307,7 +307,7 @@ function Hero() {
         <span className="hero-line">Building</span>
         <span className="hero-line hero-accent">useful systems.</span>
       </h1>
-      <p className="hero-description">Informatics Engineering student at Universitas Brawijaya. I connect system design, software development, and applied AI to build thoughtful digital experiences.</p>
+      <p className="hero-description">Informatics Engineering student at Universitas Brawijaya, focused on AI and machine learning. I also work on backend development and system analysis to turn models into usable software.</p>
       <div className="hero-actions">
         <a className="button button-primary" href="#work">Explore my work <ArrowDown size={18} /></a>
         <a className="button button-secondary" href="#contact">Get in touch <ArrowUpRight size={18} /></a>
@@ -324,8 +324,8 @@ function Hero() {
         <span className="hero-monogram" aria-hidden="true">G<span>.</span></span>
       </div>
       <figcaption className="hero-art-caption">
-        <span>Gibran</span>
-        <span>Systems · Software · AI</span>
+        <span>{profile.fullName}</span>
+        <span>AI/ML · Backend · Systems</span>
       </figcaption>
     </figure>
     <div className="hero-scroll"><a href="#about">Scroll to explore <ArrowDown size={17} /></a></div>
@@ -380,11 +380,11 @@ function ProfileCard() {
       <div className="profile-card-top"><span>Personal profile</span><span className="profile-card-mark" aria-hidden="true">G.</span></div>
       <div className="profile-card-center">
         <div className="profile-card-photo"><ProfilePortrait /></div>
-        <div className="profile-card-identity"><h3>{profile.name}</h3><p>Informatics Engineering</p><span>{profile.university}</span></div>
+        <div className="profile-card-identity"><h3>{profile.fullName}</h3><p>Informatics Engineering</p><span>{profile.university}</span></div>
       </div>
       <dl className="profile-card-facts">
-        <div><dt>Focus</dt><dd>Software Engineering &amp; AI</dd></div>
-        <div><dt>Exploring</dt><dd>Systems, Backend &amp; Frontend</dd></div>
+        <div><dt>Focus</dt><dd>AI / ML Engineering</dd></div>
+        <div><dt>Also</dt><dd>Backend &amp; System Analysis</dd></div>
       </dl>
       <div className="profile-card-bottom"><span className="status-dot" aria-hidden="true" /> Open to internship opportunities <a href="#contact">Contact <ArrowUpRight size={14} /></a></div>
     </div>
@@ -403,7 +403,7 @@ function About() {
   return <section className="about section-grid" id="about">
     <SectionHeading eyebrow="About me" title={<>Curiosity meets <span>craft.</span></>} description="A little about what I study, what I enjoy building, and how I approach a problem." />
     <div className="about-content"><ProfileCard /><div className="about-copy reveal">
-      <p className="about-lead">I bring together systems thinking, software development, and applied AI.</p>
+      <p className="about-lead">I focus on AI and machine learning, backed by backend development and system analysis.</p>
       <p>{profile.about}</p><p>{profile.approach}</p>
       <div className="about-focus"><span className="about-focus-label">Areas of focus</span>
         {profile.focus.map((item, index) => <div className="focus-row reveal" key={item.title}>
@@ -489,7 +489,7 @@ function Experience() {
   </section>;
 }
 
-const skillIcons = [Code2, Server, BrainCircuit, Wrench];
+const skillIcons = [BrainCircuit, Server, Code2, Wrench];
 
 const technologyOrbits = [
   {
@@ -1267,8 +1267,10 @@ function Contact() {
     <div className="contact-main reveal">
       <ContactOrb />
       <h2 id="contact-title">Let’s build <em>something useful.</em></h2>
-      <a className="contact-email" href={'mailto:' + profile.email}>{profile.email}</a>
       <div className="contact-actions" role="group" aria-label="Contact and social links">
+        <a href={'mailto:' + profile.email} aria-label={'Email ' + profile.email} title={profile.email}>
+          <Mail size={20} aria-hidden="true" />
+        </a>
         <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
           <Linkedin size={20} aria-hidden="true" />
         </a>
@@ -1285,7 +1287,7 @@ function Contact() {
 function Footer() {
   return <footer className="footer">
     <a className="footer-brand" href="#top"><span className="brand-mark" aria-hidden="true">G<span>.</span></span><span>Gibran<span>.</span></span></a>
-    <p>Designed & built by Gibran · © {new Date().getFullYear()}</p>
+    <p>Designed & built by {profile.fullName} · © {new Date().getFullYear()}</p>
     <a className="back-to-top" href="#top">Back to top <ArrowUpRight size={17} /></a>
   </footer>;
 }

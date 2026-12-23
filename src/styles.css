@@ -1820,48 +1820,48 @@ img { display: block; max-width: 100%; }
 /* A single hero entrance after the welcome screen, with a staged editorial reveal. */
 @media (prefers-reduced-motion: no-preference) {
   .site-frame.is-ready.has-hero-entrance .header > :not(.mobile-menu) {
-    animation: hero-header-enter 400ms var(--ease-out) 0ms backwards;
+    animation: hero-header-enter 850ms var(--ease-out) 230ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-status {
-    animation: hero-enter 400ms var(--ease-out) 0ms backwards;
+    animation: hero-enter 780ms var(--ease-out) 480ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-status .status-dot {
     animation: hero-status-pulse 1000ms ease-out 540ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-line:nth-child(1) {
-    animation: hero-title-reveal 450ms var(--ease-out) 0ms backwards;
+    animation: hero-title-reveal 900ms var(--ease-out) 780ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-line:nth-child(2) {
-    animation: hero-title-reveal 450ms var(--ease-out) 70ms backwards;
+    animation: hero-title-reveal 900ms var(--ease-out) 1180ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-line.hero-accent {
-    animation: hero-title-reveal 450ms var(--ease-out) 140ms backwards,
+    animation: hero-title-reveal 900ms var(--ease-out) 1580ms backwards,
       olive-glint 6s ease-in-out 2100ms infinite alternate;
     animation-play-state: running, var(--hero-motion-state, paused);
   }
   .site-frame.is-ready.has-hero-entrance .hero-description {
-    animation: hero-enter 400ms var(--ease-out) 180ms backwards;
+    animation: hero-enter 800ms var(--ease-out) 1890ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-actions {
-    animation: hero-enter 400ms var(--ease-out) 220ms backwards;
+    animation: hero-enter 750ms var(--ease-out) 2170ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-context {
-    animation: hero-enter 400ms var(--ease-out) 260ms backwards;
+    animation: hero-enter 680ms var(--ease-out) 2420ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-scroll {
-    animation: hero-enter 400ms var(--ease-out) 300ms backwards;
+    animation: hero-enter 650ms var(--ease-out) 2580ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-art {
-    animation: hero-enter 500ms var(--ease-out) 0ms backwards;
+    animation: hero-enter 1050ms var(--ease-out) 70ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-art-photo::before {
-    animation: hero-halo-enter 600ms var(--ease-out) 0ms backwards;
+    animation: hero-halo-enter 1250ms var(--ease-out) 120ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-portrait-base {
-    animation: hero-portrait-reveal 650ms var(--ease-out) 0ms backwards;
+    animation: hero-portrait-reveal 1450ms var(--ease-out) 170ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-portrait-echo {
-    animation: hero-echo-enter 700ms var(--ease-out) 200ms backwards, hero-echo-drift 5.5s ease-in-out 1800ms infinite;
+    animation: hero-echo-enter 1100ms var(--ease-out) 680ms backwards, hero-echo-drift 5.5s ease-in-out 1800ms infinite;
     animation-play-state: running, var(--hero-motion-state, paused);
   }
   .site-frame.is-ready.has-hero-entrance .hero-art-photo::after {
@@ -1872,14 +1872,14 @@ img { display: block; max-width: 100%; }
     pointer-events: none;
     background: linear-gradient(180deg, transparent 40%, #c8f58a00 45%, #eaf8d2a0 49%, #fffdf295 50%, #c8f58a00 54%, transparent 60%);
     opacity: 0;
-    animation: hero-light-sweep 650ms var(--ease-out) 0ms backwards;
+    animation: hero-light-sweep 1450ms var(--ease-out) 170ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance .hero-monogram {
-    animation: hero-mark-enter 450ms var(--ease-out) 300ms backwards, hero-mark-float 5s ease-in-out 2150ms infinite;
+    animation: hero-mark-enter 780ms var(--ease-out) 1340ms backwards, hero-mark-float 5s ease-in-out 2150ms infinite;
     animation-play-state: running, var(--hero-motion-state, paused);
   }
   .site-frame.is-ready.has-hero-entrance .hero-art-caption {
-    animation: hero-enter 400ms var(--ease-out) 260ms backwards;
+    animation: hero-enter 680ms var(--ease-out) 2420ms backwards;
   }
   .site-frame.is-ready.has-hero-entrance :is(.hero-actions, .hero-scroll):focus-within,
   .site-frame.is-ready.has-hero-entrance .header:focus-within > :not(.mobile-menu) {
@@ -2578,8 +2578,6 @@ img { display: block; max-width: 100%; }
 .review-row strong { color: var(--ink); font: 600 18px/1.25 var(--display); }
 .review-row svg { flex-shrink: 0; color: var(--olive); }
 
-.contact-email { display: inline-block; margin-top: 22px; padding: 6px 2px; border-bottom: 1px solid var(--olive); font-size: clamp(16px, 1.5vw, 20px); font-weight: 600; overflow-wrap: anywhere; }
-
 /* Keep small folder labels legible; the category repeats in the case study. */
 .work-section:not(.is-compact) .folder-category { display: none; }
 .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-front { padding-right: 8px; }
@@ -2587,3 +2585,6 @@ img { display: block; max-width: 100%; }
 .work-stage:not(.is-narrow) .work-center h3 { font-size: clamp(18px, 1.65vw, 24px); }
 .folder-document-label, .work-stage.is-narrow .folder-document-label { font-size: 11px; }
 .work-stage.is-narrow .folder-document strong, .work-stage.is-narrow .folder-document-stack, .folder-document-stack { font-size: 11px; }
+
+/* Room for the full name beside the portrait. */
+.profile-card-identity h3 { font-size: clamp(21px, 1.9vw, 28px); line-height: 1.12; letter-spacing: -.04em; overflow-wrap: normal; }
