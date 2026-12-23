@@ -18,8 +18,12 @@
 .playground h2 { margin: 0; font: 560 clamp(36px, 4vw, 60px)/1.04 var(--display); letter-spacing: -.055em; }
 .playground h2 em { color: var(--accent); font-style: normal; }
 .playground-intro { max-width: 420px; margin: 20px 0 0; color: var(--soft); font-size: 16px; line-height: 1.65; }
-.playground-field { margin-top: 24px; }
-.playground-label { display: block; margin-bottom: 9px; color: var(--soft); font-size: 13px; }
+.playground-steps { display: grid; gap: 22px; margin: 28px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.playground-steps li { position: relative; padding-left: 42px; counter-increment: step; }
+.playground-steps li::before { content: counter(step); position: absolute; left: 0; top: -2px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #18221c; font: 600 14px/1 var(--display); }
+.playground-steps h3 { margin: 0; font: 600 18px/1.35 var(--display); letter-spacing: -.02em; }
+.playground-steps p { margin: 3px 0 0; color: var(--soft); font-size: 14px; line-height: 1.5; }
+.playground-steps .playground-options { margin-top: 11px; }
 .playground-options, .playground-tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .playground button {
   min-height: 44px;
@@ -37,7 +41,7 @@
 }
 .playground button:hover { border-color: var(--soft); }
 .playground button[aria-pressed='true'] { background: var(--light); border-color: var(--light); color: #18221c; }
-.playground :is(button, canvas):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.playground :is(button, canvas, a, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .playground-swatch { width: 12px; height: 12px; box-shadow: 0 0 0 1px #18221c80; }
 .playground-swatch.is-circle { border-radius: 50%; }
 .playground-swatch.is-diamond { transform: rotate(45deg) scale(.9); }
@@ -55,14 +59,22 @@
 }
 .playground-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; color: var(--light); font-size: 16px; text-align: center; pointer-events: none; }
 .playground-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 18px; }
-.playground-stats { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0; }
-.playground-stats > div { min-width: 56px; }
-.playground-stats dt { color: var(--soft); font-size: 12px; line-height: 1.4; }
-.playground-stats dd { margin: 3px 0 0; font: 600 18px/1.2 var(--display); font-variant-numeric: tabular-nums; }
-.playground-stats > div:first-child { min-width: 76px; }
-.playground-stats dd.is-learning { color: var(--accent); }
-.playground-note { margin: 16px 0 0; color: var(--soft); font-size: 13px; line-height: 1.55; }
-
+.playground-progress { flex: 1 1 240px; min-width: 0; }
+.playground-progress p { margin: 0; color: var(--soft); font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.playground-progress p:first-child { color: var(--light); font: 600 17px/1.3 var(--display); }
+.playground-progress p.is-learning { color: var(--accent); }
+.playground-progress > div { height: 6px; margin: 9px 0 7px; border-radius: 6px; overflow: hidden; background: var(--edge); }
+.playground-progress span { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 200ms; }
+.playground-guess { position: absolute; display: flex; align-items: center; gap: 10px; margin: 0; padding: 9px 14px; border-radius: 13px; background: var(--light); color: #18221c; font-size: 15px; line-height: 1.25; white-space: nowrap; transform: translate(-50%, calc(-100% - 26px)); pointer-events: none; box-shadow: 0 8px 24px #0006; }
+.playground-guess.is-below { transform: translate(-50%, 26px); }
+.playground-guess small { display: block; margin-top: 2px; color: #56635a; font-size: 12px; font-variant-numeric: tabular-nums; }
+.playground-why { margin: 20px 0 0; padding-top: 18px; border-top: 1px solid var(--edge); color: var(--soft); font-size: 15px; line-height: 1.6; }
+.playground-why strong { color: var(--light); font-weight: 600; }
+.playground-why a { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
+.playground-why a:hover { text-decoration: underline; }
+.playground-details { margin-top: 10px; color: var(--soft); font-size: 13px; line-height: 1.55; }
+.playground-details summary { width: fit-content; padding: 9px 0; cursor: pointer; }
+.playground-details p { margin: 4px 0 0; }
 @media (max-width: 1000px) {
   .playground { grid-template-columns: minmax(0, 1fr); }
   .playground-intro { max-width: 560px; }
@@ -70,14 +82,6 @@
 @media (max-width: 700px) {
   .playground { gap: 24px; padding: 30px 18px 24px; border-radius: 22px; margin-inline: -6px; }
   .playground h2 { font-size: clamp(33px, 9.4vw, 46px); }
-  .playground-field { margin-top: 18px; }
   .playground button { padding-inline: 14px; }
   .playground canvas { aspect-ratio: 1; }
-  .playground-stats { width: 100%; display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 10px; }
-  .playground-stats > div, .playground-stats > div:first-child { min-width: 0; }
-  .playground-stats dd { font-size: 16px; }
-  .playground-stats dt { font-size: 12px; }
-}
-@media (max-width: 380px) {
-  .playground-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

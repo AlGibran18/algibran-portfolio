@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDown, MessageCircleQuestion, RotateCcw, Trash2 } from 'lucide-react';
 import { createDataset, createNetwork, HIDDEN_UNITS } from './tinyNetwork.js';
 import './playground.css';
 
 const datasets = [
-  { id: 'moons', label: 'Moons' },
-  { id: 'rings', label: 'Rings' },
+  { id: 'moons', label: 'Two curves' },
+  { id: 'rings', label: 'Circle' },
   { id: 'spiral', label: 'Spiral' },
 ];
 const classes = [
@@ -17,6 +17,10 @@ const field = { columns: 72, rows: 45 };
 const stepsPerSecond = 120;
 const stepBudget = 900;
 const maxPoints = 160;
+
+// Tool -1 asks for a guess; 0 and 1 add an example of that class.
+const ASK = -1;
+const clampSpot = value => Math.max(-.96, Math.min(.96, value));
 
 const css = color => 'rgb(' + color.join(',') + ')';
 
@@ -66,17 +70,24 @@ function traceBoundary(context, values, width, height) {
   context.stroke();
 }
 
+function describeGuess(value) {
+  const index = value >= .5 ? 1 : 0;
+  const sure = Math.round((index ? value : 1 - value) * 100);
+  return { index, color: classes[index].label.toLowerCase(), sure: Math.min(99, sure) };
+}
+
 export default function ModelPlayground() {
   const canvasRef = useRef(null);
   const simulation = useRef(null);
   const [dataset, setDataset] = useState('moons');
-  const [label, setLabel] = useState(1);
+  const [tool, setTool] = useState(ASK);
+  const [guess, setGuess] = useState(null);
   const [message, setMessage] = useState('');
 
   if (!simulation.current) {
     simulation.current = {
       network: createNetwork(), points: createDataset('moons'), remaining: stepBudget,
-      cursor: null, wake: () => {},
+      cursor: null, spot: { x: -.56, y: .74 }, wake: () => {},
     };
   }
   const [stats, setStats] = useState(() => ({
@@ -104,7 +115,8 @@ export default function ModelPlayground() {
 
     const draw = () => {
       if (!width || !height) return;
-      const { network, points, cursor } = sim;
+      const { network, points, spot } = sim;
+      const cursor = sim.cursor || (points.length ? spot : null);
       for (let row = 0, index = 0; row < field.rows; row++) {
         for (let column = 0; column < field.columns; column++, index++) {
           const value = points.length
@@ -150,10 +162,14 @@ export default function ModelPlayground() {
       }
     };
 
-    const report = () => setStats({
-      ...sim.network.evaluate(sim.points), steps: sim.network.steps,
-      points: sim.points.length, training: sim.remaining > 0 && sim.points.length > 0,
-    });
+    const report = () => {
+      const { spot } = sim;
+      setGuess(spot && sim.points.length ? { ...spot, value: sim.network.predict(spot.x, spot.y) } : null);
+      setStats({
+        ...sim.network.evaluate(sim.points), steps: sim.network.steps,
+        points: sim.points.length, training: sim.remaining > 0 && sim.points.length > 0,
+      });
+    };
 
     const animate = time => {
       frame = 0;
@@ -231,83 +247,136 @@ export default function ModelPlayground() {
     restart(createDataset(id));
   };
 
-  const addPoint = (x, y) => {
+  // On phones the map sits below the buttons, so bring it into view after a choice.
+  const showMap = () => {
+    const canvas = canvasRef.current;
+    const { top, bottom } = canvas.getBoundingClientRect();
+    if (top >= 0 && bottom <= window.innerHeight) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    canvas.scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
+  };
+
+  const chooseTool = next => {
     const sim = simulation.current;
-    // Keep training cheap: the oldest point makes room for the newest one.
-    sim.points = [...sim.points.slice(-(maxPoints - 1)), { x, y, label }];
-    sim.remaining = stepBudget;
-    setDataset(null);
-    setMessage(classes[label].label + ' point added. ' + sim.points.length + ' points.');
+    setTool(next);
+    if (next !== ASK) sim.spot = null;
     sim.wake();
   };
 
-  const place = event => {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    simulation.current.cursor = null;
-    addPoint((event.clientX - bounds.left) / bounds.width * 2 - 1, (event.clientY - bounds.top) / bounds.height * 2 - 1);
+  const ask = (x, y, announce) => {
+    const sim = simulation.current;
+    sim.spot = { x: clampSpot(x), y: clampSpot(y) };
+    if (announce) {
+      const answer = sim.points.length ? describeGuess(sim.network.predict(sim.spot.x, sim.spot.y)) : null;
+      setMessage(answer ? 'The AI guesses ' + answer.color + ', ' + answer.sure + '% sure.' : 'Add some dots first.');
+    }
+    sim.wake();
   };
+
+  const addPoint = (x, y) => {
+    const sim = simulation.current;
+    // Keep training cheap: the oldest point makes room for the newest one.
+    sim.points = [...sim.points.slice(-(maxPoints - 1)), { x, y, label: tool }];
+    sim.remaining = stepBudget;
+    setDataset(null);
+    setMessage(classes[tool].label + ' dot added. ' + sim.points.length + ' dots.');
+    sim.wake();
+  };
+
+  const locate = event => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    return [(event.clientX - bounds.left) / bounds.width * 2 - 1, (event.clientY - bounds.top) / bounds.height * 2 - 1];
+  };
+  const place = event => {
+    simulation.current.cursor = null;
+    if (tool === ASK) ask(...locate(event), true);
+    else addPoint(...locate(event));
+  };
+  const hover = event => { if (tool === ASK && event.pointerType === 'mouse') ask(...locate(event)); };
 
   const handleKey = event => {
     const sim = simulation.current;
     const moves = { ArrowLeft: [-.08, 0], ArrowRight: [.08, 0], ArrowUp: [0, -.1], ArrowDown: [0, .1] };
+    const { x, y } = sim.cursor || sim.spot || { x: 0, y: 0 };
     if (event.key in moves) {
-      const { x, y } = sim.cursor || { x: 0, y: 0 };
       const [dx, dy] = moves[event.key];
-      sim.cursor = { x: Math.max(-.96, Math.min(.96, x + dx)), y: Math.max(-.96, Math.min(.96, y + dy)) };
+      sim.cursor = { x: clampSpot(x + dx), y: clampSpot(y + dy) };
+      if (tool === ASK) sim.spot = sim.cursor;
       sim.wake();
     } else if (event.key === 'Enter' || event.key === ' ') {
-      sim.cursor = sim.cursor || { x: 0, y: 0 };
-      addPoint(sim.cursor.x, sim.cursor.y);
+      if (tool === ASK) ask(x, y, true);
+      else { sim.cursor = { x, y }; addPoint(x, y); }
     } else return;
     event.preventDefault();
   };
 
-  const status = !stats.points ? 'Waiting for points' : stats.training ? 'Learning' : 'Trained';
+  const correct = stats.accuracy === null ? 0 : Math.round(stats.accuracy * stats.points);
+  const allCorrect = correct === stats.points;
+  const status = !stats.points ? 'Waiting for examples' : stats.training ? 'The AI is learning…' : 'The AI has finished learning';
+  const answer = guess && tool === ASK ? describeGuess(guess.value) : null;
 
   return <section className="playground reveal" id="playground" aria-labelledby="playground-title">
     <div className="playground-copy">
-      <p className="playground-eyebrow">Live model</p>
-      <h2 id="playground-title">Teach a small <em>neural network.</em></h2>
-      <p className="playground-intro">Click or tap the map to add a point. The network learns to separate the two colors while you watch, right in your browser.</p>
+      <p className="playground-eyebrow">Try it yourself</p>
+      <h2 id="playground-title">Watch an AI <em>learn.</em></h2>
+      <p className="playground-intro">AI learns from examples, a bit like we do. Each dot is an example. The background shows which color the AI expects in every other spot.</p>
 
-      <div className="playground-field" role="group" aria-label="Color of the next point">
-        <span className="playground-label" aria-hidden="true">Next point</span>
-        <div className="playground-options">
-          {classes.map((item, index) => <button type="button" key={item.label} aria-pressed={label === index} onClick={() => setLabel(index)}>
-            <span className={'playground-swatch is-' + item.shape} style={{ background: css(item.color) }} aria-hidden="true" />{item.label}
-          </button>)}
-        </div>
-      </div>
-
-      <div className="playground-field" role="group" aria-label="Example data">
-        <span className="playground-label" aria-hidden="true">Example data</span>
-        <div className="playground-options">
-          {datasets.map(item => <button type="button" key={item.id} aria-pressed={dataset === item.id} onClick={() => chooseDataset(item.id)}>{item.label}</button>)}
-        </div>
-      </div>
+      <ol className="playground-steps">
+        <li>
+          <h3>Choose a pattern</h3>
+          <div className="playground-options" role="group" aria-label="Pattern">
+            {datasets.map(item => <button type="button" key={item.id} aria-pressed={dataset === item.id} onClick={() => { chooseDataset(item.id); showMap(); }}>{item.label}</button>)}
+          </div>
+        </li>
+        <li>
+          <h3>Ask the AI</h3>
+          <p>Pick any empty spot. The AI guesses its color.</p>
+          <div className="playground-options">
+            <button type="button" aria-pressed={tool === ASK} onClick={() => { chooseTool(ASK); showMap(); }}><MessageCircleQuestion size={17} aria-hidden="true" /> Ask for a guess</button>
+          </div>
+        </li>
+        <li>
+          <h3>Teach it something new</h3>
+          <p>Add your own dots and see it change its mind.</p>
+          <div className="playground-options" role="group" aria-label="Add dots">
+            {classes.map((item, index) => <button type="button" key={item.label} aria-pressed={tool === index} onClick={() => { chooseTool(index); showMap(); }}>
+              <span className={'playground-swatch is-' + item.shape} style={{ background: css(item.color) }} aria-hidden="true" />Add {item.label.toLowerCase()}
+            </button>)}
+          </div>
+        </li>
+      </ol>
     </div>
 
     <div className="playground-stage">
       <div className="playground-canvas">
-        <canvas ref={canvasRef} tabIndex={0} role="application" onClick={place} onKeyDown={handleKey}
+        <canvas ref={canvasRef} tabIndex={0} role="application" onClick={place} onPointerMove={hover} onKeyDown={handleKey}
           onBlur={() => { simulation.current.cursor = null; simulation.current.wake(); }}
-          aria-label="Training map" aria-describedby="playground-help" />
-        {!stats.points && <p className="playground-empty" aria-hidden="true">Add points of both colors to begin</p>}
+          aria-label="Map of examples" aria-describedby="playground-help" />
+        {answer && <p className={'playground-guess' + (guess.y < -.45 ? ' is-below' : '')} aria-hidden="true"
+          style={{ left: Math.max(27, Math.min(73, (guess.x + 1) * 50)) + '%', top: (guess.y + 1) * 50 + '%' }}>
+          <span className={'playground-swatch is-' + classes[answer.index].shape} style={{ background: css(classes[answer.index].color) }} />
+          <span>I guess <strong>{answer.color}</strong><small>{answer.sure < 65 ? 'Not sure yet' : answer.sure + '% sure'}</small></span>
+        </p>}
+        {!stats.points && <p className="playground-empty" aria-hidden="true">Add a few dots of both colors to begin</p>}
       </div>
-      <p id="playground-help" className="sr-only">Use the arrow keys to move the marker and Enter to add a point.</p>
+      <p id="playground-help" className="sr-only">Use the arrow keys to move the marker. Press Enter to ask for a guess or add a dot, depending on the selected tool.</p>
       <div className="playground-bar">
-        <dl className="playground-stats">
-          <div><dt>Status</dt><dd className={stats.training ? 'is-learning' : ''}>{status}</dd></div>
-          <div><dt>Training accuracy</dt><dd>{stats.accuracy === null ? '–' : Math.round(stats.accuracy * 100) + '%'}</dd></div>
-          <div><dt>Loss</dt><dd>{stats.loss === null ? '–' : stats.loss.toFixed(3)}</dd></div>
-          <div><dt>Steps</dt><dd>{stats.steps}</dd></div>
-        </dl>
+        <div className="playground-progress">
+          <p className={stats.training ? 'is-learning' : ''}>{status}</p>
+          <div aria-hidden="true"><span style={{ transform: 'scaleX(' + (stats.accuracy || 0) + ')' }} /></div>
+          <p>{!stats.points ? 'It needs dots to learn from.' : (allCorrect ? 'It gets all ' + stats.points : 'It gets ' + correct + ' of ' + stats.points) + ' examples right.'}</p>
+        </div>
         <div className="playground-tools">
-          <button type="button" onClick={() => { setMessage('Training restarted.'); restart(simulation.current.points); }}><RotateCcw size={16} aria-hidden="true" /> Retrain</button>
-          <button type="button" onClick={() => { setDataset(null); setMessage('All points cleared.'); restart([]); }}><Trash2 size={16} aria-hidden="true" /> Clear</button>
+          <button type="button" onClick={() => { setMessage('Learning restarted.'); restart(simulation.current.points); }}><RotateCcw size={16} aria-hidden="true" /> Learn again</button>
+          <button type="button" onClick={() => { setDataset(null); chooseTool(1); setMessage('All dots cleared. Add new ones.'); restart([]); }}><Trash2 size={16} aria-hidden="true" /> Clear dots</button>
         </div>
       </div>
-      <p className="playground-note">Two hidden layers of {HIDDEN_UNITS} units, trained with backpropagation and Adam in plain JavaScript. Accuracy is measured on the points shown, not on unseen data.</p>
+      <p className="playground-why"><strong>Why it matters.</strong> Learning from examples is also how my projects flag failing machines and forecast air pollution. <a href="#work">See the projects <ArrowDown size={15} aria-hidden="true" /></a></p>
+      <details className="playground-details">
+        <summary>Technical details</summary>
+        <p>A neural network with two hidden layers of {HIDDEN_UNITS} units, trained in your browser with backpropagation and Adam, in plain JavaScript. Accuracy is measured on the dots shown, not on unseen data.</p>
+        <p>Training steps: {stats.steps}. Loss: {stats.loss === null ? '–' : stats.loss.toFixed(3)}.</p>
+      </details>
     </div>
     <span className="sr-only" aria-live="polite">{message}</span>
   </section>;
