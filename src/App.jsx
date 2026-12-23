@@ -1282,48 +1282,28 @@ function Footer() {
 }
 
 export default function App() {
-  // The intro plays on every load, including links and refreshes that point to a section.
+  // Every load starts with the intro and the hero, even when the address points to a section.
   const [heroEntrance] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [introDone, setIntroDone] = useState(() => !heroEntrance);
   const [menuOpen, setMenuOpen] = useState(false);
   const finishIntro = useCallback(() => {
-    const { hash } = window.location;
-    const target = hash && hash !== '#top' ? document.getElementById(hash.slice(1)) : null;
-    if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
-    else window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({ top: 0, behavior: 'instant' });
     setIntroDone(true);
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle('intro-active', !introDone);
     return () => document.documentElement.classList.remove('intro-active');
   }, [introDone]);
-  useEffect(() => {
-    const hash = window.location.hash;
-    if (!hash || hash === '#top') return undefined;
-    const target = document.getElementById(hash.slice(1));
-    if (!target) return undefined;
-
-    let frame = 0;
-    let cancelled = false;
-    const cancel = () => {
-      cancelled = true;
-      cancelAnimationFrame(frame);
-    };
-    const align = () => {
-      if (cancelled || window.location.hash !== hash) return;
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => target.scrollIntoView({ block: 'start', behavior: 'instant' }));
-    };
-    align();
-    // Font loading can shift sections after the initial anchor position.
-    document.fonts?.ready.then(align);
-    const inputEvents = ['pointerdown', 'wheel', 'keydown'];
-    inputEvents.forEach(event => window.addEventListener(event, cancel, { once: true, passive: true }));
-
-    return () => {
-      cancel();
-      inputEvents.forEach(event => window.removeEventListener(event, cancel));
-    };
+  useLayoutEffect(() => {
+    const { pathname, search, hash } = window.location;
+    if (hash) window.history.replaceState(window.history.state, '', pathname + search);
+    // Ignore the previous scroll position while loading, then let Back and Forward restore it as usual.
+    window.history.scrollRestoration = 'manual';
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const restore = () => { window.history.scrollRestoration = 'auto'; };
+    if (document.readyState === 'complete') restore();
+    else window.addEventListener('load', restore, { once: true });
+    return () => window.removeEventListener('load', restore);
   }, []);
   useEffect(() => {
     const items = document.querySelectorAll('.reveal');
