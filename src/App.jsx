@@ -1282,14 +1282,15 @@ function Footer() {
 }
 
 export default function App() {
-  const [heroEntrance] = useState(() => {
-    const isHomepage = !window.location.hash || window.location.hash === '#top';
-    return isHomepage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  // The intro plays on every load, including links and refreshes that point to a section.
+  const [heroEntrance] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [introDone, setIntroDone] = useState(() => !heroEntrance);
   const [menuOpen, setMenuOpen] = useState(false);
   const finishIntro = useCallback(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    const { hash } = window.location;
+    const target = hash && hash !== '#top' ? document.getElementById(hash.slice(1)) : null;
+    if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+    else window.scrollTo({ top: 0, behavior: 'instant' });
     setIntroDone(true);
   }, []);
   useEffect(() => {
