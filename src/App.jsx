@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import LiquidOrb from './LiquidOrb.jsx';
 import EvidenceChart, { ChartThumbnail } from './EvidenceChart.jsx';
 import ModelPlayground from './ModelPlayground.jsx';
-import {
+import { FileDown,
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, Maximize2,
   Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, MousePointer2, Server, Workflow,
   Users, Wrench, X
@@ -325,6 +325,7 @@ function Hero() {
       <div className="hero-actions">
         <a className="button button-primary" href="#work">Explore my work <ArrowDown size={18} /></a>
         <a className="button button-secondary" href="#contact">Get in touch <ArrowUpRight size={18} /></a>
+        <a className="button button-secondary hero-cv" href={profile.cv} download>Download CV <FileDown size={18} /></a>
       </div>
       <div className="hero-context"><span><MapPin size={16} /> Based in Indonesia</span><span><GraduationCap size={17} /> Universitas Brawijaya</span></div>
     </div>
@@ -1270,6 +1271,9 @@ function Contact() {
         </a>
         <a href={profile.instagram} target="_blank" rel="noopener noreferrer" aria-label={'Instagram ' + profile.instagramHandle} title={profile.instagramHandle}>
           <Instagram size={20} aria-hidden="true" />
+        </a>
+        <a href={profile.cv} download aria-label="Download CV (PDF)" title="Download CV (PDF)">
+          <FileDown size={20} aria-hidden="true" />
         </a>
       </div>
     </div>

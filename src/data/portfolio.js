@@ -20,6 +20,7 @@ export const profile = {
   github: 'https://github.com/AlGibran18',
   linkedin: 'https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/',
   email: 'fanigibran18@gmail.com',
+  cv: '/Mochammad-Fani-Al-Gibran-CV.pdf',
   instagram: 'https://www.instagram.com/algbrnnn_/',
   instagramHandle: '@algbrnnn_',
 };
