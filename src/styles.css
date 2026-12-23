@@ -2600,3 +2600,15 @@ img { display: block; max-width: 100%; }
 @media (max-width: 480px) {
   .hero-actions .button { flex: 1 1 auto; justify-content: space-between; }
 }
+
+/* On laptop-sized stages the folders are small: the title sits above the arrow, so they never share a line. */
+@container (max-height: 640px) or (max-width: 1180px) {
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-front { justify-content: flex-start; padding-top: min(8px, calc(var(--folder-width) * .066)); padding-left: min(12px, calc(var(--folder-width) * .1)); }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-title { font-size: clamp(12px, min(1.1vw, calc(var(--folder-width) * .12)), 16px); }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-action { right: 6px; bottom: 6px; width: 18px; height: 18px; }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-action svg { width: 12px; height: 12px; }
+}
+/* The same on short laptop windows, which use the compact ring; phones keep their own layout. */
+@container (min-width: 1000px) {
+  .work-section:not(.is-compact) .work-stage.is-narrow .folder-front { justify-content: flex-start; padding: 6px 4px 4px 6px; }
+}
