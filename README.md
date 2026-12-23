@@ -59,7 +59,9 @@ algibran-portfolio/
 │   └── licenses/           # Font and icon licenses
 └── src/
     ├── App.jsx             # Page sections and interactions
-    ├── ContactOrb.jsx
+    ├── LiquidOrb.jsx       # Liquid glass orb (WebGL)
+    ├── liquidGlass.js      # Orb shader and renderer
+    ├── ContactOrb.jsx      # 2D fallback without WebGL
     ├── ModelPlayground.jsx # Interactive training demo
     ├── tinyNetwork.js      # Backpropagation, Adam, and example data
     ├── playground.css

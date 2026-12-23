@@ -32,8 +32,8 @@ export default function EvidenceChart({ name, titleAs: Title = 'strong' }) {
       setVisible(true);
       return undefined;
     }
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
+    const observer = new IntersectionObserver(entries => {
+      if (!entries[entries.length - 1].isIntersecting) return;
       setVisible(true);
       observer.disconnect();
     }, { threshold: .3 });

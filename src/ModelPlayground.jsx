@@ -198,8 +198,8 @@ export default function ModelPlayground() {
 
     let visibility = null;
     if ('IntersectionObserver' in window) {
-      visibility = new IntersectionObserver(([entry]) => {
-        onScreen = entry.isIntersecting;
+      visibility = new IntersectionObserver(entries => {
+        onScreen = entries[entries.length - 1].isIntersecting;
         if (onScreen) wake();
         else { cancelAnimationFrame(frame); frame = 0; previousTime = 0; }
       }, { threshold: .25 });

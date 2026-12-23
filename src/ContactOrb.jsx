@@ -174,8 +174,8 @@ export default function ContactOrb() {
     };
 
     const observer = 'IntersectionObserver' in window
-      ? new IntersectionObserver(([entry]) => {
-        inView = entry.isIntersecting;
+      ? new IntersectionObserver(entries => {
+        inView = entries[entries.length - 1].isIntersecting;
         sync();
       }, { threshold: .12 })
       : null;

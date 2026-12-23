@@ -2600,3 +2600,16 @@ img { display: block; max-width: 100%; }
 
 /* The floating navigation also passes over the dark model demo. */
 .adaptive-nav { background-color: #f8f8f4e6; }
+
+/* The WebGL orb draws its own glass, so the CSS shell only provides the shadow. */
+.contact-orb.liquid-orb { overflow: visible; border: 0; background: none; box-shadow: none; cursor: pointer; }
+.contact-orb.liquid-orb::before {
+  inset: auto 9% -9%;
+  z-index: -1;
+  height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #3f5b3a4d, #6f9a4a24 55%, transparent);
+}
+.contact-orb.liquid-orb::after { content: none; }
+/* The canvas is larger than the sphere to leave room for the liquid outline. */
+.liquid-orb canvas { position: absolute; inset: -6%; display: block; width: 112%; height: 112%; }

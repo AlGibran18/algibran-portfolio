@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import ContactOrb from './ContactOrb.jsx';
+import LiquidOrb from './LiquidOrb.jsx';
 import EvidenceChart, { ChartThumbnail } from './EvidenceChart.jsx';
 import ModelPlayground from './ModelPlayground.jsx';
 import {
@@ -264,7 +264,7 @@ function Hero() {
       setInView(true);
       return undefined;
     }
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: .12 });
+    const observer = new IntersectionObserver(entries => setInView(entries[entries.length - 1].isIntersecting), { threshold: .12 });
     observer.observe(heroRef.current);
     return () => observer.disconnect();
   }, []);
@@ -542,7 +542,7 @@ function TechnologyOrbit() {
       setInView(true);
       return undefined;
     }
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: .12 });
+    const observer = new IntersectionObserver(entries => setInView(entries[entries.length - 1].isIntersecting), { threshold: .12 });
     observer.observe(orbitRef.current);
     return () => observer.disconnect();
   }, []);
@@ -1297,7 +1297,7 @@ function Work() {
 function Contact() {
   return <section className="contact-section" id="contact" aria-labelledby="contact-title">
     <div className="contact-main reveal">
-      <ContactOrb />
+      <LiquidOrb />
       <h2 id="contact-title">Let’s build <em>something useful.</em></h2>
       <div className="contact-actions" role="group" aria-label="Contact and social links">
         <a href={'mailto:' + profile.email} aria-label={'Email ' + profile.email} title={profile.email}>
