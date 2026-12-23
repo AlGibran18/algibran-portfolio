@@ -650,7 +650,7 @@ function CaseStudyEvidence({ asset, onPreview }) {
       <strong>{asset.label}</strong>
       <p>{asset.caption}</p>
       <div className="case-evidence-links">
-        <a href={asset.image} target="_blank" rel="noopener noreferrer" aria-label={(asset.chart ? 'Open original chart: ' : 'Open full-size image: ') + asset.label}>{asset.chart ? 'Open original chart' : 'Open full-size image'} <ArrowUpRight size={14} /></a>
+        {asset.image && <a href={asset.image} target="_blank" rel="noopener noreferrer" aria-label={(asset.chart ? 'Open original chart: ' : 'Open full-size image: ') + asset.label}>{asset.chart ? 'Open original chart' : 'Open full-size image'} <ArrowUpRight size={14} /></a>}
         {asset.source && <a href={asset.source} target="_blank" rel="noopener noreferrer" aria-label={'View source: ' + asset.label}>View source <ArrowUpRight size={14} /></a>}
       </div>
     </figcaption>
@@ -918,7 +918,7 @@ function ProjectModal({ project, origin, onClose }) {
 
         <CaseStudySection id="evidence" title="Visual evidence">
           <div className="case-study-gallery">
-            {evidence.map((asset, index) => <CaseStudyEvidence key={asset.image} asset={asset} onPreview={event => openEvidence(index, event.currentTarget)} />)}
+            {evidence.map((asset, index) => <CaseStudyEvidence key={asset.label} asset={asset} onPreview={event => openEvidence(index, event.currentTarget)} />)}
           </div>
         </CaseStudySection>
 
@@ -961,7 +961,7 @@ function ProjectModal({ project, origin, onClose }) {
           <button type="button" onClick={() => moveEvidence(-1)} disabled={previewIndex === 0} aria-label="Previous image"><ArrowLeft size={20} /></button>
           <span aria-live="polite">{previewIndex + 1} / {evidence.length}</span>
           <button type="button" onClick={() => moveEvidence(1)} disabled={previewIndex === evidence.length - 1} aria-label="Next image"><ArrowRight size={20} /></button>
-          <a href={activeEvidence.image} target="_blank" rel="noopener noreferrer">Open original <ArrowUpRight size={15} /></a>
+          {activeEvidence.image && <a href={activeEvidence.image} target="_blank" rel="noopener noreferrer">Open original <ArrowUpRight size={15} /></a>}
         </div>
       </>}
     </dialog>

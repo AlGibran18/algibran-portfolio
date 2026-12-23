@@ -45,24 +45,23 @@ export const charts = {
   },
   pm25Error: {
     title: 'Forecast error, three hours ahead',
-    subtitle: 'Test MAE in µg/m³ on 65 simulated windows. Lower is better.',
-    footnote: 'Simulated data',
+    subtitle: 'Test MAE in µg/m³ on 5,700 hourly station readings, 2022 to 2025. Lower is better.',
+    footnote: 'Preliminary data: US Department of State and EPA AirNow, via OpenAQ',
     decimals: 2,
     rows: [
-      { label: 'Persistence baseline', value: 4.561, note: 'Assumes the next reading equals the current one.', quiet: true },
-      { label: 'Selected XGBoost', value: 1.916, note: '58% lower error than the persistence baseline.' },
+      { label: 'Hourly average', value: 16.200, note: 'Predicts the usual level for that hour of the day.', quiet: true },
+      { label: 'Persistence', value: 10.294, note: 'Assumes the air in three hours equals the air now.', quiet: true },
+      { label: 'XGBoost model', value: 9.310, note: '9.6% lower error than persistence (95% range: 6.9% to 12.1%).' },
     ],
   },
-  pm25Selection: {
-    title: 'Choosing the forecasting model',
-    subtitle: 'Validation RMSE in µg/m³. Lower is better.',
-    footnote: 'Simulated data. The model was chosen on validation, before the test evaluation.',
-    decimals: 3,
+  pm25HighPollution: {
+    title: 'Where the model falls short',
+    subtitle: 'Test MAE in µg/m³ on the 563 hours at or above 55 µg/m³. Lower is better.',
+    footnote: 'The model predicted too low in 94% of these hours, so it must not be used for health alerts.',
+    decimals: 2,
     rows: [
-      { label: 'Run 1, baseline', value: 2.497, note: '50 trees, depth 3.', quiet: true },
-      { label: 'Run 2, more trees', value: 2.443, note: '200 trees, depth 3. Selected for the lowest validation error.' },
-      { label: 'Run 3, deeper', value: 2.728, note: '200 trees, depth 5.', quiet: true },
-      { label: 'Run 4, regularized', value: 2.579, note: '300 trees, depth 4, with row and column sampling.', quiet: true },
+      { label: 'Persistence', value: 20.364, note: 'The simple baseline is better during pollution peaks.', quiet: true },
+      { label: 'XGBoost model', value: 21.985, note: '8% higher error than persistence in high-pollution hours.' },
     ],
   },
   countingError: {
