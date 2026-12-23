@@ -40,10 +40,6 @@ function ReadingProgress() {
   return <div className="reading-progress" aria-hidden="true"><span ref={barRef} /></div>;
 }
 
-const introSeenKey = 'intro-seen';
-// Storage can be unavailable in private or embedded contexts; the intro then simply plays again.
-const introSeen = () => { try { return sessionStorage.getItem(introSeenKey) === '1'; } catch { return false; } };
-const rememberIntro = () => { try { sessionStorage.setItem(introSeenKey, '1'); } catch { /* Not essential. */ } };
 const introTiming = { reveal: 1750, hold: 700, fade: 500 };
 
 function IntroScreen({ onComplete }) {
@@ -1303,10 +1299,9 @@ export default function App() {
     const isHomepage = !window.location.hash || window.location.hash === '#top';
     return isHomepage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
-  const [introDone, setIntroDone] = useState(() => !heroEntrance || introSeen());
+  const [introDone, setIntroDone] = useState(() => !heroEntrance);
   const [menuOpen, setMenuOpen] = useState(false);
   const finishIntro = useCallback(() => {
-    rememberIntro();
     window.scrollTo({ top: 0, behavior: 'instant' });
     setIntroDone(true);
   }, []);
