@@ -1,4 +1,4 @@
-import { profile, projects, experiences, skillGroups } from './src/data/portfolio.js';
+import { profile, projects, reviews, experiences, skillGroups } from './src/data/portfolio.js';
 
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -18,7 +18,7 @@ function productionUrl(env) {
 
 function staticPortfolio() {
   const text = escapeHtml;
-  const projectList = projects.map(project =>
+  const renderProjects = items => items.map(project =>
     '<article><h3>' + text(project.title) + '</h3><p>' + text(project.description) +
     '</p><p><strong>Role:</strong> ' + text(project.role) + '</p><a href="' +
     text(project.href) + '">View repository</a></article>').join('');
@@ -32,7 +32,7 @@ function staticPortfolio() {
     experiences.map(item => '<article><h3>' + text(item.title) + '</h3><p>' + text(item.organization) + '</p><p>' + text(item.description) + '</p></article>').join('') + '</section>' +
     '<section id="tech-stack"><h2>Technology stack</h2>' +
     skillGroups.map(group => '<article><h3>' + text(group.label) + '</h3><p>' + text(group.skills.join(', ')) + '</p></article>').join('') + '</section>' +
-    '<section id="work"><h2>Selected projects</h2>' + projectList + '</section>' +
+    '<section id="work"><h2>Selected projects</h2>' + renderProjects(projects) + '<h2>Technical review</h2>' + renderProjects(reviews) + '</section>' +
     '<section id="contact"><h2>Contact</h2><p><a href="mailto:' + text(profile.email) + '">' + text(profile.email) + '</a> · <a href="' + text(profile.instagram) + '">' + text(profile.instagramHandle) + '</a> · <a href="' + text(profile.linkedin) + '">LinkedIn</a> · <a href="' + text(profile.github) + '">GitHub</a></p></section></main>';
 }
 

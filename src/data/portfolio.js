@@ -35,30 +35,30 @@ export const navigation = [
 export const experiences = [
   {
     number: '01',
-    eyebrow: 'PROJECT EXPERIENCE',
-    title: 'System Analyst',
+    eyebrow: 'UNIVERSITY PROJECTS',
+    title: 'System Analysis',
     organization: 'Panenku · Satria Gambut',
-    period: 'ACADEMIC PROJECTS',
+    period: 'TEAM PROJECTS',
     description: 'Analysed application requirements, mapped process and interaction flows, and helped design system behaviour for agricultural commerce and educational simulation.',
     tags: ['Requirements', 'UML', 'System design'],
     icon: 'analysis',
   },
   {
     number: '02',
-    eyebrow: 'PROJECT EXPERIENCE',
-    title: 'Backend Developer',
-    organization: 'Panenku',
-    period: 'ACADEMIC PROJECT',
+    eyebrow: 'UNIVERSITY PROJECT',
+    title: 'Backend Lead',
+    organization: 'Panenku · Stock reservation & checkout',
+    period: 'TEAM PROJECT',
     description: 'Worked on Spring Boot REST endpoints, database-backed catalog and order flows, and transactional checkout and stock reservation.',
     tags: ['REST API', 'Spring Boot', 'PostgreSQL'],
     icon: 'backend',
   },
   {
     number: '03',
-    eyebrow: 'PROJECT EXPERIENCE',
-    title: 'AI / ML Engineering',
+    eyebrow: 'PERSONAL PROJECTS',
+    title: 'MLOps Development',
     organization: 'MachineGuard AI · Jakarta PM2.5',
-    period: 'INDEPENDENT PROJECTS',
+    period: 'INDEPENDENT',
     description: 'Developed predictive modelling workflows, reproducible experiments, model evaluation, and inference-oriented engineering in independent applied AI projects.',
     tags: ['Python', 'MLflow', 'MLOps'],
     icon: 'ai',
@@ -436,7 +436,7 @@ export const projects = [
     category: 'ANDROID / BACKEND · TEAM PROJECT',
     status: 'ACADEMIC MVP',
     type: 'Team academic project',
-    role: 'Backend lead · F2/F4',
+    role: 'Backend lead · Stock & checkout',
     description: 'An Android marketplace MVP integrating a Kotlin/Spring Boot REST backend with PostgreSQL, focused on consistent product stock, checkout totals, order creation, and buyer/farmer commerce workflows.',
     stack: ['Kotlin', 'Spring Boot', 'REST API', 'PostgreSQL', 'Jetpack Compose', 'Flyway', 'Docker', 'MinIO'],
     href: 'https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix',
@@ -535,8 +535,12 @@ export const projects = [
       ],
     },
   },
+];
+
+// Published work by other teams, reviewed here and kept apart from Gibran's own projects.
+export const reviews = [
   {
-    number: '05',
+    number: 'REVIEW',
     title: 'CountVision Review',
     subtitle: 'Technical review of image preprocessing for grape counting',
     category: 'COMPUTER VISION · RESEARCH REVIEW',
@@ -631,3 +635,17 @@ export const projects = [
     },
   },
 ];
+
+// Large cards at the top of the work section. `metrics` selects entries from caseStudy.metrics.
+export const featuredProjects = [
+  { title: 'MachineGuard AI', metrics: [0, 1] },
+  { title: 'Panenku', metrics: [1, 2], visual: 'gallery' },
+  { title: 'Satria Gambut', metrics: [1, 0] },
+].map(({ title, metrics, visual }) => {
+  const project = projects.find(item => item.title === title);
+  return {
+    project,
+    asset: visual === 'gallery' ? project.caseStudy.gallery[0] : project.preview,
+    metrics: metrics.map(index => project.caseStudy.metrics[index]),
+  };
+});

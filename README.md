@@ -59,7 +59,7 @@ algibran-portfolio/
 
 ## Project case studies
 
-Each entry in `src/data/portfolio.js` has a summary, project type, role, and structured `caseStudy` with the problem, approach, contribution or review scope, results, limitations, visual evidence, and public source links.
+The three large cards at the top of the work section are chosen in `featuredProjects`; reviews of other teams' work live in `reviews`, separate from `projects`. Each entry in `src/data/portfolio.js` has a summary, project type, role, and structured `caseStudy` with the problem, approach, contribution or review scope, results, limitations, visual evidence, and public source links.
 
 Project previews use repository assets, original gameplay captures, an original course design diagram, and charts derived from published experiment data. The image captions document their provenance. Jakarta PM2.5 results use simulated data, Panenku's current implementation is linked through its integration branch, and CountVision is presented as a review of the original team's published work.
 

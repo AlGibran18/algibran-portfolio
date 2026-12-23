@@ -3,10 +3,10 @@ import { createPortal } from 'react-dom';
 import ContactOrb from './ContactOrb.jsx';
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, Maximize2,
-  Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, MousePointer2, Server, Workflow,
+  Github, GraduationCap, Instagram, Linkedin, MapPin, Menu, MousePointer2, Server, Workflow,
   Users, Wrench, X
 } from 'lucide-react';
-import { experiences, navigation, profile, projects, skillGroups } from './data/portfolio.js';
+import { experiences, featuredProjects, navigation, profile, projects, reviews, skillGroups } from './data/portfolio.js';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -38,7 +38,7 @@ function ReadingProgress() {
   return <div className="reading-progress" aria-hidden="true"><span ref={barRef} /></div>;
 }
 
-const introTiming = { reveal: 1750, hold: 700, fade: 500 };
+const introTiming = { reveal: 420, hold: 120, fade: 160 };
 
 function IntroScreen({ onComplete }) {
   const phrase = 'Let’s make something useful.';
@@ -853,7 +853,7 @@ function ProjectModal({ project, origin, onClose }) {
   return createPortal(<div className={'project-modal-backdrop' + (hasOrigin ? ' has-origin' : '') + (closing ? ' is-closing' : '')} onMouseDown={event => { if (event.target === event.currentTarget) requestClose(); }}>
     <div ref={dialogRef} className="project-modal case-study-modal" role="dialog" aria-modal="true" aria-labelledby="project-modal-title" aria-describedby="project-modal-description">
       <header className="project-modal-top">
-        <span>CASE STUDY / {project.number}</span>
+        <span>{reviews.includes(project) ? 'TECHNICAL REVIEW' : 'CASE STUDY / ' + project.number}</span>
         <button type="button" onClick={requestClose} aria-label="Close case study"><X /></button>
       </header>
       <div className="case-study-content">
@@ -955,6 +955,44 @@ function ProjectModal({ project, origin, onClose }) {
 
 const compactWorkQuery = '(max-height: 290px), (prefers-reduced-motion: reduce)';
 
+function FeaturedWork({ onOpen }) {
+  return <section className="featured-work" aria-labelledby="featured-title">
+    <div className="work-heading reveal">
+      <div><p className="section-eyebrow">Selected work</p><h2 id="featured-title">Ideas, <em>in practice.</em></h2></div>
+      <p>Three projects to start with. Each one opens a case study with the problem, my contribution, and the evidence.</p>
+    </div>
+    <div className="featured-grid">
+      {featuredProjects.map(({ project, asset, metrics }) => <article className={'featured-card reveal ' + project.theme} key={project.number}>
+        <div className="featured-visual"><EvidenceImage asset={asset} /></div>
+        <div className="featured-copy">
+          <p className="featured-meta">{project.type}</p>
+          <h3>{project.title}</h3>
+          <p className="featured-role">{project.role}</p>
+          <p className="featured-description">{project.description}</p>
+          <dl className="featured-metrics">
+            {metrics.map(metric => <div key={metric.label}><dt>{metric.label}</dt><dd>{metric.value}</dd><dd className="featured-metric-detail">{metric.detail}</dd></div>)}
+          </dl>
+          <div className="featured-actions">
+            <button type="button" className="button button-primary" aria-label={'Read case study: ' + project.title}
+              onClick={event => onOpen(project, event.currentTarget.closest('.featured-card'))}>Read case study <ArrowUpRight size={16} /></button>
+            <a className="button button-secondary" href={project.href} target="_blank" rel="noopener noreferrer" aria-label={'View code: ' + project.title}><Github size={16} /> Code</a>
+          </div>
+        </div>
+      </article>)}
+    </div>
+  </section>;
+}
+
+function WorkReviews({ onOpen }) {
+  return <section className="work-reviews reveal" aria-labelledby="reviews-title">
+    <h2 id="reviews-title" className="section-eyebrow">Technical review</h2>
+    {reviews.map(review => <button type="button" className="review-row" key={review.title} onClick={event => onOpen(review, event.currentTarget)}>
+      <span><strong>{review.title}</strong><span>{review.subtitle}. The research and code belong to the original team.</span></span>
+      <ArrowUpRight size={18} aria-hidden="true" />
+    </button>)}
+  </section>;
+}
+
 function WorkWheel() {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
@@ -1011,7 +1049,8 @@ function WorkWheel() {
       const carouselY = narrow ? stage.clientHeight * .18 : distance * spacing;
       const targetX = ringX + (carouselX - ringX) * blend;
       const targetY = ringY + (carouselY - ringY) * blend;
-      const rotation = angle * (1 - blend);
+      // Keep titles readable: upright on wide stages, never upside down on narrow ones.
+      const rotation = narrow && Math.abs(angle) <= 90 ? angle * (1 - blend) : 0;
       const tilt = clamp(distance * 37, -76, 76) * blend;
       const scale = 1 + (carouselScale * (1 - depth * .31) - 1) * blend;
       const rotationRadians = rotation * Math.PI / 180;
@@ -1179,12 +1218,13 @@ function WorkWheel() {
 
   const visibleProjects = compact ? [activeProject] : projects;
 
-  return <>
-    <section className={'work-section' + (compact ? ' is-compact' : '')} id="work" ref={sectionRef}>
+  return <div id="work">
+    <FeaturedWork onOpen={openProject} />
+    <section className={'work-section' + (compact ? ' is-compact' : '')} aria-labelledby="all-projects-title" ref={sectionRef}>
       <div className="work-sticky">
         <div className="work-heading reveal">
-          <div><p className="section-eyebrow">Selected work</p><h2>Ideas, <em>in practice.</em></h2></div>
-          <p>Explore the problem, contribution, and evidence behind {projects.length} projects and technical reviews.</p>
+          <div><p className="section-eyebrow">All projects</p><h2 id="all-projects-title">The full <em>collection.</em></h2></div>
+          <p>Browse all {projects.length} projects and open any case study.</p>
         </div>
         <div className="work-index reveal">
           <div ref={indexRef} className="work-index-list" role="group" aria-label="Select project">
@@ -1218,18 +1258,17 @@ function WorkWheel() {
         </div>
       </div>
     </section>
+    <WorkReviews onOpen={openProject} />
     {modal && <ProjectModal project={modal.project} origin={modal.origin} onClose={() => setModal(null)} />}
-  </>;
+  </div>;
 }
 function Contact() {
   return <section className="contact-section" id="contact" aria-labelledby="contact-title">
     <div className="contact-main reveal">
       <ContactOrb />
       <h2 id="contact-title">Let’s build <em>something useful.</em></h2>
+      <a className="contact-email" href={'mailto:' + profile.email}>{profile.email}</a>
       <div className="contact-actions" role="group" aria-label="Contact and social links">
-        <a href={'mailto:' + profile.email} aria-label={'Email ' + profile.email} title={profile.email}>
-          <Mail size={20} aria-hidden="true" />
-        </a>
         <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn">
           <Linkedin size={20} aria-hidden="true" />
         </a>
