@@ -2615,4 +2615,19 @@ img { display: block; max-width: 100%; }
 @media (max-height: 500px) { .work-index-list button { font-size: 11px; } }
 
 /* Wide stages use an oval ring, leaving room for the label between the side folders. */
-.work-stage:not(.is-narrow) .work-orbit-guide { scale: 1.24 1; }
+.work-stage .work-orbit-guide { scale: var(--ring-stretch, 1.24) 1; }
+.work-section:not(.is-compact) .work-wheel-card :is(.folder-title, .folder-action, .folder-document-label) { opacity: var(--folder-copy, 1); }
+
+@media (max-width: 700px) {
+  /* Show the whole diagram instead of a cropped corner. */
+  .featured-card.panenku .featured-visual { aspect-ratio: 4 / 3; padding: 16px; background: #fff; }
+  .featured-card.panenku .featured-visual img { object-fit: contain; object-position: center; }
+}
+/* Phone orbits need enough width to keep the logos on neighbouring rings apart. */
+@media (max-width: 700px) and (min-height: 501px) {
+  .tech-visual { width: min(100%, 340px); }
+  .tech-orbit { --badge-size: clamp(29px, 8.6vw, 35px); }
+}
+.work-section:not(.is-compact) .work-center { opacity: var(--work-center-opacity, 1); }
+.work-stage:not(.is-narrow) .folder-document-label { font-size: clamp(7px, .75vw, 11px); }
+.work-section.is-compact .folder-document-label { font-size: 11px; }

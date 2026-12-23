@@ -143,6 +143,8 @@ function Header({ menuOpen, setMenuOpen }) {
   </header>;
 }
 
+const smallScreenQuery = '(max-width: 700px), (max-height: 500px) and (pointer: coarse)';
+
 function AdaptiveNavigation() {
   const [visible, setVisible] = useState(false);
   const [expanded, setExpanded] = useState(false);
@@ -157,13 +159,23 @@ function AdaptiveNavigation() {
 
   useEffect(() => {
     let raf = 0;
+    let lastY = window.scrollY;
+    let retracted = false;
+    const smallScreen = window.matchMedia(smallScreenQuery);
     const update = () => {
       raf = 0;
+      // On small screens the bar would sit on top of the text, so it leaves while reading down and returns on the way up.
+      const y = Math.max(0, window.scrollY);
+      if (Math.abs(y - lastY) > 6) {
+        retracted = smallScreen.matches && y > lastY;
+        lastY = y;
+      }
       const header = document.querySelector('.header');
-      const show = Boolean(header && header.getBoundingClientRect().bottom <= 0);
+      const show = Boolean(header && header.getBoundingClientRect().bottom <= 0) && !retracted;
       if (!show) {
         if (navRef.current?.contains(document.activeElement)) {
-          header?.querySelector('.header-monogram')?.focus({ preventScroll: true });
+          if (retracted) document.activeElement.blur();
+          else header?.querySelector('.header-monogram')?.focus({ preventScroll: true });
         }
         setExpanded(false);
       }
@@ -1023,6 +1035,8 @@ function WorkWheel({ onOpen: openProject }) {
     const cards = [...wheel.querySelectorAll('.project-folder')];
     const ringRadius = (stage.querySelector('.work-orbit-guide')?.offsetWidth || 0) / 2;
     stage.classList.toggle('is-dense-orbit', narrow && ringRadius < (stage.clientHeight < 400 ? 125 : 106) && blend < .55);
+    const ringStretch = narrow && stage.clientWidth < 420 ? 1 : 1.24;
+    stage.style.setProperty('--ring-stretch', ringStretch);
     const cardHeight = cards[0]?.offsetHeight || 130;
     const cardWidth = cards[0]?.offsetWidth || 180;
     const spacing = narrow
@@ -1032,30 +1046,28 @@ function WorkWheel({ onOpen: openProject }) {
       ? Math.min(2.5, Math.max(1.15, Math.min(stage.clientWidth / (cardWidth * 1.62), stage.clientHeight / (cardHeight * 2.7))))
       : Math.min(1.85, Math.max(1.4, stage.clientHeight / (cardHeight * 2.25)));
     const carouselOffset = stage.clientWidth * .14;
+    // On narrow stages the label and the open folder form one centered group.
+    const labelHeight = stage.querySelector('.work-center')?.offsetHeight || 0;
+    const folderHeight = cardHeight * carouselScale;
+    const groupHeight = Math.min(stage.clientHeight - 12, labelHeight + folderHeight + 40);
+    const folderShift = (groupHeight - folderHeight) / 2;
+    const labelShift = (groupHeight - labelHeight) / 2;
     // The overview ring unfolds into a vertical, perspective carousel.
     cards.forEach((card, index) => {
       const initialAngle = index * 360 / collection.length;
-      const angle = initialAngle > 180 ? initialAngle - 360 : initialAngle;
-      const radians = angle * Math.PI / 180;
+      const radians = initialAngle * Math.PI / 180;
       const distance = index - position;
       const depth = Math.min(1, Math.abs(distance));
-      const ringX = Math.sin(radians) * ringRadius * (narrow ? 1 : 1.24);
+      const ringX = Math.sin(radians) * ringRadius * ringStretch;
       const ringY = -Math.cos(radians) * ringRadius;
       const carouselX = narrow ? distance * spacing : carouselOffset;
-      const carouselY = narrow ? stage.clientHeight * .18 : distance * spacing;
+      const carouselY = narrow ? folderShift : distance * spacing;
       const targetX = ringX + (carouselX - ringX) * blend;
       const targetY = ringY + (carouselY - ringY) * blend;
-      // Keep titles readable: upright on wide stages, never upside down on narrow ones.
-      const rotation = narrow && Math.abs(angle) <= 90 ? angle * (1 - blend) : 0;
       const tilt = clamp(distance * 37, -76, 76) * blend;
       const scale = 1 + (carouselScale * (1 - depth * .31) - 1) * blend;
-      const rotationRadians = rotation * Math.PI / 180;
-      const rotatedHeight = Math.abs(Math.sin(rotationRadians)) * cardWidth
-        + Math.abs(Math.cos(rotationRadians)) * cardHeight;
-      const rotatedWidth = Math.abs(Math.cos(rotationRadians)) * cardWidth
-        + Math.abs(Math.sin(rotationRadians)) * cardHeight;
-      const horizontalRoom = Math.max(0, (stage.clientWidth - rotatedWidth * scale) / 2 - 6);
-      const verticalRoom = Math.max(0, (stage.clientHeight - rotatedHeight * scale) / 2 - 8);
+      const horizontalRoom = Math.max(0, (stage.clientWidth - cardWidth * scale) / 2 - 6);
+      const verticalRoom = Math.max(0, (stage.clientHeight - cardHeight * scale) / 2 - 8);
       const x = clamp(targetX, -horizontalRoom, horizontalRoom);
       const y = clamp(targetY, -verticalRoom, verticalRoom);
       const carouselVisibility = clamp((1.65 - Math.abs(distance)) / .6, 0, 1);
@@ -1063,7 +1075,9 @@ function WorkWheel({ onOpen: openProject }) {
       const shown = opacity > .035;
 
       const perspective = narrow ? 'rotateY(' + -tilt + 'deg)' : 'rotateX(' + tilt + 'deg)';
-      card.style.setProperty('--folder-motion', 'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px) rotateZ(' + rotation + 'deg) perspective(900px) ' + perspective + ' scale(' + scale + ')');
+      card.style.setProperty('--folder-motion', 'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px) perspective(900px) ' + perspective + ' scale(' + scale + ')');
+      // Neighbours peek out behind the open folder, so their half-hidden titles fade out.
+      card.style.setProperty('--folder-copy', narrow ? 1 - blend * clamp(depth * 1.8, 0, 1) : 1);
       card.style.setProperty('--folder-opacity', opacity);
       card.style.setProperty('--folder-visibility', shown ? 'visible' : 'hidden');
       card.style.setProperty('--folder-pointer', opacity > .55 ? 'auto' : 'none');
@@ -1071,7 +1085,9 @@ function WorkWheel({ onOpen: openProject }) {
     });
 
     stage.style.setProperty('--work-center-shift', (narrow ? 0 : -stage.clientWidth * .23 * blend) + 'px');
-    stage.style.setProperty('--work-center-shift-y', (narrow ? -stage.clientHeight * .28 * blend : 0) + 'px');
+    stage.style.setProperty('--work-center-shift-y', (narrow ? -labelShift * blend : 0) + 'px');
+    // The label steps aside while the folder passes in front of it.
+    stage.style.setProperty('--work-center-opacity', narrow ? Math.max(clamp(1 - blend * 6, 0, 1), clamp((blend - .8) * 5, 0, 1)) : 1);
     if (narrow) {
       const ringWidth = Math.min(stage.clientWidth * .39, ringRadius * 1.2, 162);
       const carouselWidth = Math.min(stage.clientWidth * .9, 340);
