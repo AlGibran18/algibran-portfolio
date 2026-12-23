@@ -2124,6 +2124,7 @@ img { display: block; max-width: 100%; }
   }
   .work-section:not(.is-compact) .work-scroll-hint { margin-top: 5px; font-size: 11px; text-align: center; }
 }
+.work-stage.is-narrow-ring .work-center p,
 .work-stage.is-dense-orbit .work-center p,
 .work-stage.is-dense-orbit .work-center-open { display: none; }
 .work-stage.is-dense-orbit .work-center h3 { margin: 5px 0 0; font-size: clamp(13px, 4.2cqw, 19px); }
@@ -2590,3 +2591,6 @@ img { display: block; max-width: 100%; }
 .work-section:not(.is-compact) .work-center { opacity: var(--work-center-opacity, 1); }
 .work-stage:not(.is-narrow) .folder-document-label { font-size: clamp(7px, .75vw, 11px); }
 .work-section.is-compact .folder-document-label { font-size: 11px; }
+
+/* The role line is hidden in the phone ring, so the title keeps its own distance from the button. */
+.work-stage.is-narrow-ring:not(.is-dense-orbit) .work-center h3 { margin-bottom: 9px; }

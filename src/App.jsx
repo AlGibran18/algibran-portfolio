@@ -1007,6 +1007,8 @@ function WorkWheel({ onOpen: openProject }) {
     const cards = [...wheel.querySelectorAll('.project-folder')];
     const ringRadius = (stage.querySelector('.work-orbit-guide')?.offsetWidth || 0) / 2;
     stage.classList.toggle('is-dense-orbit', narrow && ringRadius < (stage.clientHeight < 400 ? 125 : 106) && blend < .55);
+    // Inside a phone-sized ring, a two-line title needs the space of the role line.
+    stage.classList.toggle('is-narrow-ring', narrow && blend < .55);
     const ringStretch = narrow && stage.clientWidth < 420 ? 1 : 1.24;
     stage.style.setProperty('--ring-stretch', ringStretch);
     const cardHeight = cards[0]?.offsetHeight || 130;

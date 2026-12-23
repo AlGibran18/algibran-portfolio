@@ -371,7 +371,7 @@ export default function ModelPlayground() {
           <button type="button" onClick={() => { setDataset(null); chooseTool(1); setMessage('All dots cleared. Add new ones.'); restart([]); }}><Trash2 size={16} aria-hidden="true" /> Clear dots</button>
         </div>
       </div>
-      <p className="playground-why"><strong>Why it matters.</strong> Learning from examples is also how my projects flag failing machines and forecast air pollution. <a href="#work">See the projects <ArrowDown size={15} aria-hidden="true" /></a></p>
+      <p className="playground-why"><strong>Why it matters.</strong> Learning from examples is also how my projects forecast air pollution and flag failing machines. <a href="#work">See the projects <ArrowDown size={15} aria-hidden="true" /></a></p>
       <details className="playground-details">
         <summary>Technical details</summary>
         <p>A neural network with two hidden layers of {HIDDEN_UNITS} units, trained in your browser with backpropagation and Adam, in plain JavaScript. Accuracy is measured on the dots shown, not on unseen data.</p>
