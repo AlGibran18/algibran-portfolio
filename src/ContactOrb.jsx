@@ -2,11 +2,11 @@ import { useEffect, useRef } from 'react';
 
 const size = 360;
 const waveLayers = [
-  { phase: 2.1, frequency: .78, speed: .63, amplitude: 47, offset: -9, thickness: 20, colors: ['#f8bd89', '#f27d80', '#e36b8e', '#f8d4a5'] },
-  { phase: -.4, frequency: .91, speed: -.51, amplitude: 31, offset: 7, thickness: 15, colors: ['#99acff', '#5368e7', '#8e8eec', '#dfe2fa'] },
-  { phase: .85, frequency: .68, speed: .73, amplitude: 26, offset: 3, thickness: 11, colors: ['#c7f4d9', '#4bd1be', '#8cdec6', '#e6ecab'] },
-  { phase: 3.45, frequency: .74, speed: -.68, amplitude: 21, offset: -2, thickness: 9, colors: ['#f9c591', '#f9c966', '#efde9b', '#f4ddb5'] },
-  { phase: 1.2, frequency: 1.04, speed: .43, amplitude: 19, offset: 6, thickness: 8, colors: ['#f5e4fc', '#ad9eea', '#9294e4', '#c7d7ff'] },
+  { phase: 2.1, frequency: .78, speed: .63, amplitude: 47, offset: -9, thickness: 20, colors: ['#dff3bb', '#9ccb6a', '#6f9f4f', '#d9efb0'] },
+  { phase: -.4, frequency: .91, speed: -.51, amplitude: 31, offset: 7, thickness: 15, colors: ['#8fb487', '#3f6b3c', '#5f8a55', '#d3e4cb'] },
+  { phase: .85, frequency: .68, speed: .73, amplitude: 26, offset: 3, thickness: 11, colors: ['#d8f7a8', '#a9dd62', '#c8f58a', '#eef8d0'] },
+  { phase: 3.45, frequency: .74, speed: -.68, amplitude: 21, offset: -2, thickness: 9, colors: ['#c9dcae', '#86ad68', '#b4cf94', '#e6efd6'] },
+  { phase: 1.2, frequency: 1.04, speed: .43, amplitude: 19, offset: 6, thickness: 8, colors: ['#e3efd9', '#7fa678', '#577f57', '#c5dabd'] },
 ];
 
 function drawStrand(context, layer, time, lean, horizontal, lightweight) {

@@ -1549,10 +1549,10 @@ img { display: block; max-width: 100%; }
 .contact-orb {
   background:
     radial-gradient(ellipse at 24% 12%, #ffffff 0%, #ffffff00 28%),
-    radial-gradient(ellipse at 78% 80%, #c1c9d53c, transparent 62%),
-    radial-gradient(ellipse at 46% 40%, #f8f9fc 2%, #edf0f5 58%, #d6dae1 85%, #b3bbc8 100%);
-  border-color: #c6cbd3;
-  box-shadow: inset 1px 3px 12px #ffffffec, inset 0 -9px 25px #78879f3c, 0 17px 36px #29332e1b;
+    radial-gradient(ellipse at 78% 80%, #bccdb23c, transparent 62%),
+    radial-gradient(ellipse at 46% 40%, #fafcf6 2%, #eef3e8 58%, #d5dfcd 85%, #b0bfa7 100%);
+  border-color: #c4cfbc;
+  box-shadow: inset 1px 3px 12px #ffffffec, inset 0 -9px 25px #6f86653c, 0 17px 36px #29332e1b;
 }
 .contact-orb::before {
   content: '';
@@ -1560,7 +1560,7 @@ img { display: block; max-width: 100%; }
   inset: 0;
   z-index: 2;
   border-radius: inherit;
-  background: radial-gradient(ellipse at 49% 52%, transparent 53%, #a2a7b62c 85%, #78849b55 97%, #ffffffd9 100%);
+  background: radial-gradient(ellipse at 49% 52%, transparent 53%, #9dae952c 85%, #6f876755 97%, #ffffffd9 100%);
   pointer-events: none;
 }
 .contact-orb::after {
@@ -1569,7 +1569,7 @@ img { display: block; max-width: 100%; }
   background:
     radial-gradient(ellipse at var(--orb-light-x, 26%) var(--orb-light-y, 15%), #ffffffa0, #ffffff30 24%, transparent 51%),
     radial-gradient(ellipse at 73% 82%, #ffffff15, transparent 58%);
-  box-shadow: inset 3px 4px 7px #ffffffc4, inset -3px -5px 8px #a3a9b850, inset 0 0 2px #fff;
+  box-shadow: inset 3px 4px 7px #ffffffc4, inset -3px -5px 8px #9fb09850, inset 0 0 2px #fff;
 }
 @media (min-width: 1100px) {
   .profile-card-center { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; }

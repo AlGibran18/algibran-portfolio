@@ -40,7 +40,7 @@ export function portfolioSeo(env = process.env) {
   const siteUrl = productionUrl(env);
   const preview = ['preview', 'development'].includes(env.VERCEL_ENV || env.VITE_VERCEL_ENV) ||
     (env.NETLIFY === 'true' && ['deploy-preview', 'branch-deploy', 'dev'].includes(env.CONTEXT));
-  const image = siteUrl ? new URL('images/social-preview.jpg', siteUrl).href : '/images/social-preview.jpg';
+  const image = siteUrl ? new URL('images/social-card.jpg', siteUrl).href : '/images/social-card.jpg';
   const structuredData = {
     '@context': 'https://schema.org',
     '@type': 'ProfilePage',
@@ -64,9 +64,9 @@ export function portfolioSeo(env = process.env) {
         { tag: 'meta', attrs: { property: 'og:image', content: image }, injectTo: 'head' },
         { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' }, injectTo: 'head' },
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' }, injectTo: 'head' },
-        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Gibran portfolio with his monochrome portrait and software and AI engineering headline' }, injectTo: 'head' },
+        { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Mochammad Fani Al Gibran, AI / ML Engineering portfolio, with a monochrome portrait' }, injectTo: 'head' },
         { tag: 'meta', attrs: { name: 'twitter:image', content: image }, injectTo: 'head' },
-        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: 'Gibran portfolio with his portrait' }, injectTo: 'head' },
+        { tag: 'meta', attrs: { name: 'twitter:image:alt', content: 'Mochammad Fani Al Gibran, AI / ML Engineering portfolio, with a monochrome portrait' }, injectTo: 'head' },
         { tag: 'script', attrs: { type: 'application/ld+json' }, children: JSON.stringify(structuredData).replace(/</g, '\\u003c'), injectTo: 'head' },
       ];
       if (siteUrl) tags.push(
