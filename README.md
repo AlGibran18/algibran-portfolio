@@ -4,26 +4,63 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
 
 **Live site:** [algibran-portfolio.vercel.app](https://algibran-portfolio.vercel.app)
 
+![Home page of the portfolio](docs/images/home.webp)
+
 ## Projects
 
-| Project | Role | Focus |
-| --- | --- | --- |
-| [Jakarta PM2.5 Forecasting](https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops) | End-to-end MLOps developer | Three-hour PM2.5 forecasts from station data, with a [public dashboard](https://algibran18.github.io/jakarta-pm25-forecasting-mlops/) |
-| [MachineGuard AI](https://github.com/AlGibran18/MachineGuard-AI) | End-to-end MLOps developer | Explained failure alerts, and model releases that can be rolled back |
-| [Panenku](https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix) | Backend lead, stock and checkout (team project) | Farm-to-buyer Android marketplace |
-| [Satria Gambut](https://github.com/AlGibran18/ProjekAkhir-KomGraf-SatriaGambut) | Full-stack game developer (team project) | 3D peatland-fire response simulation |
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/jakarta-pm25.webp" alt="Public PM2.5 dashboard comparing the current value, the forecast, and the actual result">
+      <h3>1. Jakarta PM2.5 Forecasting</h3>
+      <p><b>End-to-end MLOps developer</b> · Completed, version 0.9</p>
+      <p>Forecasts PM2.5 three hours ahead from station data, with 9.6% lower error than a persistence baseline. Includes weekly drift checks and a public dashboard that replays past test data.</p>
+      <p>Python, XGBoost, MLflow, DVC, FastAPI, Docker Compose, Prometheus, Grafana</p>
+      <p><a href="https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops">Code</a> · <a href="https://algibran18.github.io/jakarta-pm25-forecasting-mlops/">Live dashboard</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/machineguard.webp" alt="MachineGuard dashboard with a failure score, alert threshold, and anomaly score">
+      <h3>2. MachineGuard AI</h3>
+      <p><b>End-to-end MLOps developer</b> · Completed, version 1.0</p>
+      <p>Scores machine failure risk and explains each score. New models pass approval and gradual traffic, and can be rolled back. Tested on the synthetic AI4I 2020 dataset.</p>
+      <p>Python, XGBoost, SHAP, MLflow, FastAPI, Streamlit, Docker Compose, Grafana</p>
+      <p><a href="https://github.com/AlGibran18/MachineGuard-AI">Code</a></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/satria-gambut.webp" alt="Third-person view of a firefighter facing a peatland fire in the game">
+      <h3>3. Satria Gambut</h3>
+      <p><b>Full-stack game developer</b> · Team academic project</p>
+      <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. The scene shown was staged with a script.</p>
+      <p>Godot Engine, GDScript, Cellular Automata</p>
+      <p><a href="https://github.com/AlGibran18/ProjekAkhir-KomGraf-SatriaGambut">Code</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/panenku.webp" alt="Five Panenku app screens: cart, checkout, buyer home, farmer stock, and farmer dashboard">
+      <h3>4. Panenku</h3>
+      <p><b>Backend lead, stock and checkout</b> · Team academic MVP</p>
+      <p>An Android marketplace that connects farmers and buyers, with stock reservation and safe checkout retries. Screens are rendered from the app's UI code with sample data.</p>
+      <p>Kotlin, Spring Boot, PostgreSQL, Jetpack Compose, Docker</p>
+      <p><a href="https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix">Code</a></p>
+    </td>
+  </tr>
+</table>
 
-Each project has a case study covering the problem, approach, contribution, results, limitations, and sources.
+The site also includes a technical review of [CountVision](https://github.com/AnizaHelwa/CountVision), a grape-counting study by another team.
 
 ## Features
 
-- Animated intro and staged hero entrance
-- Live neural network that visitors train in the browser, written without ML libraries
-- Scroll-driven project wheel that opens each case study
-- Case study reader with interactive charts, visual evidence, and source links
-- Responsive layouts for phone, tablet, and desktop
-- Keyboard navigation, skip link, and reduced-motion support
-- Search and social metadata, sitemap, and structured data generated at build time
+![Project folders in the Work section](docs/images/projects.webp)
+
+- **Project folders:** a scroll-driven wheel whose folders hold real screenshots and open each case study
+- **Case studies:** problem, approach, technology, contribution, results, limitations, and sources
+- **Visual evidence:** interactive charts and a screenshot gallery with full-size previews
+- **AI demo:** a small neural network that visitors train in the browser, written without ML libraries
+- **Profile:** experience, technology stack, and a downloadable CV
+- **Accessibility:** keyboard navigation, a skip link, and reduced-motion support
+- **Responsive layouts** for phone, tablet, and desktop
+- **Search and social metadata**, sitemap, and structured data generated at build time
 
 ## Tech stack
 
@@ -54,7 +91,9 @@ algibran-portfolio/
 ├── index.html
 ├── portfolio-seo.js        # Metadata, sitemap, and static fallback
 ├── vite.config.js
+├── docs/images/            # Images used in this README
 ├── public/
+│   ├── Mochammad-Fani-Al-Gibran-CV.pdf
 │   ├── images/             # Portraits, project visuals, technology icons
 │   └── licenses/           # Font and icon licenses
 └── src/
@@ -64,10 +103,9 @@ algibran-portfolio/
     ├── ContactOrb.jsx      # 2D fallback without WebGL
     ├── ModelPlayground.jsx # Interactive training demo
     ├── tinyNetwork.js      # Backpropagation, Adam, and example data
-    ├── playground.css
-    ├── styles.css
-    ├── fonts/
     ├── EvidenceChart.jsx   # Interactive project charts
+    ├── styles.css          # Main styles, with charts.css and playground.css
+    ├── fonts/
     └── data/
         ├── charts.js       # Chart values from the project repositories
         └── portfolio.js    # Profile, experience, skills, and projects
@@ -76,6 +114,9 @@ algibran-portfolio/
 ## Editing content
 
 - **Profile, experience, skills, and projects:** `src/data/portfolio.js`
+- **Case study screenshots:** add the files to `public/images/projects/`, then an entry to the project's `gallery` with `image`, `displayImage`, `alt`, `width`, `height`, `label`, and `caption`
+- **Folder images:** the `folder` field of each project
+- **Chart values:** `src/data/charts.js`
 - **Reviews of other teams' work:** `reviews`, shown in the project wheel with a review label
 - **CV:** replace `public/Mochammad-Fani-Al-Gibran-CV.pdf`, keeping the file name
 - **Layout, colors, and animation:** `src/styles.css`
