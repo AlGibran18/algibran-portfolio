@@ -633,9 +633,12 @@ function ProjectFolder({ project, active, angle, onOpen }) {
     </span>
   </button>;
 }
+// Full-length app screens: cropped from the top in the gallery, scrollable in the preview.
+const isTallScreen = asset => Boolean(asset.image) && !asset.chart && asset.height / asset.width > 2;
+
 function CaseStudyEvidence({ asset, onPreview }) {
-  return <figure className="case-evidence">
-    {asset.chart ? <div className="case-evidence-chart"><EvidenceChart name={asset.chart} /></div> : <button type="button" className={'case-evidence-image' + (asset.width < 300 ? ' is-logo' : '')}
+  return <figure className={'case-evidence' + (isTallScreen(asset) ? ' is-screen' : '')}>
+    {asset.chart ? <div className="case-evidence-chart"><EvidenceChart name={asset.chart} /></div> : <button type="button" className={'case-evidence-image' + (asset.width < 300 ? ' is-logo' : isTallScreen(asset) ? ' is-tall' : '')}
       aria-label={'Preview image: ' + asset.label} onClick={onPreview}>
       <EvidenceImage asset={asset} />
       <span className="case-evidence-expand" aria-hidden="true"><Maximize2 size={17} /></span>
@@ -922,7 +925,7 @@ function ProjectModal({ project, origin, onClose }) {
         <CaseStudySection id="results" title="Results & outcomes"><p>{study.results}</p></CaseStudySection>
 
         <CaseStudySection id="evidence" title="Visual evidence">
-          <div className="case-study-gallery">
+          <div className={'case-study-gallery' + (evidence.some(isTallScreen) ? ' has-screens' : '')}>
             {evidence.map((asset, index) => <CaseStudyEvidence key={asset.label} asset={asset} onPreview={event => openEvidence(index, event.currentTarget)} />)}
           </div>
         </CaseStudySection>
@@ -959,7 +962,8 @@ function ProjectModal({ project, origin, onClose }) {
         </header>
         <figure className="evidence-preview-figure">
           {activeEvidence.chart ? <EvidenceChart key={activeEvidence.chart} name={activeEvidence.chart} />
-            : <EvidenceImage key={activeEvidence.image} asset={{ ...activeEvidence, displayImage: activeEvidence.image }} />}
+            : isTallScreen(activeEvidence) ? <div key={activeEvidence.image} className="evidence-preview-scroll" tabIndex={0} role="group" aria-label={activeEvidence.label + ', scroll to see the full screen'}><EvidenceImage asset={activeEvidence} /></div>
+            : <EvidenceImage key={activeEvidence.image} asset={{ ...activeEvidence, displayImage: activeEvidence.displayIsFullSize ? activeEvidence.displayImage : activeEvidence.image }} />}
           <figcaption>{activeEvidence.caption}</figcaption>
         </figure>
         <div className="evidence-preview-controls">
