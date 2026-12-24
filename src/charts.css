@@ -50,9 +50,6 @@
 
 .case-evidence-chart { padding: 18px 16px; border-bottom: 1px solid var(--line); background: #f7f9f3; }
 .evidence-preview-figure .evidence-chart { padding: 8px 4px; }
-.chart-thumbnail { position: absolute; inset: 14% 10% auto; display: grid; gap: 5px; }
-.chart-thumbnail > span { height: 7px; border-radius: 0 2px 2px 0; background: var(--olive); }
-.chart-thumbnail > .is-quiet { background: #9fb097; }
 
 @media (max-width: 420px) {
   .chart-rows tbody tr { grid-template-columns: minmax(0, 7.6em) minmax(0, 1fr) 3.4em; gap: 9px; }

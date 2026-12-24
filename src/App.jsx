@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import LiquidOrb from './LiquidOrb.jsx';
-import EvidenceChart, { ChartThumbnail } from './EvidenceChart.jsx';
+import EvidenceChart from './EvidenceChart.jsx';
 import ModelPlayground from './ModelPlayground.jsx';
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, ExternalLink, FileDown, Maximize2,
@@ -620,17 +620,10 @@ function ProjectFolder({ project, active, angle, onOpen }) {
     style={{ '--folder-angle': angle + 'deg' }}
     onClick={onOpen} tabIndex={active ? 0 : -1}>
     <span className="folder-back" aria-hidden="true">
-      <span className="folder-cover">{project.preview.chart ? <ChartThumbnail name={project.preview.chart} /> : <EvidenceImage key={project.preview.image} asset={project.preview} />}</span>
+      <span className="folder-cover"><img src={project.folder.cover} alt="" decoding="async" /></span>
     </span>
-    <span className="folder-document folder-document-evidence" aria-hidden="true">
-      <span className="folder-document-label">VISUAL EVIDENCE</span>
-      <strong>{project.preview.label}</strong>
-    </span>
-    <span className="folder-document folder-document-study" aria-hidden="true">
-      <span className="folder-document-label">{reviews.includes(project) ? 'REVIEW' : 'CASE STUDY'} / {project.number}</span>
-      <strong>{project.role}</strong>
-      <span className="folder-document-stack">{project.stack.slice(0, 3).join(' · ')}</span>
-    </span>
+    <span className="folder-document folder-document-evidence" aria-hidden="true"><img src={project.folder.back} alt="" decoding="async" /></span>
+    <span className="folder-document folder-document-study" aria-hidden="true"><img src={project.folder.paper} alt="" decoding="async" /></span>
     <span className="folder-front">
       <span className="folder-category">{project.category}</span>
       <strong className="folder-title">{project.title}</strong>
@@ -639,6 +632,20 @@ function ProjectFolder({ project, active, angle, onOpen }) {
       <span className="sr-only">{reviews.includes(project) ? 'Open technical review' : 'Open case study'}</span>
     </span>
   </button>;
+}
+// Screens and tools of the selected project, shown beside its folder once the ring unfolds.
+function ProjectShowcase({ project, onOpen }) {
+  const screens = projectEvidence(project).map((asset, index) => ({ asset, index })).filter(item => item.asset.thumb).slice(0, 4);
+  return <div className={'showcase-content' + (screens.length === 1 ? ' has-one-screen' : '')} key={project.number}>
+    <div className="showcase-screens">
+      {screens.map(({ asset, index }) => <button type="button" key={asset.thumb} className="showcase-screen" aria-label={'View ' + asset.label + ', ' + project.title} title={asset.label}
+        onClick={event => onOpen(project, event.currentTarget, index)}>
+        <img src={asset.thumb} alt="" loading="lazy" decoding="async" />
+        <span className="showcase-caption" aria-hidden="true">{asset.label}<Maximize2 size={13} /></span>
+      </button>)}
+    </div>
+    <ul className="showcase-tools" aria-label={'Technology used in ' + project.title}>{project.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
+  </div>;
 }
 function CaseStudyEvidence({ asset, onPreview }) {
   return <figure className="case-evidence">
@@ -675,7 +682,9 @@ function folderToDialogTransform(dialog, origin) {
   return 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
 }
 
-function ProjectModal({ project, origin, onClose }) {
+const projectEvidence = project => [project.preview, ...project.caseStudy.gallery];
+
+function ProjectModal({ project, origin, initialEvidence = null, onClose }) {
   const dialogRef = useRef(null);
   const previewRef = useRef(null);
   const previewTriggerRef = useRef(null);
@@ -686,15 +695,16 @@ function ProjectModal({ project, origin, onClose }) {
   const closingRef = useRef(false);
   const [closing, setClosing] = useState(false);
   const [activeSection, setActiveSection] = useState(null);
-  const [previewIndex, setPreviewIndex] = useState(null);
+  const [previewIndex, setPreviewIndex] = useState(initialEvidence);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const study = project.caseStudy;
-  const evidence = [project.preview, ...study.gallery];
+  const evidence = projectEvidence(project);
   const activeEvidence = previewIndex === null ? null : evidence[previewIndex];
   const sections = [
     { id: 'problem', label: 'Problem' },
     { id: 'approach', label: 'Approach' },
+    { id: 'technology', label: 'Technology' },
     { id: 'contribution', label: study.contributionHeading },
     { id: 'results', label: 'Results' },
     { id: 'evidence', label: 'Visual evidence' },
@@ -909,6 +919,15 @@ function ProjectModal({ project, origin, onClose }) {
           </div>
         </CaseStudySection>
 
+        <CaseStudySection id="technology" title="Technology">
+          <dl className="case-toolkit">
+            {study.toolkit.map(row => <div key={row.area}>
+              <dt>{row.area}</dt>
+              <dd><span className="case-toolkit-tools">{row.tools.map(tool => <span key={tool}>{tool}</span>)}</span><p>{row.use}</p></dd>
+            </div>)}
+          </dl>
+        </CaseStudySection>
+
         <CaseStudySection id="contribution" title={study.contributionHeading}>
           <div className="case-contribution">
             <p>{study.contributionIntro}</p>
@@ -916,7 +935,7 @@ function ProjectModal({ project, origin, onClose }) {
           </div>
         </CaseStudySection>
 
-        <CaseStudySection id="results" title="Results & outcomes"><p>{study.results}</p><div className="project-tags" aria-label="Technology stack">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div></CaseStudySection>
+        <CaseStudySection id="results" title="Results & outcomes"><p>{study.results}</p></CaseStudySection>
 
         <CaseStudySection id="evidence" title="Visual evidence">
           <div className="case-study-gallery">
@@ -980,6 +999,7 @@ function WorkWheel({ onOpen: openProject }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const wheelRef = useRef(null);
+  const showcaseRef = useRef(null);
   const progressRef = useRef(null);
   const indexRef = useRef(null);
   const activeIndexRef = useRef(0);
@@ -1004,29 +1024,36 @@ function WorkWheel({ onOpen: openProject }) {
     const stage = stageRef.current;
     const wheel = wheelRef.current;
     if (!stage || !wheel) return;
-    const narrow = stage.clientWidth < 620 || stage.clientHeight < 350;
+    const narrow = stage.clientWidth < 620 || stage.clientHeight < (stage.clientWidth >= 900 ? 270 : 350);
+    stage.classList.toggle('is-short-ring', !narrow && stage.clientHeight < 400 && value * collection.length < .5);
     stage.classList.toggle('is-narrow', narrow);
     const cards = [...wheel.querySelectorAll('.project-folder')];
     const ringRadius = (stage.querySelector('.work-orbit-guide')?.offsetWidth || 0) / 2;
     stage.classList.toggle('is-dense-orbit', narrow && ringRadius < (stage.clientHeight < 400 ? 125 : 106) && blend < .55);
     // Inside a phone-sized ring, a two-line title needs the space of the role line.
     stage.classList.toggle('is-narrow-ring', narrow && blend < .55);
-    const ringStretch = narrow && stage.clientWidth < 420 ? 1 : 1.24;
+    const ringStretch = narrow && stage.clientWidth < 420 ? 1 : !narrow && stage.clientHeight < 400 ? 1.65 : 1.24;
     stage.style.setProperty('--ring-stretch', ringStretch);
     const cardHeight = cards[0]?.offsetHeight || 130;
     const cardWidth = cards[0]?.offsetWidth || 180;
     const spacing = narrow
       ? Math.min(stage.clientWidth * .3, 150)
       : Math.min(stage.clientHeight * .26, 195);
-    const carouselScale = narrow
+    const labelHeight = stage.querySelector('.work-center')?.offsetHeight || 0;
+    const showcaseHeight = narrow ? (showcaseRef.current?.offsetHeight || 0) + 18 : 0;
+    const naturalScale = narrow
       ? Math.min(2.5, Math.max(1.15, Math.min(stage.clientWidth / (cardWidth * 1.62), stage.clientHeight / (cardHeight * 2.7))))
       : Math.min(1.85, Math.max(1.4, stage.clientHeight / (cardHeight * 2.25)));
-    const carouselOffset = stage.clientWidth * .14;
-    // On narrow stages the label and the open folder form one centered group.
-    const labelHeight = stage.querySelector('.work-center')?.offsetHeight || 0;
+    // Short phones shrink the folder a little so the project screens still fit below it.
+    const roomForFolder = stage.clientHeight - 12 - labelHeight - showcaseHeight - 34;
+    const carouselScale = narrow && roomForFolder >= 78 ? Math.min(naturalScale, roomForFolder / cardHeight) : naturalScale;
+    const carouselOffset = stage.clientWidth * -.075;
+    // On narrow stages the label, the open folder and the screens form one centered group.
     const folderHeight = cardHeight * carouselScale;
-    const groupHeight = Math.min(stage.clientHeight - 12, labelHeight + folderHeight + 40);
-    const folderShift = (groupHeight - folderHeight) / 2;
+    const showcaseFits = !narrow || labelHeight + folderHeight + 33 + showcaseHeight <= stage.clientHeight - 12;
+    const belowFolder = showcaseFits ? showcaseHeight : 0;
+    const groupHeight = Math.min(stage.clientHeight - 12, labelHeight + folderHeight + 40 + belowFolder);
+    const folderShift = (groupHeight - folderHeight) / 2 - belowFolder;
     const labelShift = (groupHeight - labelHeight) / 2;
     // The overview ring unfolds into a vertical, perspective carousel.
     cards.forEach((card, index) => {
@@ -1060,10 +1087,10 @@ function WorkWheel({ onOpen: openProject }) {
       card.style.setProperty('--folder-layer', 20 - Math.round(Math.abs(distance) * 3));
     });
 
-    stage.style.setProperty('--work-center-shift', (narrow ? 0 : -stage.clientWidth * .23 * blend) + 'px');
+    stage.style.setProperty('--work-center-shift', (narrow ? 0 : -stage.clientWidth * .365 * blend) + 'px');
     stage.style.setProperty('--work-center-shift-y', (narrow ? -labelShift * blend : 0) + 'px');
     // The label steps aside while the folder passes in front of it.
-    stage.style.setProperty('--work-center-opacity', narrow ? Math.max(clamp(1 - blend * 6, 0, 1), clamp((blend - .8) * 5, 0, 1)) : 1);
+    stage.style.setProperty('--work-center-opacity', Math.max(clamp(1 - blend * 6, 0, 1), clamp((blend - .8) * 5, 0, 1)));
     if (narrow) {
       const ringWidth = Math.min(stage.clientWidth * .39, ringRadius * 1.2, 162);
       const carouselWidth = Math.min(stage.clientWidth * .9, 340);
@@ -1071,6 +1098,10 @@ function WorkWheel({ onOpen: openProject }) {
     } else {
       stage.style.removeProperty('--work-center-width');
     }
+    const showcaseOpacity = showcaseFits ? clamp((blend - .7) / .3, 0, 1) : 0;
+    stage.style.setProperty('--showcase-opacity', showcaseOpacity);
+    stage.style.setProperty('--showcase-visibility', showcaseOpacity > .05 ? 'visible' : 'hidden');
+    stage.style.setProperty('--showcase-shift', (narrow ? (groupHeight - showcaseHeight + 18) / 2 : 0) + 'px');
     stage.style.setProperty('--work-ring-opacity', 1 - blend);
     if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(.025, progress) + ')';
     selectIndex(Math.round(position));
@@ -1238,6 +1269,7 @@ function WorkWheel({ onOpen: openProject }) {
               <button type="button" className="work-center-open" onClick={event => openProject(activeProject, wheelRef.current?.querySelector('.work-wheel-card.is-active') || event.currentTarget)}>{reviews.includes(activeProject) ? 'Read review' : 'Read case study'} <ArrowUpRight size={15} /></button>
             </div>
           </div>}
+          <div ref={showcaseRef} className="work-showcase"><ProjectShowcase project={activeProject} onOpen={openProject} /></div>
         </div>
       </div>
     </section>;
@@ -1246,13 +1278,13 @@ function WorkWheel({ onOpen: openProject }) {
 function Work() {
   const [modal, setModal] = useState(null);
 
-  const openProject = (project, source) => {
-    setModal({ project, origin: source instanceof HTMLElement ? { element: source, rect: source.getBoundingClientRect() } : null });
+  const openProject = (project, source, evidenceIndex = null) => {
+    setModal({ project, evidenceIndex, origin: source instanceof HTMLElement ? { element: source, rect: source.getBoundingClientRect() } : null });
   };
 
   return <div id="work">
     <WorkWheel onOpen={openProject} />
-    {modal && <ProjectModal project={modal.project} origin={modal.origin} onClose={() => setModal(null)} />}
+    {modal && <ProjectModal project={modal.project} origin={modal.origin} initialEvidence={modal.evidenceIndex} onClose={() => setModal(null)} />}
   </div>;
 }
 function Contact() {

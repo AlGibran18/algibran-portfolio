@@ -2612,3 +2612,97 @@ img { display: block; max-width: 100%; }
 @container (min-width: 1000px) {
   .work-section:not(.is-compact) .work-stage.is-narrow .folder-front { justify-content: flex-start; padding: 6px 4px 4px 6px; }
 }
+
+/* Screens and tools of the selected project, beside the unfolded folder. */
+.work-showcase {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  width: min(36cqw, 520px);
+  z-index: 25;
+  opacity: var(--showcase-opacity, 0);
+  visibility: var(--showcase-visibility, hidden);
+  transform: translateY(-50%);
+}
+.showcase-content { animation: work-center-change 240ms var(--ease-out); }
+.showcase-screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.showcase-screen {
+  position: relative;
+  min-width: 0;
+  height: min(13cqh, 78px);
+  padding: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #ccd6c4;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+.showcase-screen:first-child { grid-column: 1 / -1; height: min(48cqh, 25cqw, 330px); border-radius: 12px; box-shadow: 0 8px 22px #26312717; }
+.showcase-screen:hover { border-color: var(--olive); box-shadow: 0 6px 16px #26312722; }
+.showcase-screen:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+.showcase-screen img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.showcase-caption { display: none; }
+.showcase-screen:first-child .showcase-caption {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: calc(100% - 16px);
+  padding: 6px 9px;
+  color: var(--ink);
+  background: #fffffff2;
+  border: 1px solid #d5dfcf;
+  border-radius: 6px;
+  font: 500 12px/1.3 var(--body, inherit);
+}
+.showcase-tools { display: flex; flex-wrap: wrap; gap: 5px; margin: 11px 0 0; padding: 0; list-style: none; }
+.showcase-tools li { padding: 4px 7px; color: #3e5437; background: #e9eee3; border: 1px solid #d5dfcf; border-radius: 5px; font: 11px/1.35 var(--mono); }
+.work-stage.is-narrow .work-showcase { left: 0; right: 0; width: min(100%, 430px); margin-inline: auto; transform: translateY(calc(-50% + var(--showcase-shift, 0px))); }
+.is-narrow .showcase-screens { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; }
+.is-narrow .showcase-screen, .is-narrow .showcase-screen:first-child { grid-column: auto; height: 58px; border-radius: 8px; box-shadow: none; }
+.is-narrow .showcase-screen:first-child .showcase-caption { display: none; }
+.is-narrow .showcase-tools { justify-content: center; gap: 4px; margin-top: 9px; }
+.is-narrow .showcase-tools li { padding: 3px 6px; }
+.work-section.is-compact .work-showcase { position: static; width: min(100%, 440px); margin: 20px auto 0; opacity: 1; visibility: visible; transform: none; }
+.work-section.is-compact .showcase-screen:first-child { height: 220px; }
+.work-section.is-compact .showcase-screen { height: 64px; }
+.case-toolkit { margin: 0; border-top: 1px solid var(--line); }
+.case-toolkit > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 18px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.case-toolkit dt { padding-top: 4px; color: var(--ink); font: 600 15px/1.35 var(--display); }
+.case-toolkit dd { margin: 0; min-width: 0; }
+.case-toolkit dd p { margin: 8px 0 0; font-size: 14px; line-height: 1.6; }
+.case-toolkit-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.case-toolkit-tools span { padding: 5px 9px; color: #3e5437; background: #e9eee3; border: 1px solid #d5dfcf; border-radius: 6px; font: 12px/1.35 var(--mono); }
+@media (max-width: 600px) { .case-toolkit > div { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+@container (max-height: 440px) {
+  .work-section:not(.is-compact) .is-narrow .showcase-tools { display: none; }
+  .work-section:not(.is-compact) .is-narrow .showcase-screen, .work-section:not(.is-compact) .is-narrow .showcase-screen:first-child { height: 50px; }
+}
+.is-narrow .has-one-screen .showcase-screens { justify-content: center; grid-template-columns: minmax(0, 150px); }
+/* Laptop windows with little height keep the side panel; the ring label drops its role line there. */
+.work-stage.is-short-ring .work-center p { display: none; }
+.work-stage.is-short-ring .work-center h3 { margin-bottom: 8px; font-size: 17px; }
+@container (min-width: 900px) and (max-height: 400px) {
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-title { font-size: 11px; }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-action { right: 4px; bottom: 4px; width: 15px; height: 15px; }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .folder-action svg { width: 10px; height: 10px; }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .showcase-screen:first-child { height: 45cqh; }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .showcase-tools { gap: 4px; margin-top: 8px; }
+  .work-section:not(.is-compact) .work-stage:not(.is-narrow) .showcase-tools li { padding: 2px 6px; }
+}
+/* Folders hold real screens: one as the cover, two as the papers that rise out of the open folder. */
+.folder-cover img { opacity: 1; object-position: top; }
+.satria .folder-cover img, .countvision .folder-cover img { object-position: center 32%; }
+.folder-cover::after { opacity: .18; }
+.work-section .work-stage .folder-document { inset: 13% 7% 9%; padding: 0; background: #fff; border: 2px solid #fff; }
+.folder-document img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.panenku .folder-document-evidence img { object-fit: contain; background: #e9ebdc; }
+.work-wheel-card.is-active .folder-document-study { transform: translate(-4%, -25%) rotate(-4deg); }
+.work-wheel-card.is-active .folder-document-evidence { transform: translate(8%, -20%) rotate(6deg); }
+@media (hover: hover) and (pointer: fine) {
+  .work-wheel-card:hover .folder-document-study { transform: translate(-9%, -36%) rotate(-7deg); }
+  .work-wheel-card:hover .folder-document-evidence { transform: translate(12%, -31%) rotate(9deg); }
+}

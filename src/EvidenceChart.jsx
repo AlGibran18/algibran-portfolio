@@ -8,14 +8,6 @@ const format = (value, decimals, signed) => {
   return (value < 0 ? '−' : '+') + text;
 };
 
-export function ChartThumbnail({ name }) {
-  const chart = charts[name];
-  const max = Math.max(...chart.rows.map(row => row.value));
-  return <span className="chart-thumbnail">
-    {chart.rows.slice(0, 5).map(row => <span key={row.label} className={row.quiet ? 'is-quiet' : ''} style={{ width: row.value / max * 100 + '%' }} />)}
-  </span>;
-}
-
 export default function EvidenceChart({ name, titleAs: Title = 'strong' }) {
   const chart = charts[name];
   const ref = useRef(null);
