@@ -64,7 +64,16 @@ The site also includes a technical review of [CountVision](https://github.com/An
 
 ## Tech stack
 
-React, Vite, JavaScript, CSS, and Lucide React.
+Technologies and practices I use across my projects, as listed on the site:
+
+| Area | Technologies |
+| --- | --- |
+| **AI and machine learning** | Python, Scikit-learn, XGBoost, YOLO11n, OpenCV, Pandas, NumPy |
+| **Backend and systems** | Java, PHP, Kotlin, SQL, OOP, Spring Boot, PostgreSQL, REST API, UML |
+| **Frontend** | HTML, CSS, JavaScript, React, Responsive Design, Figma |
+| **Tools and engineering** | Git, GitHub, Docker, MLflow, DVC, FastAPI, Godot |
+
+**This website** is built with React, Vite, JavaScript, CSS, and Lucide React.
 
 ## Getting started
 
@@ -113,7 +122,7 @@ algibran-portfolio/
 
 ## Editing content
 
-- **Profile, experience, skills, and projects:** `src/data/portfolio.js`
+- **Profile, experience, skills, and projects:** `src/data/portfolio.js`. When `skillGroups` changes, update the tech stack table in this README too
 - **Case study screenshots:** add the files to `public/images/projects/`, then an entry to the project's `gallery` with `image`, `displayImage`, `alt`, `width`, `height`, `label`, and `caption`
 - **Folder images:** the `folder` field of each project
 - **Chart values:** `src/data/charts.js`
