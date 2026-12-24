@@ -633,20 +633,6 @@ function ProjectFolder({ project, active, angle, onOpen }) {
     </span>
   </button>;
 }
-// Screens and tools of the selected project, shown beside its folder once the ring unfolds.
-function ProjectShowcase({ project, onOpen }) {
-  const screens = projectEvidence(project).map((asset, index) => ({ asset, index })).filter(item => item.asset.thumb).slice(0, 4);
-  return <div className={'showcase-content' + (screens.length === 1 ? ' has-one-screen' : '')} key={project.number}>
-    <div className="showcase-screens">
-      {screens.map(({ asset, index }) => <button type="button" key={asset.thumb} className="showcase-screen" aria-label={'View ' + asset.label + ', ' + project.title} title={asset.label}
-        onClick={event => onOpen(project, event.currentTarget, index)}>
-        <img src={asset.thumb} alt="" loading="lazy" decoding="async" />
-        <span className="showcase-caption" aria-hidden="true">{asset.label}<Maximize2 size={13} /></span>
-      </button>)}
-    </div>
-    <ul className="showcase-tools" aria-label={'Technology used in ' + project.title}>{project.stack.map(tool => <li key={tool}>{tool}</li>)}</ul>
-  </div>;
-}
 function CaseStudyEvidence({ asset, onPreview }) {
   return <figure className="case-evidence">
     {asset.chart ? <div className="case-evidence-chart"><EvidenceChart name={asset.chart} /></div> : <button type="button" className={'case-evidence-image' + (asset.width < 300 ? ' is-logo' : '')}
@@ -682,9 +668,7 @@ function folderToDialogTransform(dialog, origin) {
   return 'translate(' + x + 'px, ' + y + 'px) scale(' + scale + ')';
 }
 
-const projectEvidence = project => [project.preview, ...project.caseStudy.gallery];
-
-function ProjectModal({ project, origin, initialEvidence = null, onClose }) {
+function ProjectModal({ project, origin, onClose }) {
   const dialogRef = useRef(null);
   const previewRef = useRef(null);
   const previewTriggerRef = useRef(null);
@@ -695,11 +679,11 @@ function ProjectModal({ project, origin, initialEvidence = null, onClose }) {
   const closingRef = useRef(false);
   const [closing, setClosing] = useState(false);
   const [activeSection, setActiveSection] = useState(null);
-  const [previewIndex, setPreviewIndex] = useState(initialEvidence);
+  const [previewIndex, setPreviewIndex] = useState(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const study = project.caseStudy;
-  const evidence = projectEvidence(project);
+  const evidence = [project.preview, ...study.gallery];
   const activeEvidence = previewIndex === null ? null : evidence[previewIndex];
   const sections = [
     { id: 'problem', label: 'Problem' },
@@ -999,7 +983,6 @@ function WorkWheel({ onOpen: openProject }) {
   const sectionRef = useRef(null);
   const stageRef = useRef(null);
   const wheelRef = useRef(null);
-  const showcaseRef = useRef(null);
   const progressRef = useRef(null);
   const indexRef = useRef(null);
   const activeIndexRef = useRef(0);
@@ -1024,36 +1007,29 @@ function WorkWheel({ onOpen: openProject }) {
     const stage = stageRef.current;
     const wheel = wheelRef.current;
     if (!stage || !wheel) return;
-    const narrow = stage.clientWidth < 620 || stage.clientHeight < (stage.clientWidth >= 900 ? 270 : 350);
-    stage.classList.toggle('is-short-ring', !narrow && stage.clientHeight < 400 && value * collection.length < .5);
+    const narrow = stage.clientWidth < 620 || stage.clientHeight < 350;
     stage.classList.toggle('is-narrow', narrow);
     const cards = [...wheel.querySelectorAll('.project-folder')];
     const ringRadius = (stage.querySelector('.work-orbit-guide')?.offsetWidth || 0) / 2;
     stage.classList.toggle('is-dense-orbit', narrow && ringRadius < (stage.clientHeight < 400 ? 125 : 106) && blend < .55);
     // Inside a phone-sized ring, a two-line title needs the space of the role line.
     stage.classList.toggle('is-narrow-ring', narrow && blend < .55);
-    const ringStretch = narrow && stage.clientWidth < 420 ? 1 : !narrow && stage.clientHeight < 400 ? 1.65 : 1.24;
+    const ringStretch = narrow && stage.clientWidth < 420 ? 1 : 1.24;
     stage.style.setProperty('--ring-stretch', ringStretch);
     const cardHeight = cards[0]?.offsetHeight || 130;
     const cardWidth = cards[0]?.offsetWidth || 180;
     const spacing = narrow
       ? Math.min(stage.clientWidth * .3, 150)
       : Math.min(stage.clientHeight * .26, 195);
-    const labelHeight = stage.querySelector('.work-center')?.offsetHeight || 0;
-    const showcaseHeight = narrow ? (showcaseRef.current?.offsetHeight || 0) + 18 : 0;
-    const naturalScale = narrow
+    const carouselScale = narrow
       ? Math.min(2.5, Math.max(1.15, Math.min(stage.clientWidth / (cardWidth * 1.62), stage.clientHeight / (cardHeight * 2.7))))
       : Math.min(1.85, Math.max(1.4, stage.clientHeight / (cardHeight * 2.25)));
-    // Short phones shrink the folder a little so the project screens still fit below it.
-    const roomForFolder = stage.clientHeight - 12 - labelHeight - showcaseHeight - 34;
-    const carouselScale = narrow && roomForFolder >= 78 ? Math.min(naturalScale, roomForFolder / cardHeight) : naturalScale;
-    const carouselOffset = stage.clientWidth * -.075;
-    // On narrow stages the label, the open folder and the screens form one centered group.
+    const carouselOffset = stage.clientWidth * .14;
+    // On narrow stages the label and the open folder form one centered group.
+    const labelHeight = stage.querySelector('.work-center')?.offsetHeight || 0;
     const folderHeight = cardHeight * carouselScale;
-    const showcaseFits = !narrow || labelHeight + folderHeight + 33 + showcaseHeight <= stage.clientHeight - 12;
-    const belowFolder = showcaseFits ? showcaseHeight : 0;
-    const groupHeight = Math.min(stage.clientHeight - 12, labelHeight + folderHeight + 40 + belowFolder);
-    const folderShift = (groupHeight - folderHeight) / 2 - belowFolder;
+    const groupHeight = Math.min(stage.clientHeight - 12, labelHeight + folderHeight + 40);
+    const folderShift = (groupHeight - folderHeight) / 2;
     const labelShift = (groupHeight - labelHeight) / 2;
     // The overview ring unfolds into a vertical, perspective carousel.
     cards.forEach((card, index) => {
@@ -1087,10 +1063,10 @@ function WorkWheel({ onOpen: openProject }) {
       card.style.setProperty('--folder-layer', 20 - Math.round(Math.abs(distance) * 3));
     });
 
-    stage.style.setProperty('--work-center-shift', (narrow ? 0 : -stage.clientWidth * .365 * blend) + 'px');
+    stage.style.setProperty('--work-center-shift', (narrow ? 0 : -stage.clientWidth * .23 * blend) + 'px');
     stage.style.setProperty('--work-center-shift-y', (narrow ? -labelShift * blend : 0) + 'px');
     // The label steps aside while the folder passes in front of it.
-    stage.style.setProperty('--work-center-opacity', Math.max(clamp(1 - blend * 6, 0, 1), clamp((blend - .8) * 5, 0, 1)));
+    stage.style.setProperty('--work-center-opacity', narrow ? Math.max(clamp(1 - blend * 6, 0, 1), clamp((blend - .8) * 5, 0, 1)) : 1);
     if (narrow) {
       const ringWidth = Math.min(stage.clientWidth * .39, ringRadius * 1.2, 162);
       const carouselWidth = Math.min(stage.clientWidth * .9, 340);
@@ -1098,10 +1074,6 @@ function WorkWheel({ onOpen: openProject }) {
     } else {
       stage.style.removeProperty('--work-center-width');
     }
-    const showcaseOpacity = showcaseFits ? clamp((blend - .7) / .3, 0, 1) : 0;
-    stage.style.setProperty('--showcase-opacity', showcaseOpacity);
-    stage.style.setProperty('--showcase-visibility', showcaseOpacity > .05 ? 'visible' : 'hidden');
-    stage.style.setProperty('--showcase-shift', (narrow ? (groupHeight - showcaseHeight + 18) / 2 : 0) + 'px');
     stage.style.setProperty('--work-ring-opacity', 1 - blend);
     if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(.025, progress) + ')';
     selectIndex(Math.round(position));
@@ -1269,7 +1241,6 @@ function WorkWheel({ onOpen: openProject }) {
               <button type="button" className="work-center-open" onClick={event => openProject(activeProject, wheelRef.current?.querySelector('.work-wheel-card.is-active') || event.currentTarget)}>{reviews.includes(activeProject) ? 'Read review' : 'Read case study'} <ArrowUpRight size={15} /></button>
             </div>
           </div>}
-          <div ref={showcaseRef} className="work-showcase"><ProjectShowcase project={activeProject} onOpen={openProject} /></div>
         </div>
       </div>
     </section>;
@@ -1278,13 +1249,13 @@ function WorkWheel({ onOpen: openProject }) {
 function Work() {
   const [modal, setModal] = useState(null);
 
-  const openProject = (project, source, evidenceIndex = null) => {
-    setModal({ project, evidenceIndex, origin: source instanceof HTMLElement ? { element: source, rect: source.getBoundingClientRect() } : null });
+  const openProject = (project, source) => {
+    setModal({ project, origin: source instanceof HTMLElement ? { element: source, rect: source.getBoundingClientRect() } : null });
   };
 
   return <div id="work">
     <WorkWheel onOpen={openProject} />
-    {modal && <ProjectModal project={modal.project} origin={modal.origin} initialEvidence={modal.evidenceIndex} onClose={() => setModal(null)} />}
+    {modal && <ProjectModal project={modal.project} origin={modal.origin} onClose={() => setModal(null)} />}
   </div>;
 }
 function Contact() {

@@ -213,7 +213,6 @@ export const projects = [
         {
           image: '/images/projects/jakarta-pm25-dashboard.png',
           displayImage: '/images/projects/jakarta-pm25-dashboard.webp',
-          thumb: '/images/projects/jakarta-pm25-dashboard-thumb.webp',
           alt: 'Public dashboard with three Jakarta skylines: PM2.5 of 62.0 now, a forecast of 26.7 three hours later, and an actual value of 25.0 micrograms per cubic meter',
           width: 1800,
           height: 945,
@@ -224,7 +223,6 @@ export const projects = [
         {
           image: '/images/projects/jakarta-pm25-guess.png',
           displayImage: '/images/projects/jakarta-pm25-guess.webp',
-          thumb: '/images/projects/jakarta-pm25-guess-thumb.webp',
           alt: 'Guess page of the public dashboard after one round: 20.0 now, a guess of 20, an actual value of 9.0, and a model error of 9.4 micrograms per cubic meter',
           width: 1800,
           height: 1200,
@@ -235,7 +233,6 @@ export const projects = [
         {
           image: '/images/projects/jakarta-pm25-monitoring.png',
           displayImage: '/images/projects/jakarta-pm25-monitoring.webp',
-          thumb: '/images/projects/jakarta-pm25-monitoring-thumb.webp',
           alt: 'Monitoring page of the public dashboard: four of five pollutants with large drift, and a new model rejected because its error of 9.28 was only 0.1 percent better than 9.29',
           width: 1800,
           height: 1170,
@@ -253,7 +250,6 @@ export const projects = [
         {
           image: '/images/projects/jakarta-pm25-serving.png',
           displayImage: '/images/projects/jakarta-pm25-serving.webp',
-          thumb: '/images/projects/jakarta-pm25-serving-thumb.webp',
           alt: 'Grafana dashboard for the pm25-openaq model with three active replicas, 8.96 requests per second, no failed requests, latency, traffic, and prediction charts',
           width: 1800,
           height: 1497,
@@ -404,7 +400,6 @@ export const projects = [
         {
           image: '/images/projects/machineguard-dashboard.png',
           displayImage: '/images/projects/machineguard-dashboard.webp',
-          thumb: '/images/projects/machineguard-dashboard-thumb.webp',
           alt: 'MachineGuard dashboard with a failure score of 87.45%, an alert threshold of 26.91%, an anomaly score within the reference range, and tool wear as the largest contribution',
           width: 1800,
           height: 1430,
@@ -415,7 +410,6 @@ export const projects = [
         {
           image: '/images/projects/machineguard-overview.png',
           displayImage: '/images/projects/machineguard-overview.webp',
-          thumb: '/images/projects/machineguard-overview-thumb.webp',
           alt: 'MachineGuard overview with 100 recent predictions, 4 failure alerts, 2 anomalies, and a list of predictions to investigate first',
           width: 1800,
           height: 1259,
@@ -426,7 +420,6 @@ export const projects = [
         {
           image: '/images/projects/machineguard-monitoring.png',
           displayImage: '/images/projects/machineguard-monitoring.webp',
-          thumb: '/images/projects/machineguard-monitoring-thumb.webp',
           alt: 'MachineGuard monitoring page with error rate, latency, model performance, data drift by input, and the health of each service',
           width: 1800,
           height: 1880,
@@ -443,7 +436,6 @@ export const projects = [
         },
         {
           image: '/images/projects/machineguard-shap-examples.png',
-          thumb: '/images/projects/machineguard-shap-examples-thumb.webp',
           chart: 'shapExamples',
           alt: 'Signed SHAP contributions for a detected failure, an alert without recorded failure, and a missed failure',
           width: 1425,
@@ -507,7 +499,6 @@ export const projects = [
     preview: {
       image: '/images/projects/satria-gameplay.jpg',
       displayImage: '/images/projects/satria-gameplay.webp',
-      thumb: '/images/projects/satria-gameplay-thumb.webp',
       alt: 'Original third-person Godot gameplay screenshot showing a firefighter, observation post, support crew, and flames in a simulated forest',
       width: 1600,
       height: 818,
@@ -570,7 +561,6 @@ export const projects = [
         {
           image: '/images/projects/satria-posko.jpg',
           displayImage: '/images/projects/satria-posko.webp',
-          thumb: '/images/projects/satria-posko-thumb.webp',
           alt: 'Original before and after comparison of the observation post materials and environment in the Satria Gambut game',
           width: 1600,
           height: 490,
@@ -684,7 +674,6 @@ export const projects = [
       gallery: [
         {
           image: '/images/projects/panenku-checkout-diagram.jpg',
-          thumb: '/images/projects/panenku-checkout-diagram-thumb.webp',
           displayImage: '/images/projects/panenku-checkout-diagram.webp',
           alt: 'Original Panenku checkout and atomic stock reservation flowchart: validations, signed total review, database locks, stock checks, commit or rollback, and post-checkout transitions',
           width: 4236,
@@ -741,7 +730,6 @@ export const reviews = [
     preview: {
       image: '/images/projects/countvision-demo.jpg',
       displayImage: '/images/projects/countvision-demo.webp',
-      thumb: '/images/projects/countvision-demo-thumb.webp',
       alt: 'Team repository demo output showing grapes detected with YOLO bounding boxes and confidence scores',
       width: 768,
       height: 1079,
@@ -803,7 +791,6 @@ export const reviews = [
       gallery: [
         {
           image: '/images/projects/countvision-mae-comparison.png',
-          thumb: '/images/projects/countvision-mae-comparison-thumb.webp',
           chart: 'countingError',
           alt: 'Horizontal bar chart of counting MAE for YOLO11n P0–P4 test variants, highlighting P4 at 0.125 grapes per photo',
           width: 1245,
