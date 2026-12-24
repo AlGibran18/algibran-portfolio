@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import LiquidOrb from './LiquidOrb.jsx';
 import EvidenceChart, { ChartThumbnail } from './EvidenceChart.jsx';
 import ModelPlayground from './ModelPlayground.jsx';
-import { FileDown,
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, Maximize2,
+import {
+  ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, ExternalLink, FileDown, Maximize2,
   Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, MousePointer2, Server, Workflow,
   Users, Wrench, X
 } from 'lucide-react';
@@ -883,6 +883,7 @@ function ProjectModal({ project, origin, onClose }) {
             <div><dt>Project type</dt><dd>{project.type}</dd></div>
             <div><dt>Role / scope</dt><dd>{project.role}</dd></div>
             <div><dt>Status</dt><dd><span className="project-modal-status">{project.status}</span></dd></div>
+            {project.demo && <div><dt>Live demo</dt><dd><a className="case-repository-link" href={project.demo} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> Open dashboard <ArrowUpRight size={15} /></a></dd></div>}
             <div><dt>Repository</dt><dd><a className="case-repository-link" href={project.href} target="_blank" rel="noopener noreferrer"><Github size={17} /> View code <ArrowUpRight size={15} /></a></dd></div>
           </dl>
         </div>

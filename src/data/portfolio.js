@@ -78,6 +78,16 @@ export const experiences = [
   {
     number: '05',
     eyebrow: 'ORGANIZATIONAL EXPERIENCE',
+    title: 'Lead Coordinator',
+    organization: 'Mahasiswa Membangun Desa · Student Village Development Program',
+    period: 'JUL 2026',
+    description: 'Led a 14-member student team in a community service program in Kalitengah Village, Blitar Regency, and oversaw its three work programs.',
+    tags: ['Leadership', 'Coordination', 'Community service'],
+    icon: 'community',
+  },
+  {
+    number: '06',
+    eyebrow: 'ORGANIZATIONAL EXPERIENCE',
     title: 'OBS Operator',
     organization: 'New Student Orientation Committee · Equipment Division',
     period: '2025',
@@ -86,7 +96,7 @@ export const experiences = [
     icon: 'community',
   },
   {
-    number: '06',
+    number: '07',
     eyebrow: 'ORGANIZATIONAL EXPERIENCE',
     title: 'OBS Operator',
     organization: 'CV Workshop Committee · Equipment Division',
@@ -124,14 +134,15 @@ export const projects = [
   {
     number: '01',
     title: 'Jakarta PM2.5 Forecasting',
-    subtitle: 'Three-hour forecasts from station data, with a monitored MLOps pipeline',
+    subtitle: 'Three-hour forecasts from station data, with a public dashboard',
     category: 'MLOPS / DATA SCIENCE',
-    status: 'COMPLETED · VERSION 0.8',
+    status: 'COMPLETED · VERSION 0.9',
     type: 'Independent project',
     role: 'End-to-end MLOps developer',
-    description: 'An end-to-end MLOps system that forecasts PM2.5 in Jakarta three hours ahead. The model is tested on real station readings, served through an API and three replicas, and supported by weekly drift checks.',
+    description: 'An end-to-end MLOps system that forecasts PM2.5 in Jakarta three hours ahead. The model is tested on real station readings, served through an API and three replicas, and checked for drift every week. A public dashboard lets visitors guess against the model.',
     stack: ['Python', 'XGBoost', 'Optuna', 'FastAPI', 'DVC', 'MLflow', 'Docker Compose', 'GitHub Actions', 'Prometheus', 'Grafana'],
     href: 'https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops',
+    demo: 'https://algibran18.github.io/jakarta-pm25-forecasting-mlops/',
     theme: 'airquality',
     preview: {
       chart: 'pm25Error',
@@ -157,11 +168,12 @@ export const projects = [
         },
       ],
       contributionHeading: 'My contribution',
-      contributionIntro: 'I built this project independently, from data ingestion and evaluation to serving, monitoring, and release checks.',
+      contributionIntro: 'I built this project independently, from data ingestion and evaluation to serving, monitoring, and the public dashboard.',
       contributions: [
         'Built the OpenAQ ingestion, data cleaning, feature pipeline, and time-based evaluation protocol.',
         'Trained the XGBoost model with calibrated 90% intervals, and released it through MLflow and automated quality gates.',
         'Added the forecast API, replica monitoring, drift detection, challenger promotion, and rollback, with tests and image scanning in CI.',
+        'Built and published a static dashboard in Indonesian and English. Its build stops if the forecasts do not match the published results.',
       ],
       metrics: [
         {
@@ -180,14 +192,25 @@ export const projects = [
           detail: 'Target 90%',
         },
       ],
-      results: 'On the locked test period, the model reached an MAE of 9.31 µg/m³ against 10.29 for persistence, with an RMSE of 13.14 and an R² of 0.52. The first live run on 23 December 2026 found major drift in four of five pollutants and activated a separate model for the live estimates. A second run trained a challenger and rejected it, because it was only 0.1% better. The repository documents more than 150 tests with at least 80% coverage.',
+      results: 'On the locked test period, the model reached an MAE of 9.31 µg/m³ against 10.29 for persistence, with an RMSE of 13.14 and an R² of 0.52. The first live run on 23 December 2026 found major drift in four of five pollutants and activated a separate model for the live estimates. A second run trained a challenger and rejected it, because it was only 0.1% better. The repository has 185 tests with at least 80% coverage.',
       limitations: [
-        'At 55 µg/m³ or more, the model is worse than persistence (MAE 21.98 against 20.36) and usually predicts too low. It must not be used for health alerts.',
+        'At 55 µg/m³ or more, the model is worse than persistence (MAE 21.98 against 20.36) and usually predicts too low. It caught only 18 of 294 new pollution spikes, so it must not be used for health alerts.',
+        'It is also worse than persistence when the air turns out to be very clean, below 15 µg/m³ (MAE 7.69 against 6.52).',
         'The test covers one station, and its data is preliminary and ends in April 2025. Accuracy today, or elsewhere in Jakarta, is unknown.',
         'Weekly monitoring uses Open-Meteo estimates, which average 20 µg/m³ above the station with a correlation of 0.31. Its results cannot be compared with the station results.',
-        'The system runs locally. Dashboard traffic replays past test data, and there is no public demo or automatic alerting. The older /predict endpoint still uses simulated data.',
+        'The public dashboard replays 2022 to 2025 test data and does not show current air quality. The API and serving replicas run locally, without automatic alerting, and the older /predict endpoint still uses simulated data.',
       ],
       gallery: [
+        {
+          image: '/images/projects/jakarta-pm25-dashboard.png',
+          displayImage: '/images/projects/jakarta-pm25-dashboard.webp',
+          alt: 'Public dashboard with three Jakarta skylines: PM2.5 of 62.0 now, a forecast of 26.7 three hours later, and an actual value of 25.0 micrograms per cubic meter',
+          width: 1800,
+          height: 945,
+          label: 'Public forecast dashboard',
+          caption: 'Replays April 2022 test data, not current air quality. The haze is an illustration, and the site is available in Indonesian and English.',
+          source: 'https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops/blob/main/docs/PANDUAN.md#dashboard-publik',
+        },
         {
           chart: 'pm25HighPollution',
           alt: 'Bar chart of test MAE during high-pollution hours: persistence 20.36 and XGBoost 21.98 micrograms per cubic meter',
@@ -234,6 +257,10 @@ export const projects = [
           href: 'https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops/blob/main/docs/data_sources.md',
         },
         {
+          label: 'Technical guide and public dashboard',
+          href: 'https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops/blob/main/docs/PANDUAN.md#dashboard-publik',
+        },
+        {
           label: 'Drift, retraining, and promotion',
           href: 'https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops/blob/main/docs/live_pipeline.md',
         },
@@ -243,13 +270,13 @@ export const projects = [
   {
     number: '02',
     title: 'MachineGuard AI',
-    subtitle: 'Predictive maintenance benchmark and MLOps platform',
+    subtitle: 'Explained failure alerts, and model releases that can be rolled back',
     category: 'AI / MLOPS',
-    status: 'IN PROGRESS · ABOUT 90%',
+    status: 'COMPLETED · VERSION 1.0',
     type: 'Independent project',
     role: 'End-to-end MLOps developer',
-    description: 'A reproducible predictive-maintenance benchmark that classifies recorded machine failures from operating conditions and takes a verified model through experimentation, inference, and monitoring.',
-    stack: ['Python', 'XGBoost', 'Scikit-learn', 'MLflow', 'FastAPI', 'Streamlit', 'DVC', 'Docker', 'Prometheus', 'Grafana'],
+    description: 'A predictive maintenance platform that reads six operating conditions of a machine, scores its failure risk, and shows which readings moved the score. Around the model is a complete MLOps system, from verified data to gradual releases and rollback.',
+    stack: ['Python', 'XGBoost', 'Scikit-learn', 'SHAP', 'MLflow', 'DVC', 'FastAPI', 'Streamlit', 'Docker Compose', 'GitHub Actions', 'Prometheus', 'Grafana'],
     href: 'https://github.com/AlGibran18/MachineGuard-AI',
     theme: 'machineguard',
     preview: {
@@ -263,27 +290,28 @@ export const projects = [
       source: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/reports/shap_importance.png',
     },
     caseStudy: {
-      problem: 'Maintenance teams need interpretable alerts under a limited false-alarm budget. This project explores whether operating-condition readings can distinguish observations marked as machine failures, using the synthetic AI4I 2020 benchmark as a controlled environment.',
+      problem: 'Failures are rare. In the synthetic AI4I 2020 benchmark, only 3.4% of the observations are failures, so a model that never raises an alert would be 96.6% accurate and useless. An alert also needs a reason, and a new model should not replace a working one without evidence.',
       approach: [
         {
           title: 'Reproducible benchmark',
-          description: 'Validate the original 10,000-row dataset, use a stratified 70/15/15 split, and fit preprocessing on training data. Compare Logistic Regression, Decision Tree, Random Forest, and XGBoost using the same evaluation protocol.',
+          description: 'Validate and version the 10,000-row dataset, and use a stratified 70/15/15 split. Compare Logistic Regression, Decision Tree, Random Forest, and XGBoost on validation, with a budget of at most 20 false alarms for each model.',
         },
         {
-          title: 'Model selection and explanation',
-          description: 'Select the XGBoost model and alert threshold on the validation split with a false-alarm budget. Use SHAP explanations and separate the held-out test scoring from model selection.',
+          title: 'Three answers in one request',
+          description: 'Return a failure score from XGBoost, a separate anomaly score from Isolation Forest, and the contribution of each reading from exact TreeSHAP. An explanation that does not reproduce the score is withheld.',
         },
         {
-          title: 'From verified model to service',
-          description: 'Track model runs with MLflow, pin verified artifacts for FastAPI inference, and expose predictions and model information in a Streamlit dashboard. Compose, feedback logging, registry controls, and monitoring support repeatable local experiments.',
+          title: 'Releases that can be rolled back',
+          description: 'A new model must pass a quality gate, a shadow evaluation, and human approval. It then receives 10%, 25%, and 50% of the traffic before final promotion. If it fails, the gateway returns to the current model.',
         },
       ],
       contributionHeading: 'My contribution',
-      contributionIntro: 'I developed this project independently, from the benchmark and evaluation pipeline through local serving and MLOps integration.',
+      contributionIntro: 'I developed this project independently, from the benchmark and evaluation to the dashboard, release pipeline, and system audit.',
       contributions: [
-        'Built the data-validation, preprocessing, model-comparison, evaluation, and model-documentation workflow.',
-        'Implemented explainability and artifact verification, MLflow tracking and registry-based model deployment.',
-        'Developed the FastAPI inference interface, Streamlit prediction dashboard, feedback history, and monitoring/retraining workflows.',
+        'Built the data validation, model comparison, and evaluation workflow, with the alert threshold fixed before the test split was scored.',
+        'Developed the FastAPI service and a Streamlit dashboard with predictions, explanations, history, feedback, and monitoring.',
+        'Implemented the release lifecycle with a model registry, approval, canary traffic, promotion, and rollback, tested on real containers in CI.',
+        'Published signed container images with a vulnerability audit and a software bill of materials.',
       ],
       metrics: [
         {
@@ -302,13 +330,31 @@ export const projects = [
           detail: '1,500 test observations',
         },
       ],
-      results: 'The selected XGBoost configuration achieved 0.7510 average precision and 0.9635 ROC-AUC on 1,500 held-out synthetic observations, detecting 37 of 51 failures, missing 14, and producing 14 false alarms. The repository documents a working local API/dashboard path, feedback capture, model registry safeguards, and monitoring experiments.',
+      results: 'The selected XGBoost configuration achieved 0.7510 average precision and 0.9635 ROC-AUC on 1,500 held-out synthetic observations, detecting 37 of 51 failures, missing 14, and producing 14 false alarms. In the final audit, all 1,500 served validation results matched the saved model, and a full analysis took 29.5 ms at the median. Every pull request runs about 250 tests.',
       limitations: [
         'AI4I is a synthetic benchmark. These results do not establish reliability on real factory equipment.',
-        'The task classifies the recorded failure label for an observation. Failure-horizon prediction and remaining useful life require different data and targets.',
-        'The test set contains only 51 failure observations, and historical exploratory analysis included aggregate information from the full CSV.',
+        'The task classifies the recorded failure label for an observation. It does not predict when a machine will fail or how long it will last.',
+        'The model misses 14 of the 51 test failures. With so few failures, one changed detection moves recall by about two percentage points.',
+        'The system is a local demo. The API has no authentication or rate limit, and the base image has 16 High vulnerabilities without a Debian fix, listed in the system audit.',
       ],
       gallery: [
+        {
+          image: '/images/projects/machineguard-dashboard.png',
+          displayImage: '/images/projects/machineguard-dashboard.webp',
+          alt: 'MachineGuard dashboard with a failure score of 87.45%, an alert threshold of 26.91%, an anomaly score within the reference range, and tool wear as the largest contribution',
+          width: 1800,
+          height: 1430,
+          label: 'Prediction and explanation dashboard',
+          caption: 'From a local demo that replays synthetic AI4I rows. Tool wear and torque raise this score the most.',
+          source: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/docs/DASHBOARD.md',
+        },
+        {
+          chart: 'machineComparison',
+          alt: 'Bar chart of validation average precision: Logistic Regression 0.3844, Decision Tree 0.4509, Random Forest 0.6796, and XGBoost 0.7602',
+          label: 'Model comparison',
+          caption: 'Validation results used to choose the model. The test split was scored afterwards.',
+          source: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/README.md#results',
+        },
         {
           image: '/images/projects/machineguard-shap-examples.png',
           chart: 'shapExamples',
@@ -332,7 +378,7 @@ export const projects = [
       ],
       sources: [
         {
-          label: 'Project README & reproducibility guide',
+          label: 'Results, design decisions, and quick start',
           href: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/README.md',
         },
         {
@@ -348,8 +394,12 @@ export const projects = [
           href: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/docs/MONITORING.md',
         },
         {
-          label: 'Canary deployment contribution',
-          href: 'https://github.com/AlGibran18/MachineGuard-AI/pull/39',
+          label: 'Architecture and release pipeline',
+          href: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/docs/ARCHITECTURE.md',
+        },
+        {
+          label: 'System audit',
+          href: 'https://github.com/AlGibran18/MachineGuard-AI/blob/main/reports/SYSTEM_AUDIT.md',
         },
       ],
     },

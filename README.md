@@ -8,8 +8,8 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
 
 | Project | Role | Focus |
 | --- | --- | --- |
-| [Jakarta PM2.5 Forecasting](https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops) | End-to-end MLOps developer | Three-hour PM2.5 forecasts from station data, with drift monitoring |
-| [MachineGuard AI](https://github.com/AlGibran18/MachineGuard-AI) | End-to-end MLOps developer | Predictive maintenance benchmark and MLOps platform |
+| [Jakarta PM2.5 Forecasting](https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops) | End-to-end MLOps developer | Three-hour PM2.5 forecasts from station data, with a [public dashboard](https://algibran18.github.io/jakarta-pm25-forecasting-mlops/) |
+| [MachineGuard AI](https://github.com/AlGibran18/MachineGuard-AI) | End-to-end MLOps developer | Explained failure alerts, and model releases that can be rolled back |
 | [Panenku](https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix) | Backend lead, stock and checkout (team project) | Farm-to-buyer Android marketplace |
 | [Satria Gambut](https://github.com/AlGibran18/ProjekAkhir-KomGraf-SatriaGambut) | Full-stack game developer (team project) | 3D peatland-fire response simulation |
 

@@ -31,6 +31,18 @@ export const charts = {
       { label: 'Missed', note: 'A real failure below the threshold. Score 0.1888.', values: [-1.19, -.67, 1.77, 2.07, -.11, .07] },
     ],
   },
+  machineComparison: {
+    title: 'Why XGBoost was selected',
+    subtitle: 'Average precision on 1,500 validation rows. Higher is better.',
+    footnote: 'Synthetic AI4I benchmark, at most 20 false alarms for each model',
+    decimals: 4,
+    rows: [
+      { label: 'Logistic Regression', value: .3844, note: 'Detected 21 of 51 failures with 20 false alarms.', quiet: true },
+      { label: 'Decision Tree', value: .4509, note: 'Detected 9 of 51 failures with 3 false alarms.', quiet: true },
+      { label: 'Random Forest', value: .6796, note: 'Detected 35 of 51 failures with 19 false alarms.', quiet: true },
+      { label: 'XGBoost', value: .7602, note: 'Detected 38 of 51 failures with 14 false alarms.' },
+    ],
+  },
   driftAlerts: {
     title: 'A torque shift more than triples the alert rate',
     subtitle: 'Share of observations that raise an alert, same model and threshold',
