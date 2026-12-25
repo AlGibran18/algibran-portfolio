@@ -343,7 +343,7 @@ function Hero() {
         <span>AI/ML · Backend · Systems</span>
       </figcaption>
     </figure>
-    <div className="hero-scroll"><a href="#about">Scroll to explore <ArrowDown size={17} /></a></div>
+    <div className="hero-scroll"><a href="#work">Scroll to explore <ArrowDown size={17} /></a></div>
   </section>;
 }
 
@@ -1396,7 +1396,7 @@ export default function App() {
       <a className="skip-to-content" href="#main-content">SKIP TO CONTENT</a>
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
       <AdaptiveNavigation />
-      <main id="main-content" tabIndex={-1}><Hero /><ModelPlayground /><About /><Experience /><TechStack /><Work /><Contact /></main>
+      <main id="main-content" tabIndex={-1}><Hero /><Work /><ModelPlayground /><About /><Experience /><TechStack /><Contact /></main>
       <Footer />
     </div>
   </div>;

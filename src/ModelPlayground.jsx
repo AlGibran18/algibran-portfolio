@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, MessageCircleQuestion, RotateCcw, Trash2 } from 'lucide-react';
+import { RotateCcw, Trash2 } from 'lucide-react';
 import { createDataset, createNetwork, HIDDEN_UNITS } from './tinyNetwork.js';
 import './playground.css';
 
@@ -20,7 +20,10 @@ const maxPoints = 160;
 
 // Tool -1 asks for a guess; 0 and 1 add an example of that class.
 const ASK = -1;
-const clampSpot = value => Math.max(-.96, Math.min(.96, value));
+const firstSpot = { x: -.56, y: .74 };
+// Distance in pixels that keeps the whole marker, or a dot, inside the chart.
+const markerMargin = 22;
+const dotMargin = 10;
 
 const css = color => 'rgb(' + color.join(',') + ')';
 
@@ -87,7 +90,7 @@ export default function ModelPlayground() {
   if (!simulation.current) {
     simulation.current = {
       network: createNetwork(), points: createDataset('moons'), remaining: stepBudget,
-      cursor: null, spot: { x: -.56, y: .74 }, wake: () => {},
+      width: 0, height: 0, cursor: null, spot: firstSpot, wake: () => {},
     };
   }
   const [stats, setStats] = useState(() => ({
@@ -203,6 +206,8 @@ export default function ModelPlayground() {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       width = bounds.width;
       height = bounds.height;
+      sim.width = width;
+      sim.height = height;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -247,7 +252,7 @@ export default function ModelPlayground() {
     restart(createDataset(id));
   };
 
-  // On phones the map sits below the buttons, so bring it into view after a choice.
+  // Bring the chart back into view when a control below it is used on a small screen.
   const showMap = () => {
     const canvas = canvasRef.current;
     const { top, bottom } = canvas.getBoundingClientRect();
@@ -259,13 +264,26 @@ export default function ModelPlayground() {
   const chooseTool = next => {
     const sim = simulation.current;
     setTool(next);
-    if (next !== ASK) sim.spot = null;
+    sim.cursor = null;
+    sim.spot = next === ASK ? firstSpot : null;
     sim.wake();
+  };
+
+  // Adding dots belongs to the open panel, so closing it returns to guessing.
+  const toggleOptions = event => { if (!event.currentTarget.open && tool !== ASK) chooseTool(ASK); };
+
+  const keepInside = (x, y, margin) => {
+    const { width, height } = simulation.current;
+    const limit = (value, size) => {
+      const edge = size ? 1 - margin * 2 / size : 1;
+      return Math.max(-edge, Math.min(edge, value));
+    };
+    return { x: limit(x, width), y: limit(y, height) };
   };
 
   const ask = (x, y, announce) => {
     const sim = simulation.current;
-    sim.spot = { x: clampSpot(x), y: clampSpot(y) };
+    sim.spot = keepInside(x, y, markerMargin);
     if (announce) {
       const answer = sim.points.length ? describeGuess(sim.network.predict(sim.spot.x, sim.spot.y)) : null;
       setMessage(answer ? 'The AI guesses ' + answer.color + ', ' + answer.sure + '% sure.' : 'Add some dots first.');
@@ -276,7 +294,7 @@ export default function ModelPlayground() {
   const addPoint = (x, y) => {
     const sim = simulation.current;
     // Keep training cheap: the oldest point makes room for the newest one.
-    sim.points = [...sim.points.slice(-(maxPoints - 1)), { x, y, label: tool }];
+    sim.points = [...sim.points.slice(-(maxPoints - 1)), { ...keepInside(x, y, dotMargin), label: tool }];
     sim.remaining = stepBudget;
     setDataset(null);
     setMessage(classes[tool].label + ' dot added. ' + sim.points.length + ' dots.');
@@ -300,7 +318,7 @@ export default function ModelPlayground() {
     const { x, y } = sim.cursor || sim.spot || { x: 0, y: 0 };
     if (event.key in moves) {
       const [dx, dy] = moves[event.key];
-      sim.cursor = { x: clampSpot(x + dx), y: clampSpot(y + dy) };
+      sim.cursor = keepInside(x + dx, y + dy, markerMargin);
       if (tool === ASK) sim.spot = sim.cursor;
       sim.wake();
     } else if (event.key === 'Enter' || event.key === ' ') {
@@ -311,40 +329,19 @@ export default function ModelPlayground() {
   };
 
   const correct = stats.accuracy === null ? 0 : Math.round(stats.accuracy * stats.points);
-  const allCorrect = correct === stats.points;
-  const status = !stats.points ? 'Waiting for examples' : stats.training ? 'The AI is learning…' : 'The AI has finished learning';
   const answer = guess && tool === ASK ? describeGuess(guess.value) : null;
 
   return <section className="playground reveal" id="playground" aria-labelledby="playground-title">
     <div className="playground-copy">
       <p className="playground-eyebrow">Try it yourself</p>
-      <h2 id="playground-title">Watch an AI <em>learn.</em></h2>
-      <p className="playground-intro">AI learns from examples, a bit like we do. Each dot is an example. The background shows which color the AI expects in every other spot.</p>
-
-      <ol className="playground-steps">
-        <li>
-          <h3>Choose a pattern</h3>
-          <div className="playground-options" role="group" aria-label="Pattern">
-            {datasets.map(item => <button type="button" key={item.id} aria-pressed={dataset === item.id} onClick={() => { chooseDataset(item.id); showMap(); }}>{item.label}</button>)}
-          </div>
-        </li>
-        <li>
-          <h3>Ask the AI</h3>
-          <p>Pick any empty spot. The AI guesses its color.</p>
-          <div className="playground-options">
-            <button type="button" aria-pressed={tool === ASK} onClick={() => { chooseTool(ASK); showMap(); }}><MessageCircleQuestion size={17} aria-hidden="true" /> Ask for a guess</button>
-          </div>
-        </li>
-        <li>
-          <h3>Teach it something new</h3>
-          <p>Add your own dots and see it change its mind.</p>
-          <div className="playground-options" role="group" aria-label="Add dots">
-            {classes.map((item, index) => <button type="button" key={item.label} aria-pressed={tool === index} onClick={() => { chooseTool(index); showMap(); }}>
-              <span className={'playground-swatch is-' + item.shape} style={{ background: css(item.color) }} aria-hidden="true" />Add {item.label.toLowerCase()}
-            </button>)}
-          </div>
-        </li>
-      </ol>
+      <h2 id="playground-title">A neural network, <em>built from scratch</em></h2>
+      <p className="playground-intro">It learns in your browser, without any machine learning library.</p>
+      <div className="playground-options">
+        <div className="playground-options" role="group" aria-label="Pattern">
+          {datasets.map(item => <button type="button" key={item.id} aria-pressed={dataset === item.id} onClick={() => { chooseDataset(item.id); showMap(); }}>{item.label}</button>)}
+        </div>
+        <button type="button" disabled={!stats.points} onClick={() => { setMessage('Learning restarted.'); restart(simulation.current.points); showMap(); }}><RotateCcw size={16} aria-hidden="true" /> Learn again</button>
+      </div>
     </div>
 
     <div className="playground-stage">
@@ -357,27 +354,31 @@ export default function ModelPlayground() {
           <span className={'playground-swatch is-' + classes[answer.index].shape} style={{ background: css(classes[answer.index].color) }} />
           <span>I guess <strong>{answer.color}</strong><small>{answer.sure < 65 ? 'Not sure yet' : answer.sure + '% sure'}</small></span>
         </p>}
-        {!stats.points && <p className="playground-empty" aria-hidden="true">Add a few dots of both colors to begin</p>}
+        {!stats.points && <p className="playground-empty" aria-hidden="true">Choose a pattern, or add dots of both colors</p>}
       </div>
       <p id="playground-help" className="sr-only">Use the arrow keys to move the marker. Press Enter to ask for a guess or add a dot, depending on the selected tool.</p>
-      <div className="playground-bar">
-        <div className="playground-progress">
-          <p className={stats.training ? 'is-learning' : ''}>{status}</p>
-          <div aria-hidden="true"><span style={{ transform: 'scaleX(' + (stats.accuracy || 0) + ')' }} /></div>
-          <p>{!stats.points ? 'It needs dots to learn from.' : (allCorrect ? 'It gets all ' + stats.points : 'It gets ' + correct + ' of ' + stats.points) + ' examples right.'}</p>
+    </div>
+
+    <details className="playground-more" onToggle={toggleOptions}>
+      <summary>More options</summary>
+      <div className="playground-more-content">
+        <div>
+          <h3>Teach it something new</h3>
+          <p>{tool === ASK ? 'Pick a color, then add your own dots to the chart.' : 'Click the chart to add ' + classes[tool].label.toLowerCase() + ' dots. Press the button again to stop.'}</p>
+          <div className="playground-options">
+            {classes.map((item, index) => <button type="button" key={item.label} aria-pressed={tool === index} onClick={() => { chooseTool(tool === index ? ASK : index); showMap(); }}>
+              <span className={'playground-swatch is-' + item.shape} style={{ background: css(item.color) }} aria-hidden="true" />Add {item.label.toLowerCase()}
+            </button>)}
+            <button type="button" onClick={() => { setDataset(null); chooseTool(1); setMessage('All dots cleared. Add new ones.'); restart([]); showMap(); }}><Trash2 size={16} aria-hidden="true" /> Clear dots</button>
+          </div>
         </div>
-        <div className="playground-tools">
-          <button type="button" onClick={() => { setMessage('Learning restarted.'); restart(simulation.current.points); }}><RotateCcw size={16} aria-hidden="true" /> Learn again</button>
-          <button type="button" onClick={() => { setDataset(null); chooseTool(1); setMessage('All dots cleared. Add new ones.'); restart([]); }}><Trash2 size={16} aria-hidden="true" /> Clear dots</button>
+        <div>
+          <h3>Technical details</h3>
+          <p>Two hidden layers of {HIDDEN_UNITS} units, trained with backpropagation and Adam, in plain JavaScript.</p>
+          <p>{stats.points ? correct + ' of ' + stats.points + ' dots correct' : 'No dots yet'} after {stats.steps} training steps. Loss: {stats.loss === null ? '–' : stats.loss.toFixed(3)}. Measured on the dots shown, not on unseen data.</p>
         </div>
       </div>
-      <p className="playground-why"><strong>Why it matters.</strong> Learning from examples is also how my projects forecast air pollution and flag failing machines. <a href="#work">See the projects <ArrowDown size={15} aria-hidden="true" /></a></p>
-      <details className="playground-details">
-        <summary>Technical details</summary>
-        <p>A neural network with two hidden layers of {HIDDEN_UNITS} units, trained in your browser with backpropagation and Adam, in plain JavaScript. Accuracy is measured on the dots shown, not on unseen data.</p>
-        <p>Training steps: {stats.steps}. Loss: {stats.loss === null ? '–' : stats.loss.toFixed(3)}.</p>
-      </details>
-    </div>
+    </details>
     <span className="sr-only" aria-live="polite">{message}</span>
   </section>;
 }

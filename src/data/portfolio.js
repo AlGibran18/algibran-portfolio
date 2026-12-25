@@ -27,10 +27,10 @@ export const profile = {
 
 export const navigation = [
   { label: 'Home', href: '#top' },
+  { label: 'Work', href: '#work' },
   { label: 'About', href: '#about' },
   { label: 'Experience', href: '#experience' },
   { label: 'Tech stack', href: '#tech-stack' },
-  { label: 'Work', href: '#work' },
   { label: 'Contact', href: '#contact' },
 ];
 
