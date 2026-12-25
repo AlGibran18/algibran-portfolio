@@ -40,8 +40,8 @@ function ReadingProgress() {
   return <div className="reading-progress" aria-hidden="true"><span ref={barRef} /></div>;
 }
 
-// About two seconds in total, and never more than three.
-const introTiming = { reveal: 1150, hold: 450, fade: 400, limit: 2500 };
+// About two and a half seconds in total, and never more than three.
+const introTiming = { reveal: 1200, hold: 350, open: 900, limit: 2000 };
 const introKey = 'portfolio-intro-seen';
 // Storage can be blocked, for example in strict privacy modes. The intro then simply plays again.
 const introSeen = () => {
@@ -56,66 +56,83 @@ const linkedSection = () => {
   return hash === '#playground' || navigation.some(item => item.href === hash) ? hash.slice(1) : null;
 };
 
-function IntroScreen({ onComplete }) {
+// Circuit lines for the top half of the left panel. The other three quarters are mirrored copies.
+const introTraces = [
+  { d: 'M740 0V150L700 190V320', x: 700, y: 320 },
+  { d: 'M660 0V90L610 140V260', x: 610, y: 260 },
+  { d: 'M780 0V240', x: 780, y: 240 },
+  { d: 'M560 0V110L500 170V330', x: 500, y: 330 },
+  { d: 'M420 0V60L350 130V250L400 300V340', x: 400, y: 340 },
+  { d: 'M0 130H180L260 210V300', x: 260, y: 300 },
+  { d: 'M0 250H90L170 330H200', x: 200, y: 330 },
+  { d: 'M0 370H120L150 400H330', x: 330, y: 400 }
+];
+const introCircuit = <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  {['', 'translate(0 900) scale(1 -1)'].map(transform => <g key={transform} transform={transform || undefined}>
+    {introTraces.map((trace, index) => <g key={trace.d} style={{ '--trace-delay': index * 45 + 'ms' }}>
+      <path className="intro-trace" d={trace.d} pathLength="1" />
+      <path className="intro-pulse" d={trace.d} pathLength="1" />
+      <circle className="intro-node" cx={trace.x} cy={trace.y} r="5" />
+    </g>)}
+  </g>)}
+</svg>;
+
+// Two panels meet in the middle, light up, and slide apart like a window onto the page.
+function IntroScreen({ onOpen, onComplete }) {
   const phrase = 'Let’s make something useful.';
   const [text, setText] = useState(phrase);
-  const [leaving, setLeaving] = useState(false);
-  const complete = useRef(false);
-  const frame = useRef(0);
-  const timer = useRef(0);
-  const fallback = useRef(0);
-
-  const finish = useCallback(delay => {
-    if (complete.current) return;
-    complete.current = true;
-    cancelAnimationFrame(frame.current);
-    window.clearTimeout(timer.current);
-    window.clearTimeout(fallback.current);
-    setText(phrase);
-    setLeaving(true);
-    timer.current = window.setTimeout(onComplete, delay);
-  }, [onComplete, phrase]);
+  const [opening, setOpening] = useState(false);
 
   useEffect(() => {
     rememberIntro();
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&';
     const started = performance.now();
+    let frame = 0;
+    let timer = 0;
+    let opened = false;
 
-    if (reduced) {
-      timer.current = window.setTimeout(() => finish(0), 0);
-    } else {
-      const tick = () => {
-        const progress = clamp((performance.now() - started) / introTiming.reveal, 0, 1);
-        const revealed = Math.floor(progress * phrase.length);
-        setText(phrase.split('').map((char, index) => {
-          if (char === ' ' || index < revealed) return char;
-          return chars[Math.floor(Math.random() * chars.length)];
-        }).join(''));
-        if (progress < 1) frame.current = requestAnimationFrame(tick);
-        else timer.current = window.setTimeout(() => finish(introTiming.fade), introTiming.hold);
-      };
-      frame.current = requestAnimationFrame(tick);
-      fallback.current = window.setTimeout(() => finish(introTiming.fade), introTiming.limit);
-    }
+    const open = () => {
+      if (opened) return;
+      opened = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.clearTimeout(fallback);
+      setText(phrase);
+      setOpening(true);
+      onOpen();
+      timer = window.setTimeout(onComplete, introTiming.open);
+    };
+    const tick = () => {
+      const progress = clamp((performance.now() - started) / introTiming.reveal, 0, 1);
+      const revealed = Math.floor(progress * phrase.length);
+      setText(phrase.split('').map((char, index) => {
+        if (char === ' ' || index < revealed) return char;
+        return chars[Math.floor(Math.random() * chars.length)];
+      }).join(''));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+      else timer = window.setTimeout(open, introTiming.hold);
+    };
+    // Nothing on screen offers it, but Escape opens the window early for keyboard users.
+    const openOnEscape = event => { if (event.key === 'Escape') open(); };
+    const fallback = window.setTimeout(open, introTiming.limit);
+    frame = requestAnimationFrame(tick);
+    window.addEventListener('keydown', openOnEscape);
 
     return () => {
-      cancelAnimationFrame(frame.current);
-      window.clearTimeout(timer.current);
-      window.clearTimeout(fallback.current);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.clearTimeout(fallback);
+      window.removeEventListener('keydown', openOnEscape);
     };
-  }, [finish, phrase]);
+  }, [onOpen, onComplete, phrase]);
 
-  const skip = () => finish(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : introTiming.fade);
-
-  return <div className={'intro-screen' + (leaving ? ' is-leaving' : '')}
-    style={{ '--intro-fade-duration': introTiming.fade + 'ms' }}
-    aria-label="Portfolio introduction">
-    <div className="intro-center">
-      <p aria-hidden="true">{text}</p>
-      <span className="sr-only">{phrase}</span>
-    </div>
-    <button type="button" className="intro-skip" onClick={skip}>Skip<span className="sr-only"> intro</span></button>
+  return <div className={'intro-screen' + (opening ? ' is-opening' : '')}
+    style={{ '--intro-reveal': introTiming.reveal + 'ms', '--intro-open': introTiming.open + 'ms' }}>
+    <span className="sr-only">{phrase}</span>
+    {['left', 'right'].map(side => <div key={side} className={'intro-panel is-' + side} aria-hidden="true">
+      {introCircuit}
+      <p>{text}</p>
+    </div>)}
   </div>;
 }
 
@@ -1332,13 +1349,17 @@ export default function App() {
   // The intro plays once per browser session. A link to a section opens that section instead.
   const [startSection] = useState(linkedSection);
   const [heroEntrance] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [introDone, setIntroDone] = useState(() => !heroEntrance || Boolean(startSection) || introSeen());
+  const [intro, setIntro] = useState(() => (!heroEntrance || startSection || introSeen() ? 'done' : 'playing'));
+  // The page starts its own entrance as soon as the intro window begins to open.
+  const introDone = intro !== 'playing';
   const [menuOpen, setMenuOpen] = useState(false);
-  const finishIntro = useCallback(() => {
+  const openIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    setIntroDone(true);
+    setIntro('opening');
   }, []);
-  useEffect(() => {
+  const finishIntro = useCallback(() => setIntro('done'), []);
+  useLayoutEffect(() => {
+    document.documentElement.classList.remove('is-booting');
     document.documentElement.classList.toggle('intro-active', !introDone);
     return () => document.documentElement.classList.remove('intro-active');
   }, [introDone]);
@@ -1444,7 +1465,7 @@ export default function App() {
 
   return <div className="portfolio-app">
     <ReadingProgress />
-    {!introDone && <IntroScreen onComplete={finishIntro} />}
+    {intro !== 'done' && <IntroScreen onOpen={openIntro} onComplete={finishIntro} />}
     <div className={'site-frame' + (introDone ? ' is-ready' : '') + (introDone && heroEntrance ? ' has-hero-entrance' : '')} inert={!introDone}>
       <a className="skip-to-content" href="#main-content">SKIP TO CONTENT</a>
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} />

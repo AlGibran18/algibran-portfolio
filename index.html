@@ -17,6 +17,19 @@
     <title>Mochammad Fani Al Gibran — AI / ML Portfolio</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" imagesrcset="/images/gibran-hero-480.webp 480w, /images/gibran-hero-768.webp 768w, /images/gibran-hero-1024.webp 1024w" imagesizes="(max-width: 700px) 90vw, (max-width: 1080px) 46vw, 520px" fetchpriority="high" />
+    <script>
+      // Hide the plain text version while the app loads, on the intro color when the intro will play.
+      (function (root) {
+        var seen = false;
+        try { seen = sessionStorage.getItem('portfolio-intro-seen') === 'yes'; } catch (error) { /* Storage is blocked. */ }
+        root.classList.add('is-booting');
+        if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro-active');
+        // Bring the text back if the app never starts.
+        setTimeout(function () {
+          if (root.classList.contains('is-booting')) root.classList.remove('is-booting', 'intro-active');
+        }, 8000);
+      })(document.documentElement);
+    </script>
   </head>
   <body>
     <div id="root"></div>
