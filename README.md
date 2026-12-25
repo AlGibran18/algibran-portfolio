@@ -29,20 +29,20 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <img src="docs/images/satria-gambut.webp" alt="Third-person view of a firefighter facing a peatland fire in the game">
-      <h3>3. Satria Gambut</h3>
-      <p><b>Full-stack game developer</b> · Team academic project</p>
-      <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. The scene shown was staged with a script.</p>
-      <p>Godot Engine, GDScript, Cellular Automata</p>
-      <p><a href="https://github.com/AlGibran18/satria-gambut">Code</a></p>
-    </td>
-    <td width="50%" valign="top">
       <img src="docs/images/panenku.webp" alt="Five Panenku app screens: cart, checkout, buyer home, farmer stock, and farmer dashboard">
-      <h3>4. Panenku</h3>
+      <h3>3. Panenku</h3>
       <p><b>Backend lead, stock and checkout</b> · Team academic MVP</p>
       <p>An Android marketplace that connects farmers and buyers, with stock reservation and safe checkout retries. Screens are rendered from the app's UI code with sample data.</p>
       <p>Kotlin, Spring Boot, PostgreSQL, Jetpack Compose, Docker</p>
       <p><a href="https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix">Code</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/satria-gambut.webp" alt="Third-person view of a firefighter facing a peatland fire in the game">
+      <h3>4. Satria Gambut</h3>
+      <p><b>Full-stack game developer</b> · Team academic project</p>
+      <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. The scene shown was staged with a script.</p>
+      <p>Godot Engine, GDScript, Cellular Automata</p>
+      <p><a href="https://github.com/AlGibran18/satria-gambut">Code</a></p>
     </td>
   </tr>
 </table>
