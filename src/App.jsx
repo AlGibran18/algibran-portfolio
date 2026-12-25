@@ -928,6 +928,14 @@ function ProjectModal({ project, origin, onClose }) {
           </div>)}
         </dl>
 
+        {project.video && <figure className="case-video">
+          <video controls playsInline preload="none" poster={project.video.poster} width={project.video.width} height={project.video.height} aria-label={project.video.label}>
+            <source src={project.video.src} type="video/mp4" />
+            <a href={project.video.src}>Download the demo video</a>
+          </video>
+          <figcaption>{project.video.caption} <small>{project.video.note}</small></figcaption>
+        </figure>}
+
         <nav ref={sectionNavRef} className="case-study-nav" aria-label="Case study sections">
           {sections.map(section => <button type="button" key={section.id} aria-current={activeSection === section.id ? 'location' : undefined} onClick={() => jumpToSection(section.id)}>{section.label}</button>)}
         </nav>

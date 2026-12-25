@@ -125,6 +125,7 @@ algibran-portfolio/
 - **Profile, experience, skills, and projects:** `src/data/portfolio.js`. When `skillGroups` changes, update the tech stack table in this README too
 - **Case study screenshots:** add the files to `public/images/projects/`, then an entry to the project's `gallery` with `image`, `displayImage`, `alt`, `width`, `height`, `label`, and `caption`
 - **Folder images:** the `folder` field of each project
+- **Demo video:** the optional `video` field of a project, with files in `public/videos`
 - **Chart values:** `src/data/charts.js`
 - **Reviews of other teams' work:** `reviews`, shown in the project wheel with a review label
 - **CV:** replace `public/Mochammad-Fani-Al-Gibran-CV.pdf`, keeping the file name

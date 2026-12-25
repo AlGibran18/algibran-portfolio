@@ -368,6 +368,15 @@ export const projects = [
     stack: ['Python', 'XGBoost', 'Scikit-learn', 'SHAP', 'MLflow', 'DVC', 'FastAPI', 'Streamlit', 'Docker Compose', 'GitHub Actions', 'Prometheus', 'Grafana'],
     href: 'https://github.com/AlGibran18/MachineGuard-AI',
     demo: 'https://machineguard-algibran.streamlit.app',
+    video: {
+      src: '/videos/machineguard-demo.mp4',
+      poster: '/videos/machineguard-demo-poster.webp',
+      width: 1920,
+      height: 1080,
+      label: 'MachineGuard AI demo video',
+      caption: 'A sample reading gets a failure alert at 59.52%. With a higher rotational speed, the score falls to 0.83%. The video then ranks a CSV file and follows simulated machines.',
+      note: '41 seconds, no sound. Recorded from the public demo with synthetic data. Waiting time is cut.',
+    },
     theme: 'machineguard',
     folder: { cover: '/images/projects/folders/machineguard-cover.webp', paper: '/images/projects/folders/machineguard-paper.webp', back: '/images/projects/folders/machineguard-back.webp' },
     preview: {

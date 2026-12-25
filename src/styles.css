@@ -1036,6 +1036,11 @@ img { display: block; max-width: 100%; }
 .case-study-nav button[aria-current="location"] { background: var(--dark); border-color: var(--dark); color: var(--paper); }
 .case-study-nav button:focus-visible { outline-offset: 2px; }
 
+.case-video { margin: 0 0 26px; }
+.case-video video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: 14px; background: var(--dark); }
+.case-video video:focus-visible { outline: 2px solid var(--olive); outline-offset: 4px; }
+.case-video figcaption { margin-top: 11px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.case-video small { display: block; font-size: 13px; }
 .case-study-section { padding: 28px 0; border-top: 1px solid var(--line); }
 .case-study-section h3 { margin: 0 0 13px; color: var(--ink); font: 600 clamp(25px, 3vw, 34px)/1.15 var(--display); letter-spacing: -.045em; scroll-margin-top: 8px; }
 .case-study-section h3:focus-visible { outline: 2px solid var(--olive); outline-offset: 4px; border-radius: 3px; }
