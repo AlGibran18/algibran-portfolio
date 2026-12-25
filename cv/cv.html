@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mochammad Fani Al Gibran - CV</title>
+<style>
+  /* One font, one accent color, body text at 10 pt. Keep it on one A4 page by editing words, not sizes. */
+  @page { size: A4; margin: 12mm 16mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font: 10pt/1.35 Arial, "Liberation Sans", sans-serif; color: #1a1a1a; }
+  a { color: #1f3a5f; text-decoration: none; }
+  h1 { font-size: 19pt; line-height: 1.15; color: #1a1a1a; }
+  .contact { margin-top: 3pt; }
+  h2 { font-size: 11pt; color: #1a1a1a; border-bottom: 0.75pt solid #1a1a1a; padding-bottom: 1.5pt; margin: 8.5pt 0 4pt; }
+  h3 { font-size: 10pt; margin-top: 5pt; break-after: avoid; }
+  h3 span { font-weight: normal; }
+  h2 + h3 { margin-top: 0; }
+  ul { padding-left: 12pt; margin-top: 1pt; }
+  li { margin-top: 1pt; }
+</style>
+</head>
+<body>
+
+<h1>Mochammad Fani Al Gibran</h1>
+<p class="contact"><a href="mailto:fanigibran18@gmail.com">fanigibran18@gmail.com</a> | <a href="https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/">LinkedIn</a> | <a href="https://github.com/AlGibran18">github.com/AlGibran18</a> | <a href="https://algibran-portfolio.vercel.app/">algibran-portfolio.vercel.app</a></p>
+
+<h2>Summary</h2>
+<p>Informatics Engineering student at Universitas Brawijaya, with five semesters completed and two independent machine learning systems built from data to monitoring. Seeking an AI/ML Engineer internship.</p>
+
+<h2>Projects</h2>
+
+<h3>Jakarta PM2.5 Forecasting <span>| Independent | Sep – Dec 2026 | <a href="https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops">Code</a> | <a href="https://algibran18.github.io/jakarta-pm25-forecasting-mlops/">Live demo</a></span></h3>
+<p>Python, XGBoost, MLflow, DVC, FastAPI, Docker, GitHub Actions, Prometheus, Grafana</p>
+<ul>
+  <li>Built a model that forecasts PM2.5 three hours ahead, with 9.6% lower error than a persistence baseline (predicting no change) on 5,700 held-out hours.</li>
+  <li>Tested the same model at a second station in South Jakarta without retraining, where its error was 13.4% lower than persistence.</li>
+  <li>Evaluated weather features that passed validation, then rejected them because their gain for pollution spike warnings disappeared in the final test.</li>
+  <li>Served the model through FastAPI and three replicas, with weekly drift checks and 241 automated tests in GitHub Actions.</li>
+</ul>
+
+<h3>MachineGuard AI <span>| Independent | Dec 2026 | <a href="https://github.com/AlGibran18/MachineGuard-AI">Code</a> | <a href="https://machineguard-algibran.streamlit.app">Live demo</a></span></h3>
+<p>Python, XGBoost, scikit-learn, SHAP, MLflow, FastAPI, Streamlit, Docker, Prometheus</p>
+<ul>
+  <li>Built a predictive maintenance system that detected 44 of 51 failures with 11 false alarms on 1,500 test observations from AI4I 2020, a synthetic dataset.</li>
+  <li>Improved on version 1.0 (37 failures detected, 14 false alarms) by adding three physical features calculated from the same six readings.</li>
+  <li>Explained each prediction with SHAP and withheld any explanation that did not reproduce the model score.</li>
+  <li>Implemented a model release process with human approval, canary rollout and rollback, supported by more than 300 automated tests.</li>
+</ul>
+
+<h3>Panenku <span>| Backend Lead, team project | Nov 2026 | <a href="https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix">Code</a></span></h3>
+<p>Kotlin, Spring Boot, PostgreSQL, REST API, Docker</p>
+<ul>
+  <li>Led stock reservation and checkout for an Android marketplace connecting farmers and buyers.</li>
+  <li>Built transactional checkout that prevents overselling and avoids duplicate orders when requests are retried.</li>
+</ul>
+
+<h3>Satria Gambut <span>| Game Developer, team project | Nov – Dec 2026 | <a href="https://github.com/AlGibran18/satria-gambut">Code</a></span></h3>
+<ul>
+  <li>Developed gameplay, interface and simulation features in Godot for a 3D peatland firefighting game.</li>
+</ul>
+
+<h2>Skills</h2>
+<p><b>Machine learning:</b> Python, scikit-learn, XGBoost, SHAP, Pandas, NumPy, OpenCV</p>
+<p><b>MLOps:</b> MLflow, DVC, Docker, GitHub Actions, Prometheus, Grafana</p>
+<p><b>Backend and data:</b> FastAPI, Spring Boot, PostgreSQL, SQL, REST API</p>
+<p><b>Other languages and tools:</b> Kotlin, Java, JavaScript, PHP, GDScript, React, UML, Figma, Git</p>
+
+<h2>Education</h2>
+<h3>Universitas Brawijaya, Malang <span>| 2024 – present</span></h3>
+<p>Informatics Engineering, Faculty of Computer Science | GPA: 3.47/4.00</p>
+
+<h2>Organizational Experience</h2>
+<h3>Lead Coordinator, Mahasiswa Membangun Desa <span>| Universitas Brawijaya | Jul 2026</span></h3>
+<ul>
+  <li>Led a 14-member student team and its three community programs in Kalitengah Village, Blitar Regency.</li>
+</ul>
+<h3>OBS Operator, New Student Orientation Committee <span>| Universitas Brawijaya | 2025</span></h3>
+<h3>OBS Operator, CV Workshop Committee <span>| Universitas Brawijaya | 2025</span></h3>
+
+</body>
+</html>
