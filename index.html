@@ -20,10 +20,10 @@
     <script>
       // Hide the plain text version while the app loads, on the intro color when the intro will play.
       (function (root) {
-        var entry = performance.getEntriesByType('navigation')[0];
-        var refreshed = entry && entry.type === 'reload';
+        var seen = false;
+        try { seen = sessionStorage.getItem('portfolio-intro-seen') === 'yes'; } catch (error) { /* Storage is blocked. */ }
         root.classList.add('is-booting');
-        if ((refreshed || !location.hash) && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro-active');
+        if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('intro-active');
         // Bring the text back if the app never starts.
         setTimeout(function () {
           if (root.classList.contains('is-booting')) root.classList.remove('is-booting', 'intro-active');
