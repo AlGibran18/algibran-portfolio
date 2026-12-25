@@ -134,6 +134,7 @@ export const projects = [
   {
     number: '01',
     title: 'Jakarta PM2.5 Forecasting',
+    highlight: '9.6% lower error than assuming no change',
     subtitle: 'Three-hour forecasts from station data, with a public dashboard',
     category: 'MLOPS / DATA SCIENCE',
     status: 'COMPLETED · VERSION 0.13',
@@ -357,6 +358,7 @@ export const projects = [
   {
     number: '02',
     title: 'MachineGuard AI',
+    highlight: 'Detected 44 of 51 failures on synthetic test data',
     subtitle: 'Explained failure alerts, and model releases that can be rolled back',
     category: 'AI / MLOPS',
     status: 'COMPLETED · VERSION 1.1',
@@ -569,6 +571,7 @@ export const projects = [
   {
     number: '03',
     title: 'Panenku',
+    highlight: 'Checkout that prevents overselling',
     subtitle: 'Farm-to-buyer Android marketplace and transaction backend',
     category: 'ANDROID / BACKEND · TEAM PROJECT',
     status: 'ACADEMIC MVP',
@@ -763,6 +766,7 @@ export const projects = [
   {
     number: '04',
     title: 'Satria Gambut',
+    highlight: '3D firefighting game with three scenarios',
     subtitle: '3D interactive peatland-fire response simulation',
     category: '3D SIMULATION · TEAM PROJECT',
     status: 'ACADEMIC PROJECT',
@@ -961,6 +965,7 @@ export const reviews = [
   {
     number: '05',
     title: 'CountVision Review',
+    highlight: 'Review of another team\'s study',
     subtitle: 'Technical review of image preprocessing for grape counting',
     category: 'COMPUTER VISION · RESEARCH REVIEW',
     status: 'PUBLISHED TEAM STUDY',

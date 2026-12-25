@@ -40,7 +40,21 @@ function ReadingProgress() {
   return <div className="reading-progress" aria-hidden="true"><span ref={barRef} /></div>;
 }
 
-const introTiming = { reveal: 1750, hold: 700, fade: 500 };
+// About two seconds in total, and never more than three.
+const introTiming = { reveal: 1150, hold: 450, fade: 400, limit: 2500 };
+const introKey = 'portfolio-intro-seen';
+// Storage can be blocked, for example in strict privacy modes. The intro then simply plays again.
+const introSeen = () => {
+  try { return window.sessionStorage.getItem(introKey) === 'yes'; } catch { return false; }
+};
+const rememberIntro = () => {
+  try { window.sessionStorage.setItem(introKey, 'yes'); } catch { /* Nothing to remember it with. */ }
+};
+// The section named in the address, such as #work.
+const linkedSection = () => {
+  const { hash } = window.location;
+  return hash === '#playground' || navigation.some(item => item.href === hash) ? hash.slice(1) : null;
+};
 
 function IntroScreen({ onComplete }) {
   const phrase = 'Let’s make something useful.';
@@ -63,6 +77,7 @@ function IntroScreen({ onComplete }) {
   }, [onComplete, phrase]);
 
   useEffect(() => {
+    rememberIntro();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&';
     const started = performance.now();
@@ -81,7 +96,7 @@ function IntroScreen({ onComplete }) {
         else timer.current = window.setTimeout(() => finish(introTiming.fade), introTiming.hold);
       };
       frame.current = requestAnimationFrame(tick);
-      fallback.current = window.setTimeout(() => finish(introTiming.fade), introTiming.reveal + introTiming.hold + 1500);
+      fallback.current = window.setTimeout(() => finish(introTiming.fade), introTiming.limit);
     }
 
     return () => {
@@ -100,7 +115,7 @@ function IntroScreen({ onComplete }) {
       <p aria-hidden="true">{text}</p>
       <span className="sr-only">{phrase}</span>
     </div>
-    <button type="button" className="intro-skip sr-only" onClick={skip}>Skip intro</button>
+    <button type="button" className="intro-skip" onClick={skip}>Skip<span className="sr-only"> intro</span></button>
   </div>;
 }
 
@@ -615,6 +630,11 @@ function EvidenceImage({ asset }) {
     loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
+function DemoLink({ project }) {
+  if (!project.demo) return null;
+  return <a className="work-center-open work-demo-link" href={project.demo} target="_blank" rel="noopener noreferrer">Live demo<span className="sr-only"> of {project.title}</span> <ExternalLink size={14} aria-hidden="true" /></a>;
+}
+
 function ProjectFolder({ project, active, angle, onOpen }) {
   return <button type="button" className={'work-wheel-card project-folder ' + project.theme + (active ? ' is-active' : '')}
     style={{ '--folder-angle': angle + 'deg' }}
@@ -627,7 +647,7 @@ function ProjectFolder({ project, active, angle, onOpen }) {
     <span className="folder-front">
       <span className="folder-category">{project.category}</span>
       <strong className="folder-title">{project.title}</strong>
-      <span className="folder-subtitle">{project.subtitle}</span>
+      <span className="folder-highlight">{project.highlight}</span>
       <span className="folder-action" aria-hidden="true"><ArrowUpRight size={15} /></span>
       <span className="sr-only">{reviews.includes(project) ? 'Open technical review' : 'Open case study'}</span>
     </span>
@@ -1018,15 +1038,17 @@ function WorkWheel({ onOpen: openProject }) {
     stage.classList.toggle('is-dense-orbit', narrow && ringRadius < (stage.clientHeight < 400 ? 125 : 106) && blend < .55);
     // Inside a phone-sized ring, a two-line title needs the space of the role line.
     stage.classList.toggle('is-narrow-ring', narrow && blend < .55);
-    const ringStretch = narrow && stage.clientWidth < 420 ? 1 : 1.24;
-    stage.style.setProperty('--ring-stretch', ringStretch);
     const cardHeight = cards[0]?.offsetHeight || 130;
     const cardWidth = cards[0]?.offsetWidth || 180;
+    // The oval is wide enough for two buttons side by side between the side folders.
+    const roomyStretch = (cardWidth + 296) / (2 * Math.max(1, ringRadius) * .95);
+    const ringStretch = narrow ? (stage.clientWidth < 420 ? 1 : 1.24) : clamp(roomyStretch, 1.24, 1.7);
+    stage.style.setProperty('--ring-stretch', ringStretch);
     const spacing = narrow
       ? Math.min(stage.clientWidth * .3, 150)
       : Math.min(stage.clientHeight * .26, 195);
     const carouselScale = narrow
-      ? Math.min(2.5, Math.max(1.15, Math.min(stage.clientWidth / (cardWidth * 1.62), stage.clientHeight / (cardHeight * 2.7))))
+      ? Math.min(2.5, Math.max(1.15, Math.min(stage.clientWidth / (cardWidth * 1.62), stage.clientHeight / (cardHeight * 2.3))))
       : Math.min(1.85, Math.max(1.4, stage.clientHeight / (cardHeight * 2.25)));
     const carouselOffset = stage.clientWidth * .14;
     // On narrow stages the label and the open folder form one centered group.
@@ -1060,7 +1082,10 @@ function WorkWheel({ onOpen: openProject }) {
       const perspective = narrow ? 'rotateY(' + -tilt + 'deg)' : 'rotateX(' + tilt + 'deg)';
       card.style.setProperty('--folder-motion', 'translate(-50%, -50%) translate(' + x + 'px, ' + y + 'px) perspective(900px) ' + perspective + ' scale(' + scale + ')');
       // Neighbours peek out behind the open folder, so their half-hidden titles fade out.
-      card.style.setProperty('--folder-copy', narrow ? 1 - blend * clamp(depth * 1.8, 0, 1) : 1);
+      // The title also fades while it changes size between the ring and the open folder.
+      const resize = clamp(Math.abs(blend - .55) * 6, 0, 1);
+      card.style.setProperty('--folder-copy', narrow ? (1 - blend * clamp(depth * 1.8, 0, 1)) * resize : 1);
+      card.style.setProperty('--folder-highlight', clamp((blend - .7) * 4, 0, 1) * clamp(1 - depth * 1.8, 0, 1));
       card.style.setProperty('--folder-opacity', opacity);
       card.style.setProperty('--folder-visibility', shown ? 'visible' : 'hidden');
       card.style.setProperty('--folder-pointer', opacity > .55 ? 'auto' : 'none');
@@ -1076,7 +1101,11 @@ function WorkWheel({ onOpen: openProject }) {
       const carouselWidth = Math.min(stage.clientWidth * .9, 340);
       stage.style.setProperty('--work-center-width', (ringWidth + (carouselWidth - ringWidth) * blend) + 'px');
     } else {
-      stage.style.removeProperty('--work-center-width');
+      // Fit between the side folders of the ring, then between the stage edge and the open folder.
+      const ringWidth = 2 * ringRadius * ringStretch * .95 - cardWidth - 18;
+      const carouselWidth = Math.min(stage.clientWidth * .54, stage.clientWidth * .74 - cardWidth * carouselScale * 1.12 - 24);
+      const fit = value => clamp(value, 145, 290);
+      stage.style.setProperty('--work-center-width', (fit(ringWidth) + (fit(carouselWidth) - fit(ringWidth)) * blend) + 'px');
     }
     stage.style.setProperty('--work-ring-opacity', 1 - blend);
     if (progressRef.current) progressRef.current.style.transform = 'scaleX(' + Math.max(.025, progress) + ')';
@@ -1237,12 +1266,16 @@ function WorkWheel({ onOpen: openProject }) {
                 onOpen={event => openProject(project, event.currentTarget)} />;
             })}
           </div>
+          {compact && <DemoLink project={activeProject} />}
           {!compact && <div className="work-center">
             <div className="work-center-content" key={activeProject.number}>
               <span className="work-center-label">{entryLabel(activeProject)}</span>
               <h3>{activeProject.title}</h3>
-              <p>{activeProject.role}</p>
-              <button type="button" className="work-center-open" onClick={event => openProject(activeProject, wheelRef.current?.querySelector('.work-wheel-card.is-active') || event.currentTarget)}>{reviews.includes(activeProject) ? 'Read review' : 'Read case study'} <ArrowUpRight size={15} /></button>
+              <p>{activeProject.highlight}</p>
+              <div className="work-center-actions">
+                <button type="button" className="work-center-open" onClick={event => openProject(activeProject, wheelRef.current?.querySelector('.work-wheel-card.is-active') || event.currentTarget)}>{reviews.includes(activeProject) ? 'Read review' : 'Read case study'} <ArrowUpRight size={15} /></button>
+                <DemoLink project={activeProject} />
+              </div>
             </div>
           </div>}
         </div>
@@ -1296,9 +1329,10 @@ function Footer() {
 }
 
 export default function App() {
-  // Every load starts with the intro and the hero, even when the address points to a section.
+  // The intro plays once per browser session. A link to a section opens that section instead.
+  const [startSection] = useState(linkedSection);
   const [heroEntrance] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [introDone, setIntroDone] = useState(() => !heroEntrance);
+  const [introDone, setIntroDone] = useState(() => !heroEntrance || Boolean(startSection) || introSeen());
   const [menuOpen, setMenuOpen] = useState(false);
   const finishIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1310,15 +1344,34 @@ export default function App() {
   }, [introDone]);
   useLayoutEffect(() => {
     const { pathname, search, hash } = window.location;
-    if (hash) window.history.replaceState(window.history.state, '', pathname + search);
+    if (hash && !startSection) window.history.replaceState(window.history.state, '', pathname + search);
     // Ignore the previous scroll position while loading, then let Back and Forward restore it as usual.
     window.history.scrollRestoration = 'manual';
-    window.scrollTo({ top: 0, behavior: 'instant' });
-    const restore = () => { window.history.scrollRestoration = 'auto'; };
+    const goToStart = () => {
+      if (startSection) document.getElementById(startSection)?.scrollIntoView({ behavior: 'instant' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+    };
+    goToStart();
+    // Fonts can change the height of the sections above, so align once more unless the visitor has moved.
+    let moved = false;
+    const stay = () => { moved = true; };
+    const inputs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+    if (startSection) {
+      inputs.forEach(type => window.addEventListener(type, stay, { once: true, passive: true }));
+      document.fonts?.ready.then(() => { if (!moved) goToStart(); });
+    }
+    const restore = () => {
+      if (startSection && !moved) goToStart();
+      window.history.scrollRestoration = 'auto';
+    };
     if (document.readyState === 'complete') restore();
     else window.addEventListener('load', restore, { once: true });
-    return () => window.removeEventListener('load', restore);
-  }, []);
+    return () => {
+      stay();
+      window.removeEventListener('load', restore);
+      inputs.forEach(type => window.removeEventListener(type, stay));
+    };
+  }, [startSection]);
   useEffect(() => {
     const items = document.querySelectorAll('.reveal');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
