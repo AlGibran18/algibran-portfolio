@@ -42,16 +42,10 @@ function ReadingProgress() {
 
 // About two and a half seconds in total, and never more than three.
 const introTiming = { reveal: 1200, hold: 350, open: 900, limit: 2000 };
-const introKey = 'portfolio-intro-seen';
-// Storage can be blocked, for example in strict privacy modes. The intro then simply plays again.
-const introSeen = () => {
-  try { return window.sessionStorage.getItem(introKey) === 'yes'; } catch { return false; }
-};
-const rememberIntro = () => {
-  try { window.sessionStorage.setItem(introKey, 'yes'); } catch { /* Nothing to remember it with. */ }
-};
-// The section named in the address, such as #work.
+// The section named in the address, such as #work. A refresh plays the intro and starts from Home again.
 const linkedSection = () => {
+  const refreshed = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  if (refreshed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
   const { hash } = window.location;
   return hash === '#playground' || navigation.some(item => item.href === hash) ? hash.slice(1) : null;
 };
@@ -84,7 +78,6 @@ function IntroScreen({ onOpen, onComplete }) {
   const [opening, setOpening] = useState(false);
 
   useEffect(() => {
-    rememberIntro();
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#$%&';
     const started = performance.now();
     let frame = 0;
@@ -1356,10 +1349,10 @@ function Footer() {
 }
 
 export default function App() {
-  // The intro plays once per browser session. A link to a section opens that section instead.
+  // The intro plays on every visit and refresh. A link to a section opens that section instead.
   const [startSection] = useState(linkedSection);
   const [heroEntrance] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const [intro, setIntro] = useState(() => (!heroEntrance || startSection || introSeen() ? 'done' : 'playing'));
+  const [intro, setIntro] = useState(() => (!heroEntrance || startSection ? 'done' : 'playing'));
   // The page starts its own entrance as soon as the intro window begins to open.
   const introDone = intro !== 'playing';
   const [menuOpen, setMenuOpen] = useState(false);
