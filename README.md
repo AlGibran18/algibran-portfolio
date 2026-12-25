@@ -13,18 +13,18 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
     <td width="50%" valign="top">
       <img src="docs/images/jakarta-pm25.webp" alt="Public PM2.5 dashboard comparing the current value, the forecast, and the actual result">
       <h3>1. Jakarta PM2.5 Forecasting</h3>
-      <p><b>End-to-end MLOps developer</b> · Completed, version 0.9</p>
-      <p>Forecasts PM2.5 three hours ahead from station data, with 9.6% lower error than a persistence baseline. Includes weekly drift checks and a public dashboard that replays past test data.</p>
+      <p><b>End-to-end MLOps developer</b> · Completed, version 0.13</p>
+      <p>Forecasts PM2.5 three hours ahead. Its error is 9.6% lower than a persistence baseline in Central Jakarta, and 13.4% lower in South Jakarta without retraining. The public dashboard replays past test data and runs the model in the browser. Not suitable for health alerts.</p>
       <p>Python, XGBoost, MLflow, DVC, FastAPI, Docker Compose, Prometheus, Grafana</p>
       <p><a href="https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops">Code</a> · <a href="https://algibran18.github.io/jakarta-pm25-forecasting-mlops/">Live dashboard</a></p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/machineguard.webp" alt="MachineGuard dashboard with a failure score, alert threshold, and anomaly score">
       <h3>2. MachineGuard AI</h3>
-      <p><b>End-to-end MLOps developer</b> · Completed, version 1.0</p>
-      <p>Scores machine failure risk and explains each score. New models pass approval and gradual traffic, and can be rolled back. Tested on the synthetic AI4I 2020 dataset.</p>
+      <p><b>End-to-end MLOps developer</b> · Completed, version 1.1</p>
+      <p>Scores machine failure risk and explains each score. Detected 44 of 51 failures with 11 false alarms on the synthetic AI4I 2020 dataset. New models pass approval and gradual traffic, and can be rolled back.</p>
       <p>Python, XGBoost, SHAP, MLflow, FastAPI, Streamlit, Docker Compose, Grafana</p>
-      <p><a href="https://github.com/AlGibran18/MachineGuard-AI">Code</a></p>
+      <p><a href="https://github.com/AlGibran18/MachineGuard-AI">Code</a> · <a href="https://machineguard-algibran.streamlit.app">Live demo</a></p>
     </td>
   </tr>
   <tr>
@@ -34,7 +34,7 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
       <p><b>Full-stack game developer</b> · Team academic project</p>
       <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. The scene shown was staged with a script.</p>
       <p>Godot Engine, GDScript, Cellular Automata</p>
-      <p><a href="https://github.com/AlGibran18/ProjekAkhir-KomGraf-SatriaGambut">Code</a></p>
+      <p><a href="https://github.com/AlGibran18/satria-gambut">Code</a></p>
     </td>
     <td width="50%" valign="top">
       <img src="docs/images/panenku.webp" alt="Five Panenku app screens: cart, checkout, buyer home, farmer stock, and farmer dashboard">
