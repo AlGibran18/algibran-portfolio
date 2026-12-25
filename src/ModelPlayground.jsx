@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowDown, MessageCircleQuestion, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowDown, RotateCcw } from 'lucide-react';
 import { createDataset, createNetwork, HIDDEN_UNITS } from './tinyNetwork.js';
 import './playground.css';
 
@@ -20,7 +20,10 @@ const maxPoints = 160;
 
 // Tool -1 asks for a guess; 0 and 1 add an example of that class.
 const ASK = -1;
-const clampSpot = value => Math.max(-.96, Math.min(.96, value));
+const firstSpot = { x: -.56, y: .74 };
+// Distance in pixels that keeps the whole marker, or a dot, inside the picture.
+const markerMargin = 22;
+const dotMargin = 10;
 
 const css = color => 'rgb(' + color.join(',') + ')';
 
@@ -87,7 +90,7 @@ export default function ModelPlayground() {
   if (!simulation.current) {
     simulation.current = {
       network: createNetwork(), points: createDataset('moons'), remaining: stepBudget,
-      cursor: null, spot: { x: -.56, y: .74 }, wake: () => {},
+      width: 0, height: 0, cursor: null, spot: firstSpot, wake: () => {},
     };
   }
   const [stats, setStats] = useState(() => ({
@@ -115,12 +118,11 @@ export default function ModelPlayground() {
 
     const draw = () => {
       if (!width || !height) return;
-      const { network, points, spot } = sim;
-      const cursor = sim.cursor || (points.length ? spot : null);
+      const { network, points } = sim;
+      const cursor = sim.cursor || sim.spot;
       for (let row = 0, index = 0; row < field.rows; row++) {
         for (let column = 0; column < field.columns; column++, index++) {
-          const value = points.length
-            ? network.predict((column + .5) / field.columns * 2 - 1, (row + .5) / field.rows * 2 - 1) : .5;
+          const value = network.predict((column + .5) / field.columns * 2 - 1, (row + .5) / field.rows * 2 - 1);
           values[index] = value;
           const color = classes[value >= .5 ? 1 : 0].color;
           const strength = .05 + Math.abs(value - .5) * .56;
@@ -135,15 +137,13 @@ export default function ModelPlayground() {
       context.imageSmoothingQuality = 'high';
       context.drawImage(buffer, 0, 0, width, height);
 
-      if (points.length) {
-        context.lineCap = 'round';
-        context.strokeStyle = 'rgba(248,248,244,.16)';
-        context.lineWidth = 8;
-        traceBoundary(context, values, width, height);
-        context.strokeStyle = 'rgba(248,248,244,.92)';
-        context.lineWidth = 2;
-        traceBoundary(context, values, width, height);
-      }
+      context.lineCap = 'round';
+      context.strokeStyle = 'rgba(248,248,244,.16)';
+      context.lineWidth = 8;
+      traceBoundary(context, values, width, height);
+      context.strokeStyle = 'rgba(248,248,244,.92)';
+      context.lineWidth = 2;
+      traceBoundary(context, values, width, height);
       const size = width < 480 ? 5 : 6.5;
       points.forEach(point => drawMarker(context, (point.x + 1) / 2 * width, (point.y + 1) / 2 * height, size, point.label));
 
@@ -164,17 +164,16 @@ export default function ModelPlayground() {
 
     const report = () => {
       const { spot } = sim;
-      setGuess(spot && sim.points.length ? { ...spot, value: sim.network.predict(spot.x, spot.y) } : null);
+      setGuess(spot ? { ...spot, value: sim.network.predict(spot.x, spot.y) } : null);
       setStats({
         ...sim.network.evaluate(sim.points), steps: sim.network.steps,
-        points: sim.points.length, training: sim.remaining > 0 && sim.points.length > 0,
+        points: sim.points.length, training: sim.remaining > 0,
       });
     };
 
     const animate = time => {
       frame = 0;
-      const active = sim.points.length > 0 && sim.remaining > 0;
-      if (active) {
+      if (sim.remaining > 0) {
         const elapsed = previousTime ? Math.min(50, time - previousTime) : 16;
         previousTime = time;
         owed += elapsed / 1000 * stepsPerSecond;
@@ -186,7 +185,7 @@ export default function ModelPlayground() {
         sim.remaining -= count;
       }
       draw();
-      const training = sim.points.length > 0 && sim.remaining > 0;
+      const training = sim.remaining > 0;
       if (!training || time - lastReport > 120) {
         lastReport = time;
         report();
@@ -203,6 +202,8 @@ export default function ModelPlayground() {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
       width = bounds.width;
       height = bounds.height;
+      sim.width = width;
+      sim.height = height;
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -256,19 +257,36 @@ export default function ModelPlayground() {
     canvas.scrollIntoView({ block: 'center', behavior: calm ? 'instant' : 'smooth' });
   };
 
+  // Pressing the active color again goes back to guessing.
   const chooseTool = next => {
     const sim = simulation.current;
     setTool(next);
-    if (next !== ASK) sim.spot = null;
+    sim.cursor = null;
+    sim.spot = next === ASK ? firstSpot : null;
     sim.wake();
+  };
+
+  const reset = () => {
+    chooseTool(ASK);
+    setMessage('Started again.');
+    restart(createDataset(dataset));
+  };
+
+  const keepInside = (x, y, margin) => {
+    const { width, height } = simulation.current;
+    const limit = (value, size) => {
+      const edge = size ? 1 - margin * 2 / size : 1;
+      return Math.max(-edge, Math.min(edge, value));
+    };
+    return { x: limit(x, width), y: limit(y, height) };
   };
 
   const ask = (x, y, announce) => {
     const sim = simulation.current;
-    sim.spot = { x: clampSpot(x), y: clampSpot(y) };
+    sim.spot = keepInside(x, y, markerMargin);
     if (announce) {
-      const answer = sim.points.length ? describeGuess(sim.network.predict(sim.spot.x, sim.spot.y)) : null;
-      setMessage(answer ? 'The AI guesses ' + answer.color + ', ' + answer.sure + '% sure.' : 'Add some dots first.');
+      const answer = describeGuess(sim.network.predict(sim.spot.x, sim.spot.y));
+      setMessage('The AI guesses ' + answer.color + ', ' + answer.sure + '% sure.');
     }
     sim.wake();
   };
@@ -276,9 +294,8 @@ export default function ModelPlayground() {
   const addPoint = (x, y) => {
     const sim = simulation.current;
     // Keep training cheap: the oldest point makes room for the newest one.
-    sim.points = [...sim.points.slice(-(maxPoints - 1)), { x, y, label: tool }];
+    sim.points = [...sim.points.slice(-(maxPoints - 1)), { ...keepInside(x, y, dotMargin), label: tool }];
     sim.remaining = stepBudget;
-    setDataset(null);
     setMessage(classes[tool].label + ' dot added. ' + sim.points.length + ' dots.');
     sim.wake();
   };
@@ -300,7 +317,7 @@ export default function ModelPlayground() {
     const { x, y } = sim.cursor || sim.spot || { x: 0, y: 0 };
     if (event.key in moves) {
       const [dx, dy] = moves[event.key];
-      sim.cursor = { x: clampSpot(x + dx), y: clampSpot(y + dy) };
+      sim.cursor = keepInside(x + dx, y + dy, markerMargin);
       if (tool === ASK) sim.spot = sim.cursor;
       sim.wake();
     } else if (event.key === 'Enter' || event.key === ' ') {
@@ -311,43 +328,19 @@ export default function ModelPlayground() {
   };
 
   const correct = stats.accuracy === null ? 0 : Math.round(stats.accuracy * stats.points);
-  const allCorrect = correct === stats.points;
-  const status = !stats.points ? 'Waiting for examples' : stats.training ? 'The AI is learning…' : 'The AI has finished learning';
   const answer = guess && tool === ASK ? describeGuess(guess.value) : null;
 
   return <section className="playground reveal" id="playground" aria-labelledby="playground-title">
     <div className="playground-copy">
       <p className="playground-eyebrow">Try it yourself</p>
       <h2 id="playground-title">Watch an AI <em>learn.</em></h2>
-      <p className="playground-intro">AI learns from examples, a bit like we do. Each dot is an example. The background shows which color the AI expects in every other spot.</p>
-
-      <ol className="playground-steps">
-        <li>
-          <h3>Choose a pattern</h3>
-          <div className="playground-options" role="group" aria-label="Pattern">
-            {datasets.map(item => <button type="button" key={item.id} aria-pressed={dataset === item.id} onClick={() => { chooseDataset(item.id); showMap(); }}>{item.label}</button>)}
-          </div>
-        </li>
-        <li>
-          <h3>Ask the AI</h3>
-          <p>Pick any empty spot. The AI guesses its color.</p>
-          <div className="playground-options">
-            <button type="button" aria-pressed={tool === ASK} onClick={() => { chooseTool(ASK); showMap(); }}><MessageCircleQuestion size={17} aria-hidden="true" /> Ask for a guess</button>
-          </div>
-        </li>
-        <li>
-          <h3>Teach it something new</h3>
-          <p>Add your own dots and see it change its mind.</p>
-          <div className="playground-options" role="group" aria-label="Add dots">
-            {classes.map((item, index) => <button type="button" key={item.label} aria-pressed={tool === index} onClick={() => { chooseTool(index); showMap(); }}>
-              <span className={'playground-swatch is-' + item.shape} style={{ background: css(item.color) }} aria-hidden="true" />Add {item.label.toLowerCase()}
-            </button>)}
-          </div>
-        </li>
-      </ol>
+      <p className="playground-intro">Each dot is an example. From them, the AI learns which color belongs where.</p>
     </div>
 
     <div className="playground-stage">
+      <div className="playground-options" role="group" aria-label="Pattern">
+        {datasets.map(item => <button type="button" key={item.id} aria-pressed={dataset === item.id} onClick={() => { chooseDataset(item.id); showMap(); }}>{item.label}</button>)}
+      </div>
       <div className="playground-canvas">
         <canvas ref={canvasRef} tabIndex={0} role="application" onClick={place} onPointerMove={hover} onKeyDown={handleKey}
           onBlur={() => { simulation.current.cursor = null; simulation.current.wake(); }}
@@ -357,21 +350,25 @@ export default function ModelPlayground() {
           <span className={'playground-swatch is-' + classes[answer.index].shape} style={{ background: css(classes[answer.index].color) }} />
           <span>I guess <strong>{answer.color}</strong><small>{answer.sure < 65 ? 'Not sure yet' : answer.sure + '% sure'}</small></span>
         </p>}
-        {!stats.points && <p className="playground-empty" aria-hidden="true">Add a few dots of both colors to begin</p>}
       </div>
-      <p id="playground-help" className="sr-only">Use the arrow keys to move the marker. Press Enter to ask for a guess or add a dot, depending on the selected tool.</p>
-      <div className="playground-bar">
-        <div className="playground-progress">
-          <p className={stats.training ? 'is-learning' : ''}>{status}</p>
-          <div aria-hidden="true"><span style={{ transform: 'scaleX(' + (stats.accuracy || 0) + ')' }} /></div>
-          <p>{!stats.points ? 'It needs dots to learn from.' : (allCorrect ? 'It gets all ' + stats.points : 'It gets ' + correct + ' of ' + stats.points) + ' examples right.'}</p>
-        </div>
-        <div className="playground-tools">
-          <button type="button" onClick={() => { setMessage('Learning restarted.'); restart(simulation.current.points); }}><RotateCcw size={16} aria-hidden="true" /> Learn again</button>
-          <button type="button" onClick={() => { setDataset(null); chooseTool(1); setMessage('All dots cleared. Add new ones.'); restart([]); }}><Trash2 size={16} aria-hidden="true" /> Clear dots</button>
-        </div>
+      <p id="playground-help" className="sr-only">Use the arrow keys to move the marker. Press Enter to ask for a guess, or to add a dot when a color is selected.</p>
+      <div className="playground-progress">
+        <p>{stats.training ? 'Learning… ' : ''}{correct} of {stats.points} dots right</p>
+        <div aria-hidden="true"><span style={{ transform: 'scaleX(' + (stats.accuracy || 0) + ')' }} /></div>
       </div>
-      <p className="playground-why"><strong>Why it matters.</strong> Learning from examples is also how my projects forecast air pollution and flag failing machines. <a href="#work">See the projects <ArrowDown size={15} aria-hidden="true" /></a></p>
+      <p className="playground-hint">{tool === ASK ? 'Tap the picture and the AI guesses the color.' : 'Tap the picture to add ' + classes[tool].label.toLowerCase() + ' dots.'}</p>
+      <div className="playground-tools">
+        <div className="playground-options" role="group" aria-label="Add dots">
+          {classes.map((item, index) => <button type="button" key={item.label} aria-pressed={tool === index} onClick={() => { chooseTool(tool === index ? ASK : index); showMap(); }}>
+            <span className={'playground-swatch is-' + item.shape} style={{ background: css(item.color) }} aria-hidden="true" />Add {item.label.toLowerCase()}
+          </button>)}
+        </div>
+        <button type="button" className="playground-reset" onClick={reset}><RotateCcw size={16} aria-hidden="true" /> <span>Reset</span></button>
+      </div>
+    </div>
+
+    <div className="playground-notes">
+      <p>My projects learn from examples too, to forecast air pollution and flag failing machines. <a href="#work">See the projects <ArrowDown size={15} aria-hidden="true" /></a></p>
       <details className="playground-details">
         <summary>Technical details</summary>
         <p>A neural network with two hidden layers of {HIDDEN_UNITS} units, trained in your browser with backpropagation and Adam, in plain JavaScript. Accuracy is measured on the dots shown, not on unseen data.</p>
