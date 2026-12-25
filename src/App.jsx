@@ -1378,6 +1378,9 @@ export default function App() {
     if (hash && !startSection) window.history.replaceState(window.history.state, '', pathname + search);
     // Ignore the previous scroll position while loading, then let Back and Forward restore it as usual.
     window.history.scrollRestoration = 'manual';
+    // index.html turns smooth scrolling off while loading, so the browser cannot move the page away from the linked section.
+    const root = document.documentElement;
+    let smoothTimer = 0;
     const goToStart = () => {
       if (startSection) document.getElementById(startSection)?.scrollIntoView({ behavior: 'instant' });
       else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1394,11 +1397,13 @@ export default function App() {
     const restore = () => {
       if (startSection && !moved) goToStart();
       window.history.scrollRestoration = 'auto';
+      smoothTimer = window.setTimeout(() => root.style.removeProperty('scroll-behavior'), 500);
     };
     if (document.readyState === 'complete') restore();
     else window.addEventListener('load', restore, { once: true });
     return () => {
       stay();
+      window.clearTimeout(smoothTimer);
       window.removeEventListener('load', restore);
       inputs.forEach(type => window.removeEventListener(type, stay));
     };
