@@ -647,7 +647,8 @@ function EvidenceImage({ asset }) {
     loading="lazy" decoding="async" onError={() => setFailed(true)} />;
 }
 
-function DemoLink({ project }) {
+function ProjectLink({ project }) {
+  if (project.download) return <a className="work-center-open work-demo-link" href={project.download.href} target="_blank" rel="noopener noreferrer">{project.download.label}<span className="sr-only">: {project.title}</span> <FileDown size={14} aria-hidden="true" /></a>;
   if (!project.demo) return null;
   return <a className="work-center-open work-demo-link" href={project.demo} target="_blank" rel="noopener noreferrer">Live demo<span className="sr-only"> of {project.title}</span> <ExternalLink size={14} aria-hidden="true" /></a>;
 }
@@ -918,6 +919,7 @@ function ProjectModal({ project, origin, onClose }) {
             <div><dt>Role / scope</dt><dd>{project.role}</dd></div>
             <div><dt>Status</dt><dd><span className="project-modal-status">{project.status}</span></dd></div>
             {project.demo && <div><dt>Live demo</dt><dd><a className="case-repository-link" href={project.demo} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> Open dashboard <ArrowUpRight size={15} /></a></dd></div>}
+            {project.download && <div><dt>Download</dt><dd><a className="case-repository-link" href={project.download.href} target="_blank" rel="noopener noreferrer"><FileDown size={17} /> {project.download.label} <ArrowUpRight size={15} /></a></dd></div>}
             <div><dt>Repository</dt><dd><a className="case-repository-link" href={project.href} target="_blank" rel="noopener noreferrer"><Github size={17} /> View code <ArrowUpRight size={15} /></a></dd></div>
           </dl>
         </div>
@@ -1291,7 +1293,7 @@ function WorkWheel({ onOpen: openProject }) {
                 onOpen={event => openProject(project, event.currentTarget)} />;
             })}
           </div>
-          {compact && <DemoLink project={activeProject} />}
+          {compact && <ProjectLink project={activeProject} />}
           {!compact && <div className="work-center">
             <div className="work-center-content" key={activeProject.number}>
               <span className="work-center-label">{entryLabel(activeProject)}</span>
@@ -1299,7 +1301,7 @@ function WorkWheel({ onOpen: openProject }) {
               <p>{activeProject.highlight}</p>
               <div className="work-center-actions">
                 <button type="button" className="work-center-open" onClick={event => openProject(activeProject, wheelRef.current?.querySelector('.work-wheel-card.is-active') || event.currentTarget)}>{reviews.includes(activeProject) ? 'Read review' : 'Read case study'} <ArrowUpRight size={15} /></button>
-                <DemoLink project={activeProject} />
+                <ProjectLink project={activeProject} />
               </div>
             </div>
           </div>}

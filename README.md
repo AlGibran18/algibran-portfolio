@@ -39,10 +39,10 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
     <td width="50%" valign="top">
       <img src="docs/images/satria-gambut.webp" alt="Third-person view of a firefighter facing a peatland fire in the game">
       <h3>4. Satria Gambut</h3>
-      <p><b>Full-stack game developer</b> · Team academic project</p>
-      <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. The scene shown was staged with a script.</p>
-      <p>Godot Engine, GDScript, Cellular Automata</p>
-      <p><a href="https://github.com/AlGibran18/satria-gambut">Code</a></p>
+      <p><b>Full-stack game developer</b> · Team academic project, version 1.0.1</p>
+      <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. Free for 64-bit Windows, with automated tests and builds. The scene shown was staged with a script.</p>
+      <p>Godot Engine, GDScript, Cellular Automata, GitHub Actions</p>
+      <p><a href="https://github.com/AlGibran18/satria-gambut">Code</a> · <a href="https://github.com/AlGibran18/satria-gambut/releases/latest">Download for Windows</a></p>
     </td>
   </tr>
 </table>
