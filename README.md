@@ -29,16 +29,26 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
   </tr>
   <tr>
     <td width="50%" valign="top">
+      <img src="docs/images/pasalkerja.webp" alt="PasalKerja page with a question, a timeline of the laws, the answer, and the quoted lines in the official PDF">
+      <h3>3. PasalKerja</h3>
+      <p><b>End-to-end RAG developer</b> · In progress, version 0.8</p>
+      <p>Answers questions about Indonesian labor law with the rules in force on the date of the event, and refuses without a legal basis. On 30 development questions, 33 of 34 citations were right and all 6 trap questions were refused. The final evaluation has not been run yet. Not legal advice.</p>
+      <p>Python, BGE-M3, Gemini API, FastAPI, React, Docker Compose, Prometheus, Grafana</p>
+      <p><a href="https://github.com/AlGibran18/pasalkerja">Code</a> · <a href="https://algibran18.github.io/pasalkerja/">Live demo</a></p>
+    </td>
+    <td width="50%" valign="top">
       <img src="docs/images/panenku.webp" alt="Five Panenku app screens: cart, checkout, buyer home, farmer stock, and farmer dashboard">
-      <h3>3. Panenku</h3>
+      <h3>4. Panenku</h3>
       <p><b>Backend lead, stock and checkout</b> · Team academic MVP</p>
       <p>An Android marketplace that connects farmers and buyers, with stock reservation and safe checkout retries. Screens are rendered from the app's UI code with sample data.</p>
       <p>Kotlin, Spring Boot, PostgreSQL, Jetpack Compose, Docker</p>
       <p><a href="https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix">Code</a></p>
     </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="docs/images/satria-gambut.webp" alt="Third-person view of a firefighter facing a peatland fire in the game">
-      <h3>4. Satria Gambut</h3>
+      <h3>5. Satria Gambut</h3>
       <p><b>Full-stack game developer</b> · Team academic project, version 1.0.1</p>
       <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. Free for 64-bit Windows, with automated tests and builds. The scene shown was staged with a script.</p>
       <p>Godot Engine, GDScript, Cellular Automata, GitHub Actions</p>
@@ -68,10 +78,10 @@ Technologies and practices I use across my projects, as listed on the site:
 
 | Area | Technologies |
 | --- | --- |
-| **AI and machine learning** | Python, Scikit-learn, XGBoost, YOLO11n, OpenCV, Pandas, NumPy |
+| **AI and machine learning** | Python, Scikit-learn, XGBoost, PyTorch, SHAP, RAG, Semantic search, BGE-M3, Gemini API, YOLO11n, OpenCV, Pandas, NumPy |
 | **Backend and systems** | Java, PHP, Kotlin, SQL, OOP, Spring Boot, PostgreSQL, REST API, UML |
 | **Frontend** | HTML, CSS, JavaScript, React, Responsive Design, Figma |
-| **Tools and engineering** | Git, GitHub, Docker, MLflow, DVC, FastAPI, Godot |
+| **Tools and engineering** | Git, GitHub, Docker, GitHub Actions, MLflow, DVC, Prometheus, Grafana, FastAPI, Godot |
 
 **This website** is built with React, Vite, JavaScript, CSS, and Lucide React.
 

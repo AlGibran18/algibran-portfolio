@@ -918,7 +918,7 @@ function ProjectModal({ project, origin, onClose }) {
             <div><dt>Project type</dt><dd>{project.type}</dd></div>
             <div><dt>Role / scope</dt><dd>{project.role}</dd></div>
             <div><dt>Status</dt><dd><span className="project-modal-status">{project.status}</span></dd></div>
-            {project.demo && <div><dt>Live demo</dt><dd><a className="case-repository-link" href={project.demo} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> Open dashboard <ArrowUpRight size={15} /></a></dd></div>}
+            {project.demo && <div><dt>Live demo</dt><dd><a className="case-repository-link" href={project.demo} target="_blank" rel="noopener noreferrer"><ExternalLink size={17} /> {project.demoLabel || 'Open dashboard'} <ArrowUpRight size={15} /></a></dd></div>}
             {project.download && <div><dt>Download</dt><dd><a className="case-repository-link" href={project.download.href} target="_blank" rel="noopener noreferrer"><FileDown size={17} /> {project.download.label} <ArrowUpRight size={15} /></a></dd></div>}
             <div><dt>Repository</dt><dd><a className="case-repository-link" href={project.href} target="_blank" rel="noopener noreferrer"><Github size={17} /> View code <ArrowUpRight size={15} /></a></dd></div>
           </dl>
@@ -1028,6 +1028,8 @@ const compactWorkQuery = '(max-height: 290px), (prefers-reduced-motion: reduce)'
 
 // Reviews of other teams' work share the wheel but keep their own label.
 const collection = [...projects, ...reviews];
+// How far the outermost folders of the ring reach sideways, as a share of its radius.
+const ringReach = Math.max(...collection.map((_, index) => Math.abs(Math.sin(index * 2 * Math.PI / collection.length))));
 const entryLabel = entry => (reviews.includes(entry) ? 'REVIEW / ' : 'PROJECT / ') + entry.number;
 
 function WorkWheel({ onOpen: openProject }) {
@@ -1068,8 +1070,8 @@ function WorkWheel({ onOpen: openProject }) {
     const cardHeight = cards[0]?.offsetHeight || 130;
     const cardWidth = cards[0]?.offsetWidth || 180;
     // The oval is wide enough for two buttons side by side between the side folders.
-    const roomyStretch = (cardWidth + 296) / (2 * Math.max(1, ringRadius) * .95);
-    const ringStretch = narrow ? (stage.clientWidth < 420 ? 1 : 1.24) : clamp(roomyStretch, 1.24, 1.7);
+    const roomyStretch = (cardWidth + 296) / (2 * Math.max(1, ringRadius) * ringReach);
+    const ringStretch = narrow ? (stage.clientWidth < 420 ? .97 : 1.18) / ringReach : clamp(roomyStretch, 1.24, 1.9);
     stage.style.setProperty('--ring-stretch', ringStretch);
     const spacing = narrow
       ? Math.min(stage.clientWidth * .3, 150)
@@ -1129,7 +1131,7 @@ function WorkWheel({ onOpen: openProject }) {
       stage.style.setProperty('--work-center-width', (ringWidth + (carouselWidth - ringWidth) * blend) + 'px');
     } else {
       // Fit between the side folders of the ring, then between the stage edge and the open folder.
-      const ringWidth = 2 * ringRadius * ringStretch * .95 - cardWidth - 18;
+      const ringWidth = 2 * ringRadius * ringStretch * ringReach - cardWidth - 18;
       const carouselWidth = Math.min(stage.clientWidth * .54, stage.clientWidth * .74 - cardWidth * carouselScale * 1.12 - 24);
       const fit = value => clamp(value, 145, 290);
       stage.style.setProperty('--work-center-width', (fit(ringWidth) + (fit(carouselWidth) - fit(ringWidth)) * blend) + 'px');

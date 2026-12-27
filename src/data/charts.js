@@ -111,6 +111,17 @@ export const charts = {
       { label: 'Final test', value: .002, note: '2022 to 2025: from 0.268 to 0.269 after rounding. The 95% range, −0.020 to 0.031, includes zero.' },
     ],
   },
+  pasalSearch: {
+    title: 'Semantic search found the most articles',
+    subtitle: 'Questions with every needed article in the first five results, out of 24. Higher is better.',
+    footnote: 'Development questions, also used to choose the model. The final questions have not been scored.',
+    decimals: 0,
+    rows: [
+      { label: 'Keyword (BM25)', value: 13, note: '54% (95% range: 35% to 72%). It misses questions that use everyday words.', quiet: true },
+      { label: 'Fused', value: 20, note: '83% (95% range: 64% to 93%). Keyword and semantic rankings combined.', quiet: true },
+      { label: 'Semantic (BGE-M3)', value: 21, note: '88% (95% range: 69% to 96%). The default in PasalKerja.' },
+    ],
+  },
   countingError: {
     title: 'Counting error by preprocessing',
     subtitle: 'Mean absolute error in grapes per photo, 24 test photos. Lower is better.',

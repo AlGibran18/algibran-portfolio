@@ -666,6 +666,7 @@ img { display: block; max-width: 100%; }
 }
 .work-wheel-card.airquality { --folder-tint: #dbe9e9; }
 .work-wheel-card.satria { --folder-tint: #d9e8ce; }
+.work-wheel-card.pasalkerja { --folder-tint: #f0e6b4; }
 .work-wheel-card.panenku { --folder-tint: #eae1c7; }
 .work-wheel-card.countvision { --folder-tint: #e4dceb; }
 .work-wheel-card { opacity: var(--folder-opacity, 1); visibility: var(--folder-visibility, visible); pointer-events: var(--folder-pointer, auto); z-index: var(--folder-layer, 3); }
@@ -805,7 +806,7 @@ img { display: block; max-width: 100%; }
 }
 .work-center-open:hover { background: #e4ebdb; border-color: var(--olive); }
 .work-index { grid-row: 3; min-width: 0; z-index: 5; }
-.work-index-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.work-index-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .work-index-list button {
   display: grid;
   grid-template-columns: 21px minmax(0, 1fr);
@@ -2242,6 +2243,7 @@ img { display: block; max-width: 100%; }
   .work-index-list button:nth-child(3) { --control-order: 2; }
   .work-index-list button:nth-child(4) { --control-order: 3; }
   .work-index-list button:nth-child(5) { --control-order: 4; }
+  .work-index-list button:nth-child(6) { --control-order: 5; }
 
   .contact-main.is-visible .contact-orb {
     animation: contact-orb-enter 1250ms var(--ease-out) 100ms backwards;
@@ -2637,6 +2639,7 @@ img { display: block; max-width: 100%; }
 /* Folders hold real screens: one as the cover, two as the papers that rise out of the open folder. */
 .folder-cover img { opacity: 1; object-position: top; }
 .satria .folder-cover img, .countvision .folder-cover img { object-position: center 32%; }
+.pasalkerja .folder-cover img { object-position: center top; }
 .folder-cover::after { opacity: .18; }
 .work-section .work-stage .folder-document { inset: 13% 7% 9%; padding: 0; background: #fff; border: 2px solid #fff; }
 .folder-document img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -2675,4 +2678,9 @@ img { display: block; max-width: 100%; }
 .work-section.is-compact .work-stage { display: grid; }
 @media (max-width: 700px) {
   .work-section.is-compact .folder-category { display: none; }
+}
+/* Six projects share one row, so tablets need tighter buttons. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .work-section:not(.is-compact) .work-index-list { grid-template-columns: repeat(6, minmax(min-content, 1fr)); gap: 6px; }
+  .work-section:not(.is-compact) .work-index-list button { grid-template-columns: 16px minmax(min-content, 1fr); gap: 4px; padding-inline: 7px; font-size: 11.5px; }
 }
