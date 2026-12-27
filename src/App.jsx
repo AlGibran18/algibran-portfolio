@@ -532,7 +532,7 @@ function Experience() {
         </article>;
       })}
     </div>
-    {(bounds.previous || bounds.next) && <p className="experience-hint reveal"><MousePointer2 size={14} /> Drag, swipe, or use the arrows</p>}
+    {(bounds.previous || bounds.next) && <p className="experience-hint"><MousePointer2 size={14} /> Drag, swipe, or use the arrows</p>}
   </section>;
 }
 
