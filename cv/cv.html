@@ -4,19 +4,23 @@
 <meta charset="utf-8">
 <title>Mochammad Fani Al Gibran - CV</title>
 <style>
-  /* One font, one accent color, body text at 10 pt. Keep it on one A4 page by editing words, not sizes. */
-  @page { size: A4; margin: 12mm 16mm; }
+  /* One font, one accent color, body text at 10 pt. Keep it on two A4 pages by editing words, not sizes. */
+  @page {
+    size: A4;
+    margin: 12mm 16mm 16mm;
+    @bottom-right { content: "Mochammad Fani Al Gibran | Page " counter(page) " of " counter(pages); font: 9pt Arial, "Liberation Sans", sans-serif; color: #1a1a1a; }
+  }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font: 10pt/1.35 Arial, "Liberation Sans", sans-serif; color: #1a1a1a; }
+  body { font: 10pt/1.5 Arial, "Liberation Sans", sans-serif; color: #1a1a1a; }
   a { color: #1f3a5f; text-decoration: none; }
   h1 { font-size: 19pt; line-height: 1.15; color: #1a1a1a; }
   .contact { margin-top: 3pt; }
-  h2 { font-size: 11pt; color: #1a1a1a; border-bottom: 0.75pt solid #1a1a1a; padding-bottom: 1.5pt; margin: 8.5pt 0 4pt; }
-  h3 { font-size: 10pt; margin-top: 5pt; break-after: avoid; }
+  h2 { font-size: 11pt; color: #1a1a1a; border-bottom: 0.75pt solid #1a1a1a; padding-bottom: 1.5pt; margin: 12pt 0 5.5pt; }
+  h3 { font-size: 10pt; margin-top: 7.5pt; break-after: avoid; }
   h3 span { font-weight: normal; }
   h2 + h3 { margin-top: 0; }
-  ul { padding-left: 12pt; margin-top: 1pt; }
-  li { margin-top: 1pt; }
+  ul { padding-left: 12pt; }
+  li { margin-top: 1.5pt; }
 </style>
 </head>
 <body>
@@ -25,17 +29,26 @@
 <p class="contact"><a href="mailto:fanigibran18@gmail.com">fanigibran18@gmail.com</a> | <a href="https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/">LinkedIn</a> | <a href="https://github.com/AlGibran18">github.com/AlGibran18</a> | <a href="https://algibran-portfolio.vercel.app/">algibran-portfolio.vercel.app</a></p>
 
 <h2>Summary</h2>
-<p>Third-year Informatics Engineering student building machine learning and LLM systems, from data to monitoring. Seeking an AI/ML or MLOps Engineer internship.</p>
+<p>Third-year Informatics Engineering student building machine learning and LLM systems, from data to monitoring. Built three independent projects with held-out test results, automated tests and public demos, and led a community service team of 14 students. Seeking an AI/ML or MLOps Engineer internship.</p>
+
+<h2>Skills</h2>
+<p><b>Machine learning:</b> Python, scikit-learn, XGBoost, PyTorch, SHAP, Pandas, NumPy</p>
+<p><b>LLM and search:</b> RAG, semantic search, BGE-M3, ONNX Runtime, Gemini API</p>
+<p><b>MLOps:</b> MLflow, DVC, Docker, GitHub Actions, Prometheus, Grafana</p>
+<p><b>Backend and data:</b> FastAPI, Spring Boot, PostgreSQL, SQL, REST API</p>
+<p><b>Frontend and analysis:</b> React, JavaScript, Streamlit, UML, requirements analysis</p>
+<p><b>Other:</b> Kotlin, Java, GDScript, Git</p>
 
 <h2>Projects</h2>
-
 <h3>PasalKerja <span>| Independent | Dec 2026 | <a href="https://github.com/AlGibran18/pasalkerja">Code</a> | <a href="https://algibran18.github.io/pasalkerja/">Live demo</a></span></h3>
 <p>Python, BGE-M3, ONNX Runtime, Gemini API, FastAPI, React, Docker, GitHub Actions, Prometheus, Grafana</p>
 <ul>
   <li>Built a RAG system for Indonesian labor law that cites the articles in force on the date of the event.</li>
+  <li>Structured six regulations from 2003 to 2026 into 1,851 dated records, checked against the official PDFs.</li>
   <li>Answered 48 of 56 questions correctly and fully and refused 28 of 30 traps in a one-time locked final test.</li>
   <li>Matched the answer key in 74 of 80 citations (92%), with code that checks every quote word for word.</li>
   <li>Found all required articles for 47 of 56 questions with semantic search, compared with 31 for BM25.</li>
+  <li>Filtered the law by date before search, because 7 to 10 of 24 first results were outdated without it.</li>
   <li>Served answers through FastAPI and React, with Grafana monitoring, 462 Python tests and 30 browser tests.</li>
 </ul>
 
@@ -44,55 +57,72 @@
 <ul>
   <li>Forecast PM2.5 three hours ahead with 9.6% lower error than a persistence baseline on 5,700 test hours.</li>
   <li>Achieved 13.4% lower error than the baseline at a second station without retraining.</li>
+  <li>Calibrated 90% prediction intervals with conformal quantile regression, reaching 88.9% coverage.</li>
+  <li>Rejected weather features after their gain for pollution spike warnings disappeared in the final test.</li>
+  <li>Automated tests, training and evaluation in GitHub Actions, with a quality gate that blocks weak models.</li>
   <li>Served the model through FastAPI with three replicas, weekly drift checks and 241 automated tests.</li>
+  <li>Published a dashboard that runs the model in the browser and matches Python to within 0.001 µg/m³.</li>
 </ul>
 
 <h3>MachineGuard AI <span>| Independent | Dec 2026 | <a href="https://github.com/AlGibran18/MachineGuard-AI">Code</a> | <a href="https://machineguard-algibran.streamlit.app/">Live demo</a></span></h3>
-<p>Python, XGBoost, scikit-learn, SHAP, MLflow, FastAPI, Streamlit, Docker, Prometheus</p>
+<p>Python, XGBoost, scikit-learn, SHAP, MLflow, DVC, FastAPI, Streamlit, Docker, Prometheus, Grafana</p>
 <ul>
   <li>Detected 44 of 51 machine failures with 11 false alarms on 1,500 synthetic test observations (AI4I 2020).</li>
-  <li>Improved on version 1.0 (37 detected, 14 false alarms) by adding three features from the same readings.</li>
+  <li>Raised average precision from 0.75 to 0.82 over version 1.0 (37 detected, 14 false alarms) by adding three features calculated from the same readings.</li>
+  <li>Compared four algorithms on validation data under the same limit of 20 false alarms before choosing XGBoost.</li>
+  <li>Returned a failure score, an anomaly check and a SHAP explanation in one request (median 28.8 ms).</li>
   <li>Implemented model releases with human approval, canary rollout, rollback and 300+ automated tests.</li>
+  <li>Secured releases with vulnerability audits and signed provenance, and APIs with role-based keys.</li>
 </ul>
 
 <h3>SAM 2 Prompt Refinement <span>| Team of three | Nov – Dec 2026 | <a href="https://github.com/RadityaRamadhanEka/P04-SAM2-PA_DL">Code</a></span></h3>
+<p>Python, PyTorch, SAM 2, COCO, LVIS, Google Colab</p>
 <ul>
-  <li>Developed the PyTorch prompt module, budget curve, generalization tests and Colab experiments.</li>
-  <li>Raised mean IoU from 0.629 to 0.641 on 300 COCO objects with off-center clicks; no gain on an LVIS subset.</li>
+  <li>Developed the prompt module, budget curve, generalization tests and Colab experiments.</li>
+  <li>Raised mean IoU from 0.629 to 0.641 on 300 COCO objects with off-center clicks, at 14% more decoder calls.</li>
+  <li>Tested generalization: the gain held on a larger backbone (0.632 to 0.645) but not on an LVIS subset.</li>
 </ul>
 
 <h3>Panenku <span>| Backend Lead, team project | Oct – Dec 2026 | <a href="https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix">Code</a></span></h3>
+<p>Kotlin, Spring Boot, PostgreSQL, Flyway, REST API, Docker</p>
 <ul>
   <li>Led stock reservation and checkout in Spring Boot for an Android marketplace for farmers and buyers.</li>
   <li>Built transactional checkout that prevents overselling and avoids duplicate orders when requests are retried.</li>
+  <li>Calculated totals, delivery fees and transaction limits on the server, confirmed with a signed quote.</li>
+  <li>Developed catalog, cart and scheduling endpoints and integrated them with the Android client.</li>
 </ul>
 
-<h2>Skills</h2>
-<p><b>Machine learning:</b> Python, scikit-learn, XGBoost, PyTorch, SHAP, Pandas, NumPy</p>
-<p><b>LLM and search:</b> RAG, semantic search, BGE-M3, ONNX Runtime, Gemini API</p>
-<p><b>MLOps:</b> MLflow, DVC, Docker, GitHub Actions, Prometheus, Grafana</p>
-<p><b>Backend and data:</b> FastAPI, Spring Boot, PostgreSQL, SQL, REST API</p>
-<p><b>Other:</b> Kotlin, Java, JavaScript, React, Git</p>
+<h3>Satria Gambut <span>| Game Developer, team of four | Oct – Dec 2026 | <a href="https://github.com/AlGibran18/satria-gambut">Code</a> | <a href="https://github.com/AlGibran18/satria-gambut/releases/latest">Download</a></span></h3>
+<p>Godot, GDScript, GitHub Actions</p>
+<ul>
+  <li>Developed gameplay, interface and simulation features for a 3D peatland firefighting game for Windows.</li>
+  <li>Added a firefighting crew and helicopter support, and contributed to the two-layer fire simulation.</li>
+</ul>
 
 <h2>Education</h2>
 <h3>Universitas Brawijaya, Malang <span>| Aug 2024 – 2028 (expected)</span></h3>
 <p>Informatics Engineering, Faculty of Computer Science | GPA: 3.47/4.00</p>
-<p>Coursework: MLOps, Artificial Intelligence, Advanced Artificial Intelligence, Deep Learning, Database Systems</p>
+<p>Coursework: MLOps, Artificial Intelligence, Advanced Artificial Intelligence, Artificial Neural Networks, Deep Learning, Database Systems, Systems Analysis and Design, Algorithms and Data Structures</p>
 
 <h2>Organizational Experience</h2>
 <h3>Lead Coordinator, Mahasiswa Membangun Desa (MMD) Group 52 <span>| Jul – Aug 2026</span></h3>
 <ul>
-  <li>Led a 14-student team that helped 10 small businesses and 17 teachers in Blitar use digital tools.</li>
+  <li>Led a 14-student team in a four-week community service program in Kalitengah Village, Blitar.</li>
+  <li>Guided the team in helping 10 small businesses adopt Google Maps, WhatsApp Business and QRIS payments; 8 of the 10 owners scored higher on the post-test.</li>
+  <li>Supervised digital literacy sessions at two schools, after which all 17 teachers assessed improved.</li>
+  <li>Served as the main contact for village officials and school principals.</li>
 </ul>
 
 <h3>Competition Division Staff &amp; Esports Caster, PORSIMABA 2025 <span>| Sep – Dec 2025</span></h3>
 <ul>
-  <li>Helped prepare brackets, schedules and rules, and cast a 15-team Mobile Legends tournament.</li>
+  <li>Prepared brackets, schedules and rules with the competition division, and coordinated match referees.</li>
+  <li>Provided live commentary for a 15-team Mobile Legends tournament.</li>
 </ul>
 
 <h3>Logistics Staff &amp; OBS Operator, HMDTIF (INTRIVIA &amp; Magang GO 2025) <span>| Aug – Nov 2025</span></h3>
 <ul>
   <li>Operated OBS for the on-screen display at new student orientation and a seminar with about 60 participants.</li>
+  <li>Managed audio playback at the seminar and kept visuals and sound in step with the event rundown.</li>
 </ul>
 
 </body>
