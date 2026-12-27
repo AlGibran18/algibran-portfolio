@@ -5,10 +5,11 @@ import EvidenceChart from './EvidenceChart.jsx';
 import ModelPlayground from './ModelPlayground.jsx';
 import {
   ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, BrainCircuit, ChevronDown, Code2, ExternalLink, FileDown, Maximize2,
-  Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, MousePointer2, Server, Workflow,
+  Github, GraduationCap, Instagram, Linkedin, Mail, MapPin, Menu, Moon, MousePointer2, Server, Sun, Workflow,
   Users, Wrench, X
 } from 'lucide-react';
 import { experiences, navigation, profile, projects, reviews, skillGroups } from './data/portfolio.js';
+import { toggleTheme, useTheme } from './theme.js';
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -136,6 +137,14 @@ function IntroScreen({ onOpen, onComplete }) {
   </div>;
 }
 
+function ThemeToggle() {
+  const dark = useTheme() === 'dark';
+  const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+  return <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={label} title={label}>
+    {dark ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+  </button>;
+}
+
 function Header({ menuOpen, setMenuOpen }) {
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 701px)');
@@ -164,8 +173,11 @@ function Header({ menuOpen, setMenuOpen }) {
     <nav className="header-nav" aria-label="Primary navigation">
       {navigation.map(item => <a key={item.href} href={item.href}>{item.label}</a>)}
     </nav>
-    <a className="header-contact" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={15} /></a>
-    <button type="button" className="header-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
+    <div className="header-actions">
+      <ThemeToggle />
+      <a className="header-contact" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={15} /></a>
+      <button type="button" className="header-menu-button" onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-controls="mobile-menu" aria-label={menuOpen ? 'Close menu' : 'Open menu'}>{menuOpen ? <X /> : <Menu />}</button>
+    </div>
     <nav id="mobile-menu" aria-label="Mobile navigation" className={'mobile-menu' + (menuOpen ? ' is-open' : '')} inert={!menuOpen} aria-hidden={!menuOpen}>
       {navigation.map(item => <a key={item.href} href={item.href} onClick={() => {
         document.querySelector('.header-menu-button')?.focus({ preventScroll: true });
@@ -254,6 +266,7 @@ function AdaptiveNavigation() {
         <span className="adaptive-nav-current">{activeLabel}<ChevronDown size={13} aria-hidden="true" /></span>
         <span className="sr-only">{expanded ? 'Close navigation' : 'Open navigation'}</span>
       </button>
+      {!expanded && <ThemeToggle />}
       <div id="floating-links-left" className="adaptive-nav-links adaptive-nav-left" inert={!expanded} aria-hidden={!expanded}>{renderLinks(navigation.slice(0, 3))}</div>
       <div id="floating-links-right" className="adaptive-nav-links adaptive-nav-right" inert={!expanded} aria-hidden={!expanded}>{renderLinks(navigation.slice(3))}</div>
     </nav>

@@ -1,0 +1,139 @@
+/*
+ * Dark theme. Most colors come from the variables in styles.css, and the rest are listed here by section.
+ * :where() keeps the specificity of the original rules, so hover and active states still win over their base.
+ * A new literal color in styles.css needs a dark partner here.
+ */
+:where(:root[data-theme='dark']) {
+  color-scheme: dark;
+}
+:root[data-theme='dark'] {
+  color: #e6ebe1;
+  background: #141a15;
+  --paper: #141a15;
+  --surface: #1c241d;
+  --ink: #e6ebe1;
+  --muted: #a5b0a2;
+  --line: #303b31;
+  --olive: #a9cb8b;
+  --dark: #2f4431;
+  --sage: #2b382b;
+  --raised: #232d24;
+  --tinted: #28342a;
+  --hover: #313f33;
+  --edge: #3b493c;
+}
+
+/* The intro keeps its original dark green. */
+html[data-theme='dark'].intro-active, html[data-theme='dark'].intro-active body { background: #202b24; }
+:where([data-theme='dark']) .intro-panel { background: #202b24; }
+:where([data-theme='dark']) .intro-trace { stroke: #dce5d4; }
+:where([data-theme='dark']) ::selection { color: #18221c; }
+
+/* Header and floating navigation */
+:where([data-theme='dark']) :is(.button-secondary, .header-contact) { background: #ffffff0a; border-color: var(--edge); box-shadow: none; }
+:where([data-theme='dark']) :is(.button-secondary, .header-contact, .theme-toggle):hover { background: var(--hover); border-color: var(--olive); }
+:where([data-theme='dark']) .adaptive-nav { background: #1f2820f0; border-color: #465547; box-shadow: 0 8px 26px #0007; }
+:where([data-theme='dark']) .adaptive-nav-links a:hover { background: var(--hover); }
+:where([data-theme='dark']) .adaptive-nav-links a.is-active { background: #344534; box-shadow: none; }
+:where([data-theme='dark']) .adaptive-nav-toggle { background: transparent; box-shadow: none; }
+:where([data-theme='dark']) .mobile-menu { background: #1f2820; box-shadow: 0 16px 38px #0008; }
+
+/* Hero */
+:where([data-theme='dark']) .button-primary { border-color: transparent; background: linear-gradient(145deg, #cdeba0, #b2d886 72%); box-shadow: 0 6px 15px #0004; color: #18221c; }
+:where([data-theme='dark']) .button-primary:hover { background: linear-gradient(145deg, #d9f3b1, #bfe295 76%); box-shadow: 0 10px 22px #0005; }
+:where([data-theme='dark']) .hero-status { color: #cfe0c2; }
+:where([data-theme='dark']) .status-dot { background: #8fc069; }
+:where([data-theme='dark']) .hero-art-photo::before { border-color: #4a5d45; background: radial-gradient(ellipse at 53% 44%, #5b7350 0%, #33422f 58%, #141a1500 100%); }
+:where([data-theme='dark']) .hero-monogram { border-color: #cbdab9; color: #202b24; box-shadow: 0 9px 24px #0005; }
+:where([data-theme='dark']) .hero-monogram span { color: #49633e; }
+:where([data-theme='dark']) .hero-orbit { border-color: #6f8a5c80; }
+:where([data-theme='dark']) .hero-orbit-satellite { border-color: var(--paper); }
+:where([data-theme='dark']) .hero-orbit-satellite-secondary { background: #6d9152; }
+
+/* About and experience */
+:where([data-theme='dark']) .profile-card { background: linear-gradient(155deg, #242f25 8%, #1c241d 100%); border-color: var(--edge); box-shadow: 0 18px 40px #0004; }
+:where([data-theme='dark']) .experience-toolbar button:not(:disabled):hover { background: var(--hover); }
+:where([data-theme='dark']) .experience-card { background: linear-gradient(160deg, #222b23 0%, #1c241d 100%); box-shadow: 0 4px 14px #0003; }
+:where([data-theme='dark']) .experience-card:nth-child(2) { background: linear-gradient(155deg, #2d3b2d, #222c23); border-color: #43543f; }
+:where([data-theme='dark']) .experience-card-icon { background: #2d3a2d; border-color: #43533f; }
+:where([data-theme='dark']) .experience-card:nth-child(2) .experience-card-icon { background: #42593f; border-color: #42593f; }
+:where([data-theme='dark']) .experience-card-tags span { border-color: #435143; color: #c3d1ba; }
+
+/* Technology. The badges stay light, because several logos are dark. */
+:where([data-theme='dark']) .tech-orbit-center { border-color: #45563f; background: radial-gradient(circle at 30% 25%, #3b4d38, #263226 72%); box-shadow: 0 4px 15px #0005; }
+:where([data-theme='dark']) .tech-orbit-track { border-color: #364337; }
+:where([data-theme='dark']) .tech-orbit-badge { border-color: #b9c4b3; background: linear-gradient(145deg, #eef2ea, #dbe3d5); box-shadow: 0 4px 13px #0005; }
+:where([data-theme='dark']) :is(.tech-tabs button, .work-index-list button) { box-shadow: none; }
+:where([data-theme='dark']) :is(.tech-tabs button.is-active, .work-index-list button.is-active) { background: linear-gradient(145deg, #45603f, var(--dark)); border-color: #587250; box-shadow: none; }
+:where([data-theme='dark']) .tech-pills li { border-color: #3f4e3d; background: var(--tinted); color: #cbdabf; }
+
+/* Project folders */
+:where([data-theme='dark']) .work-stage { background: radial-gradient(ellipse at 50% 50%, #2836294d, #141a1500 65%); }
+:where([data-theme='dark']) .work-orbit-guide { border-color: #3f4d3e; }
+:where([data-theme='dark']) .work-wheel-card { --folder-tint: #35432f; }
+:where([data-theme='dark']) .work-wheel-card.airquality { --folder-tint: #2d454b; }
+:where([data-theme='dark']) .work-wheel-card.satria { --folder-tint: #374d2d; }
+:where([data-theme='dark']) .work-wheel-card.pasalkerja { --folder-tint: #57501f; }
+:where([data-theme='dark']) .work-wheel-card.panenku { --folder-tint: #4d432b; }
+:where([data-theme='dark']) .work-wheel-card.countvision { --folder-tint: #453b52; }
+:where([data-theme='dark']) .folder-cover::after { background: linear-gradient(140deg, var(--folder-tint), transparent 38%, #141a1560 100%); }
+:where([data-theme='dark']) .folder-front { border-color: #465546; background: linear-gradient(155deg, #2e392f 0%, #263027 60%, var(--folder-tint) 100%); box-shadow: inset 0 1px 1px #ffffff14, 0 10px 20px #0005; }
+:where([data-theme='dark']) .folder-front::before { background: linear-gradient(115deg, #ffffff12, #ffffff05 42%, transparent 65%); }
+:where([data-theme='dark']) .folder-document { box-shadow: 0 3px 9px #0006; }
+:where([data-theme='dark']) .work-section .work-stage .folder-document { border-color: #cfd6ca; background: #cfd6ca; }
+:where([data-theme='dark']) .folder-action { background: #1c241d; border-color: #4a5a49; }
+:where([data-theme='dark']) .work-wheel-card.is-active .folder-front { border-color: #7d9a6a; box-shadow: inset 0 1px 1px #ffffff1c, 0 9px 21px #0006; }
+:where([data-theme='dark']) .work-center-open, :where([data-theme='dark']) .contact-actions a { border-color: #4b5b49; background: #ffffff0a; box-shadow: none; }
+:where([data-theme='dark']) .work-center-open:hover { background: var(--hover); }
+:where([data-theme='dark']) .work-section:not(.is-compact) .work-index-list { scrollbar-color: #4a5a49 transparent; }
+:where([data-theme='dark']) .project-visual-fallback { background: var(--tinted); }
+
+/* Case studies */
+:where([data-theme='dark']) .project-modal-backdrop { background: #070b08cc; }
+:where([data-theme='dark']) .project-modal-top button:hover, :where([data-theme='dark']) .case-study-nav button:hover { background: var(--hover); }
+:where([data-theme='dark']) .case-study-meta { background: var(--raised); border-color: var(--edge); }
+:where([data-theme='dark']) .case-study-meta > div { border-bottom-color: var(--edge); }
+:where([data-theme='dark']) .project-modal-status { border-color: #52644c; }
+:where([data-theme='dark']) .case-metric { background: var(--tinted); border-color: var(--edge); }
+:where([data-theme='dark']) .case-study-nav button[aria-current='location'] { background: #42593f; border-color: #587250; }
+:where([data-theme='dark']) .case-video video { background: #0d120e; }
+:where([data-theme='dark']) :is(.case-study-step, .case-evidence) { background: var(--raised); }
+:where([data-theme='dark']) .case-step-number { background: #394a35; }
+:where([data-theme='dark']) .case-contribution { background: var(--tinted); border-color: var(--edge); }
+:where([data-theme='dark']) .case-contribution p { color: #cbd8c2; }
+:where([data-theme='dark']) :is(.project-tags span, .case-toolkit-tools span) { background: #2d392d; border-color: #43523f; color: #c8d8bd; }
+:where([data-theme='dark']) .case-evidence-image { background: #2b362b; }
+:where([data-theme='dark']) .case-evidence-expand { border-color: #4b5b49; background: #1c241df0; box-shadow: 0 4px 15px #0006; }
+:where([data-theme='dark']) .case-study-sources a { background: var(--raised); }
+:where([data-theme='dark']) .case-study-sources a:hover { background: var(--hover); border-color: #587250; }
+:where([data-theme='dark']) .project-modal-link:hover { background: #3c553d; }
+:where([data-theme='dark']) .evidence-preview { box-shadow: 0 24px 70px #000a; }
+:where([data-theme='dark']) .evidence-preview::backdrop { background: #070b08d6; }
+
+/* Charts */
+:where([data-theme='dark']) .case-evidence-chart { background: #202921; }
+:where([data-theme='dark']) .chart-bar.is-quiet { background: #5d6d59; }
+:where([data-theme='dark']) :is(.chart-bar, .chart-legend i).is-positive { background: #dd7f4b; }
+:where([data-theme='dark']) :is(.chart-bar, .chart-legend i).is-negative { background: #3f9fce; }
+:where([data-theme='dark']) .chart-zero { background: #6d7b69; }
+:where([data-theme='dark']) .chart-rows tr.is-active .chart-bar { filter: brightness(1.12); }
+
+/* The model demo is dark in both themes, so here it is set apart from the page. */
+:where([data-theme='dark']) .playground { background: #1d2820; }
+
+/* Contact */
+:where([data-theme='dark']) .contact-section { background: radial-gradient(ellipse at 50% 44%, #26342680, transparent 66%); }
+:where([data-theme='dark']) .contact-orb.liquid-orb::before { background: radial-gradient(closest-side, #0009, #6f9a4a24 55%, transparent); }
+:where([data-theme='dark']) .liquid-orb canvas { filter: brightness(.86); }
+:where([data-theme='dark']) .contact-actions a:hover { background: linear-gradient(145deg, #587a49, var(--dark)); border-color: #6f8f5f; }
+
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  :where([data-theme='dark']) :is(.hero-line.hero-accent, .section-heading h2 span, .work-heading h2 em, .contact-main h2 em) {
+    background-image: linear-gradient(105deg, #a3c886, #b9dc98 30%, #cdeca8 50%, #a9cd88 72%, #b9dc98);
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  :where([data-theme='dark']) .experience-card:hover { border-color: #587250; box-shadow: 0 11px 24px #0005; }
+  :where([data-theme='dark']) .work-wheel-card:hover .folder-front { border-color: #7d9a6a; box-shadow: inset 0 1px 1px #ffffff1c, 0 13px 25px #0007; }
+  :where([data-theme='dark']) .case-evidence-image:hover .case-evidence-expand { background: #42593f; }
+}

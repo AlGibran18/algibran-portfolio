@@ -69,6 +69,7 @@ The site also includes a technical review of [CountVision](https://github.com/An
 - **AI demo:** a small neural network that visitors train in the browser, written without ML libraries
 - **Profile:** experience, technology stack, and a downloadable CV
 - **Accessibility:** keyboard navigation, a skip link, and reduced-motion support
+- **Light and dark themes** that follow the device and remember the visitor's choice
 - **Responsive layouts** for phone, tablet, and desktop
 - **Search and social metadata**, sitemap, and structured data generated at build time
 
@@ -140,6 +141,7 @@ algibran-portfolio/
 - **Reviews of other teams' work:** `reviews`, shown in the project wheel with a review label
 - **CV:** replace `public/Mochammad-Fani-Al-Gibran-CV.pdf`, keeping the file name
 - **Layout, colors, and animation:** `src/styles.css`
+- **Dark theme:** `src/dark.css`. A new fixed color in `src/styles.css` needs a dark partner there
 
 ## Deployment
 

@@ -18,6 +18,16 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" as="image" imagesrcset="/images/gibran-hero-480.webp 480w, /images/gibran-hero-768.webp 768w, /images/gibran-hero-1024.webp 1024w" imagesizes="(max-width: 700px) 90vw, (max-width: 1080px) 46vw, 520px" fetchpriority="high" />
     <script>
+      // Choose the theme before the first paint: the saved choice, or else the device setting.
+      (function (root) {
+        var theme = null;
+        try { theme = localStorage.getItem('portfolio-theme'); } catch (error) { /* Storage is blocked. */ }
+        if (theme !== 'dark' && theme !== 'light') theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        root.dataset.theme = theme;
+        if (theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#141a15';
+      })(document.documentElement);
+    </script>
+    <script>
       // Hide the plain text version while the app loads, on the intro color when the intro will play.
       (function (root) {
         var seen = false;
