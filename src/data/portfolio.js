@@ -715,7 +715,7 @@ export const projects = [
       ],
       sources: [
         {
-          label: 'Overview, quick start, and roadmap',
+          label: 'Overview, results, and quick start',
           href: 'https://github.com/AlGibran18/pasalkerja/blob/main/README.md',
         },
         {
