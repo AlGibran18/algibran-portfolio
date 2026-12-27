@@ -598,7 +598,7 @@ export const projects = [
       height: 1080,
       label: 'PasalKerja demo video',
       caption: 'The longest fixed-term contract is five years for an event in March 2025, and two years with two extensions for one in December 2026. A question about the holiday allowance is refused, because the law it holds does not answer it.',
-      note: '46 seconds, no sound. Recorded from the public demo with stored answers.',
+      note: '53 seconds with captions, no sound. Recorded from the public demo with stored answers.',
     },
     theme: 'pasalkerja',
     folder: { cover: '/images/projects/folders/pasalkerja-cover.webp', paper: '/images/projects/folders/pasalkerja-paper.webp', back: '/images/projects/folders/pasalkerja-back.webp' },
