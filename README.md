@@ -78,10 +78,10 @@ Technologies and practices I use across my projects, as listed on the site:
 
 | Area | Technologies |
 | --- | --- |
-| **AI and machine learning** | Python, Scikit-learn, XGBoost, PyTorch, SHAP, RAG, Semantic search, BGE-M3, Gemini API, YOLO11n, OpenCV, Pandas, NumPy |
-| **Backend and systems** | Java, PHP, Kotlin, SQL, OOP, Spring Boot, PostgreSQL, REST API, UML |
-| **Frontend** | HTML, CSS, JavaScript, React, Responsive Design, Figma |
-| **Tools and engineering** | Git, GitHub, Docker, GitHub Actions, MLflow, DVC, Prometheus, Grafana, FastAPI, Godot |
+| **AI and machine learning** | Python, Scikit-learn, XGBoost, PyTorch, SHAP, RAG, Semantic search, BGE-M3, ONNX Runtime, Gemini API, YOLO11n, OpenCV, Pandas, NumPy |
+| **Backend and systems** | Java, PHP, Kotlin, SQL, OOP, Spring Boot, PostgreSQL, REST API, UML, Requirements analysis |
+| **Frontend** | HTML, CSS, JavaScript, React, Streamlit, Responsive Design, Figma |
+| **Tools and engineering** | Git, GitHub, Docker, GitHub Actions, MLflow, DVC, Prometheus, Grafana, FastAPI, Godot, GDScript |
 
 **This website** is built with React, Vite, JavaScript, CSS, and Lucide React.
 

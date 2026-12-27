@@ -61,7 +61,7 @@ export const experiences = [
     title: 'Lead Coordinator',
     organization: 'Mahasiswa Membangun Desa · Group 52',
     period: 'JUL — AUG 2026',
-    description: 'Led a 14-student team that delivered three digital programs in Kalitengah Village, Blitar. The team helped 10 small businesses go digital and trained 17 teachers.',
+    description: 'Led a 14-student team for four weeks in Kalitengah Village, Blitar. We helped 10 small businesses adopt digital tools, and 8 owners scored higher on the post-test. All 17 teachers assessed improved.',
     tags: ['Leadership', 'Coordination', 'Community service'],
     icon: 'community',
   },
@@ -91,7 +91,7 @@ export const experiences = [
     title: 'Competition Staff & Esports Caster',
     organization: 'PORSIMABA 2025 · Competition Division',
     period: 'SEP — DEC 2025',
-    description: 'Helped prepare brackets, schedules, and rules, and cast a Mobile Legends tournament with 15 teams.',
+    description: 'Prepared brackets, schedules, and rules with the competition division, coordinated match referees, and cast a Mobile Legends tournament with 15 teams.',
     tags: ['Event planning', 'Casting', 'Teamwork'],
     icon: 'community',
   },
@@ -101,7 +101,7 @@ export const experiences = [
     title: 'Logistics Staff & OBS Operator',
     organization: 'HMDTIF · INTRIVIA & Magang GO 2025',
     period: 'AUG — NOV 2025',
-    description: 'Worked in the equipment (perlengkapan) division of two student events and operated OBS for the on-screen display.',
+    description: 'Operated OBS for the on-screen display at new student orientation and a seminar with about 60 participants, where I also managed audio playback.',
     tags: ['OBS', 'Logistics', 'Live events'],
     icon: 'community',
   },
@@ -111,22 +111,22 @@ export const skillGroups = [
   {
     label: 'AI & MACHINE LEARNING',
     description: 'Exploring predictive modelling, retrieval-augmented generation, and computer vision.',
-    skills: ['Python', 'Scikit-learn', 'XGBoost', 'PyTorch', 'SHAP', 'RAG', 'Semantic search', 'BGE-M3', 'Gemini API', 'YOLO11n', 'OpenCV', 'Pandas', 'NumPy'],
+    skills: ['Python', 'Scikit-learn', 'XGBoost', 'PyTorch', 'SHAP', 'RAG', 'Semantic search', 'BGE-M3', 'ONNX Runtime', 'Gemini API', 'YOLO11n', 'OpenCV', 'Pandas', 'NumPy'],
   },
   {
     label: 'BACKEND & SYSTEMS',
     description: 'APIs, data models, requirements and application architecture used in software projects.',
-    skills: ['Java', 'PHP', 'Kotlin', 'SQL', 'OOP', 'Spring Boot', 'PostgreSQL', 'REST API', 'UML'],
+    skills: ['Java', 'PHP', 'Kotlin', 'SQL', 'OOP', 'Spring Boot', 'PostgreSQL', 'REST API', 'UML', 'Requirements analysis'],
   },
   {
     label: 'FRONTEND',
     description: 'Building responsive interfaces and translating design ideas into usable web experiences.',
-    skills: ['HTML', 'CSS', 'JavaScript', 'React', 'Responsive Design', 'Figma'],
+    skills: ['HTML', 'CSS', 'JavaScript', 'React', 'Streamlit', 'Responsive Design', 'Figma'],
   },
   {
     label: 'TOOLS & ENGINEERING',
     description: 'Tools for version control, experimentation, deployment, and collaboration.',
-    skills: ['Git', 'GitHub', 'Docker', 'GitHub Actions', 'MLflow', 'DVC', 'Prometheus', 'Grafana', 'FastAPI', 'Godot'],
+    skills: ['Git', 'GitHub', 'Docker', 'GitHub Actions', 'MLflow', 'DVC', 'Prometheus', 'Grafana', 'FastAPI', 'Godot', 'GDScript'],
   },
 ];
 
