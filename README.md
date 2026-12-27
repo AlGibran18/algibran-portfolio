@@ -31,8 +31,8 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
     <td width="50%" valign="top">
       <img src="docs/images/pasalkerja.webp" alt="PasalKerja page with a question, a timeline of the laws, the answer, and the quoted lines in the official PDF">
       <h3>3. PasalKerja</h3>
-      <p><b>End-to-end RAG developer</b> · In progress, version 0.8</p>
-      <p>Answers questions about Indonesian labor law with the rules in force on the date of the event, and refuses without a legal basis. On 30 development questions, 33 of 34 citations were right and all 6 trap questions were refused. The final evaluation has not been run yet. Not legal advice.</p>
+      <p><b>End-to-end RAG developer</b> · Completed, version 1.0</p>
+      <p>Answers questions about Indonesian labor law with the rules in force on the date of the event, and refuses without a legal basis. In a final test on 86 locked questions, 48 of 56 answers were right and complete, and 28 of 30 trap questions were refused. Not legal advice.</p>
       <p>Python, BGE-M3, Gemini API, FastAPI, React, Docker Compose, Prometheus, Grafana</p>
       <p><a href="https://github.com/AlGibran18/pasalkerja">Code</a> · <a href="https://algibran18.github.io/pasalkerja/">Live demo</a></p>
     </td>

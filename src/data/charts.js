@@ -113,13 +113,13 @@ export const charts = {
   },
   pasalSearch: {
     title: 'Semantic search found the most articles',
-    subtitle: 'Questions with every needed article in the first five results, out of 24. Higher is better.',
-    footnote: 'Development questions, also used to choose the model. The final questions have not been scored.',
+    subtitle: 'Questions with every needed article in the first five results, out of 56. Higher is better.',
+    footnote: 'Final test on locked questions, scored once',
     decimals: 0,
     rows: [
-      { label: 'Keyword (BM25)', value: 13, note: '54% (95% range: 35% to 72%). It misses questions that use everyday words.', quiet: true },
-      { label: 'Fused', value: 20, note: '83% (95% range: 64% to 93%). Keyword and semantic rankings combined.', quiet: true },
-      { label: 'Semantic (BGE-M3)', value: 21, note: '88% (95% range: 69% to 96%). The default in PasalKerja.' },
+      { label: 'Keyword (BM25)', value: 31, note: '55% (95% range: 42% to 68%). It misses questions that use everyday words.', quiet: true },
+      { label: 'Fused', value: 39, note: '70% (95% range: 57% to 80%). Keyword and semantic rankings combined.', quiet: true },
+      { label: 'Semantic (BGE-M3)', value: 47, note: '84% (95% range: 72% to 91%). The default in PasalKerja.' },
     ],
   },
   countingError: {
