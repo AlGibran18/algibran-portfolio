@@ -677,6 +677,7 @@ img { display: block; max-width: 100%; }
 .work-wheel-card.satria { --folder-tint: #d9e8ce; }
 .work-wheel-card.pasalkerja { --folder-tint: #f0e6b4; }
 .work-wheel-card.panenku { --folder-tint: #eae1c7; }
+.work-wheel-card.warkrs { --folder-tint: #d5daf2; }
 .work-wheel-card.countvision { --folder-tint: #e4dceb; }
 .work-wheel-card { opacity: var(--folder-opacity, 1); visibility: var(--folder-visibility, visible); pointer-events: var(--folder-pointer, auto); z-index: var(--folder-layer, 3); }
 .work-wheel-card:hover, .work-wheel-card:focus-visible { z-index: 30; }
@@ -815,7 +816,7 @@ img { display: block; max-width: 100%; }
 }
 .work-center-open:hover { background: #e4ebdb; border-color: var(--olive); }
 .work-index { grid-row: 3; min-width: 0; z-index: 5; }
-.work-index-list { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+.work-index-list { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
 .work-index-list button {
   display: grid;
   grid-template-columns: 21px minmax(0, 1fr);
@@ -2255,6 +2256,7 @@ img { display: block; max-width: 100%; }
   .work-index-list button:nth-child(4) { --control-order: 3; }
   .work-index-list button:nth-child(5) { --control-order: 4; }
   .work-index-list button:nth-child(6) { --control-order: 5; }
+  .work-index-list button:nth-child(7) { --control-order: 6; }
 
   .contact-main.is-visible .contact-orb {
     animation: contact-orb-enter 1250ms var(--ease-out) 100ms backwards;
@@ -2690,8 +2692,10 @@ img { display: block; max-width: 100%; }
 @media (max-width: 700px) {
   .work-section.is-compact .folder-category { display: none; }
 }
-/* Six projects share one row, so tablets need tighter buttons. */
-@media (min-width: 701px) and (max-width: 900px) {
-  .work-section:not(.is-compact) .work-index-list { grid-template-columns: repeat(6, minmax(min-content, 1fr)); gap: 6px; }
-  .work-section:not(.is-compact) .work-index-list button { grid-template-columns: 16px minmax(min-content, 1fr); gap: 4px; padding-inline: 7px; font-size: 11.5px; }
+/* Seven entries do not fit one row on tablets, and leave one alone in a list with two columns. */
+@media (min-width: 701px) and (max-width: 1023px) {
+  .work-section:not(.is-compact) .work-index-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 361px) {
+  .work-section.is-compact .work-index-list button:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }

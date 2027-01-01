@@ -122,6 +122,22 @@ export const charts = {
       { label: 'Semantic (BGE-M3)', value: 47, note: '84% (95% range: 72% to 91%). The default in PasalKerja.' },
     ],
   },
+  krsLatency: {
+    title: 'Every run stayed below the target',
+    subtitle: 'p95 enrollment time of the safe engine in ms. A full bar is the target of 500 ms.',
+    footnote: '10,000 simulated students in each run, on one laptop. Queue time is not included.',
+    decimals: 0,
+    domain: [0, 500],
+    unit: ' ms',
+    rows: [
+      { label: 'Run 1', value: 214, note: 'The slowest of the six runs. 95% of the enrollments took at most 214 ms.' },
+      { label: 'Run 2', value: 113, note: '95% of the enrollments took at most 113 ms.', quiet: true },
+      { label: 'Run 3', value: 78, note: '95% of the enrollments took at most 78 ms.', quiet: true },
+      { label: 'Run 4', value: 82, note: '95% of the enrollments took at most 82 ms.', quiet: true },
+      { label: 'Run 5', value: 53, note: '95% of the enrollments took at most 53 ms.', quiet: true },
+      { label: 'Run 6', value: 47, note: 'The fastest of the six runs. 95% of the enrollments took at most 47 ms.', quiet: true },
+    ],
+  },
   countingError: {
     title: 'Counting error by preprocessing',
     subtitle: 'Mean absolute error in grapes per photo, 24 test photos. Lower is better.',

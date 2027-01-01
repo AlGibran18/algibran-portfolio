@@ -75,6 +75,7 @@ html[data-theme='dark'].intro-active, html[data-theme='dark'].intro-active body 
 :where([data-theme='dark']) .work-wheel-card.satria { --folder-tint: #374d2d; }
 :where([data-theme='dark']) .work-wheel-card.pasalkerja { --folder-tint: #57501f; }
 :where([data-theme='dark']) .work-wheel-card.panenku { --folder-tint: #4d432b; }
+:where([data-theme='dark']) .work-wheel-card.warkrs { --folder-tint: #333d6b; }
 :where([data-theme='dark']) .work-wheel-card.countvision { --folder-tint: #453b52; }
 :where([data-theme='dark']) .folder-cover::after { background: linear-gradient(140deg, var(--folder-tint), transparent 38%, #141a1560 100%); }
 :where([data-theme='dark']) .folder-front { border-color: #465546; background: linear-gradient(155deg, #2e392f 0%, #263027 60%, var(--folder-tint) 100%); box-shadow: inset 0 1px 1px #ffffff14, 0 10px 20px #0005; }
