@@ -19,48 +19,48 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
       <p><a href="https://github.com/AlGibran18/jakarta-pm25-forecasting-mlops">Code</a> · <a href="https://algibran18.github.io/jakarta-pm25-forecasting-mlops/">Live dashboard</a></p>
     </td>
     <td width="50%" valign="top">
-      <img src="docs/images/machineguard.webp" alt="MachineGuard dashboard with a failure score, alert threshold, and anomaly score">
-      <h3>2. MachineGuard AI</h3>
-      <p><b>End-to-end MLOps developer</b> · Completed, version 1.1</p>
-      <p>Scores machine failure risk and explains each score. Detected 44 of 51 failures with 11 false alarms on the synthetic AI4I 2020 dataset. New models pass approval and gradual traffic, and can be rolled back.</p>
-      <p>Python, XGBoost, SHAP, MLflow, FastAPI, Streamlit, Docker Compose, Grafana</p>
-      <p><a href="https://github.com/AlGibran18/MachineGuard-AI">Code</a> · <a href="https://machineguard-algibran.streamlit.app">Live demo</a></p>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
       <img src="docs/images/pasalkerja.webp" alt="PasalKerja page with a question, a timeline of the laws, the answer, and the quoted lines in the official PDF">
-      <h3>3. PasalKerja</h3>
+      <h3>2. PasalKerja</h3>
       <p><b>End-to-end RAG developer</b> · Completed, version 1.0</p>
       <p>Answers questions about Indonesian labor law with the rules in force on the date of the event, and refuses without a legal basis. In a final test on 86 locked questions, 48 of 56 answers were right and complete, and 28 of 30 trap questions were refused. Not legal advice.</p>
       <p>Python, BGE-M3, Gemini API, FastAPI, React, Docker Compose, Prometheus, Grafana</p>
       <p><a href="https://github.com/AlGibran18/pasalkerja">Code</a> · <a href="https://algibran18.github.io/pasalkerja/">Live demo</a></p>
     </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/machineguard.webp" alt="MachineGuard dashboard with a failure score, alert threshold, and anomaly score">
+      <h3>3. MachineGuard AI</h3>
+      <p><b>End-to-end MLOps developer</b> · Completed, version 1.1</p>
+      <p>Scores machine failure risk and explains each score. Detected 44 of 51 failures with 11 false alarms on the synthetic AI4I 2020 dataset. New models pass approval and gradual traffic, and can be rolled back.</p>
+      <p>Python, XGBoost, SHAP, MLflow, FastAPI, Streamlit, Docker Compose, Grafana</p>
+      <p><a href="https://github.com/AlGibran18/MachineGuard-AI">Code</a> · <a href="https://machineguard-algibran.streamlit.app">Live demo</a></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/war-krs.webp" alt="Two lecture halls after the same requests: 44 students for 40 seats with the naive engine, and 40 with the safe engine">
+      <h3>4. War KRS</h3>
+      <p><b>End-to-end backend developer</b> · Completed, version 1.1</p>
+      <p>A course registration simulator that keeps class quotas correct under a rush. The safe engine broke no rule in 6 load tests with 10,000 simulated students each, and lost no accepted enrollment in 60 forced stops. All tests ran on one laptop, and there is no login.</p>
+      <p>Kotlin, Spring Boot, PostgreSQL, Redis, Docker, k6</p>
+      <p><a href="https://github.com/AlGibran18/war-krs">Code</a> · <a href="https://algibran18.github.io/war-krs/">Live demo</a></p>
+    </td>
+  </tr>
+  <tr>
     <td width="50%" valign="top">
       <img src="docs/images/panenku.webp" alt="Five Panenku app screens: cart, checkout, buyer home, farmer stock, and farmer dashboard">
-      <h3>4. Panenku</h3>
+      <h3>5. Panenku</h3>
       <p><b>Backend lead, stock and checkout</b> · Team academic MVP</p>
       <p>An Android marketplace that connects farmers and buyers, with stock reservation and safe checkout retries. Screens are rendered from the app's UI code with sample data.</p>
       <p>Kotlin, Spring Boot, PostgreSQL, Jetpack Compose, Docker</p>
       <p><a href="https://github.com/AlGibran18/Panenku/tree/feature/gibran-integrasi-bugfix">Code</a></p>
     </td>
-  </tr>
-  <tr>
     <td width="50%" valign="top">
       <img src="docs/images/satria-gambut.webp" alt="Third-person view of a firefighter facing a peatland fire in the game">
-      <h3>5. Satria Gambut</h3>
+      <h3>6. Satria Gambut</h3>
       <p><b>Full-stack game developer</b> · Team academic project, version 1.0.1</p>
       <p>A 3D game about peatland-fire response, with risk planning, firefighting tools, helicopter support, and mission reports. Free for 64-bit Windows, with automated tests and builds. The scene shown was staged with a script.</p>
       <p>Godot Engine, GDScript, Cellular Automata, GitHub Actions</p>
       <p><a href="https://github.com/AlGibran18/satria-gambut">Code</a> · <a href="https://github.com/AlGibran18/satria-gambut/releases/latest">Download for Windows</a></p>
-    </td>
-    <td width="50%" valign="top">
-      <img src="docs/images/war-krs.webp" alt="Two lecture halls after the same requests: 44 students for 40 seats with the naive engine, and 40 with the safe engine">
-      <h3>6. War KRS</h3>
-      <p><b>End-to-end backend developer</b> · Completed, version 1.1</p>
-      <p>A course registration simulator that keeps class quotas correct under a rush. The safe engine broke no rule in 6 load tests with 10,000 simulated students each, and lost no accepted enrollment in 60 forced stops. All tests ran on one laptop, and there is no login.</p>
-      <p>Kotlin, Spring Boot, PostgreSQL, Redis, Docker, k6</p>
-      <p><a href="https://github.com/AlGibran18/war-krs">Code</a> · <a href="https://algibran18.github.io/war-krs/">Live demo</a></p>
     </td>
   </tr>
 </table>
