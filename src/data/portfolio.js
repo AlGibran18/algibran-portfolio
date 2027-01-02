@@ -116,7 +116,7 @@ export const skillGroups = [
   {
     label: 'BACKEND & SYSTEMS',
     description: 'APIs, data models, requirements and application architecture used in software projects.',
-    skills: ['Java', 'PHP', 'Kotlin', 'SQL', 'OOP', 'Spring Boot', 'PostgreSQL', 'REST API', 'UML', 'Requirements analysis'],
+    skills: ['Java', 'PHP', 'Kotlin', 'SQL', 'OOP', 'Spring Boot', 'PostgreSQL', 'Redis', 'REST API', 'UML', 'Requirements analysis'],
   },
   {
     label: 'FRONTEND',
@@ -126,7 +126,7 @@ export const skillGroups = [
   {
     label: 'TOOLS & ENGINEERING',
     description: 'Tools for version control, experimentation, deployment, and collaboration.',
-    skills: ['Git', 'GitHub', 'Docker', 'GitHub Actions', 'MLflow', 'DVC', 'Prometheus', 'Grafana', 'FastAPI', 'Godot', 'GDScript'],
+    skills: ['Git', 'GitHub', 'Docker', 'GitHub Actions', 'MLflow', 'DVC', 'Prometheus', 'Grafana', 'k6', 'FastAPI', 'Godot', 'GDScript'],
   },
 ];
 
@@ -747,10 +747,10 @@ export const projects = [
     highlight: '0 broken rules in 6 safe-engine load tests, each with 10,000 simulated students',
     subtitle: 'Course registration that keeps class sizes correct under a rush',
     category: 'BACKEND / CONCURRENCY',
-    status: 'COMPLETED · VERSION 1.1',
+    status: 'COMPLETED · VERSION 1.2',
     type: 'Independent project',
     role: 'End-to-end backend developer',
-    description: 'A course registration simulator that keeps class quotas correct while thousands of simulated students enroll at once. It sends the same requests to a naive and a safe engine, and a checker counts every broken rule. KRS is the course plan that Indonesian students fill in each semester. The public demo is in Indonesian and English.',
+    description: 'A course registration simulator that keeps class quotas correct while thousands of simulated students enroll at once. It sends the same requests to different engines, and a checker counts every broken rule. KRS is the course plan that Indonesian students fill in each semester. The public demo is in Indonesian and English.',
     stack: ['Kotlin', 'Spring Boot', 'PostgreSQL', 'Redis', 'Docker', 'k6'],
     href: 'https://github.com/AlGibran18/war-krs',
     demo: 'https://algibran18.github.io/war-krs/',
@@ -780,8 +780,12 @@ export const projects = [
       problem: 'When course registration opens, many students want the same classes at the same moment. A system that counts the free seats first and saves later can accept more students than there are seats, because another request can slip in between the two steps.',
       approach: [
         {
-          title: 'Two engines, the same requests',
-          description: 'The naive engine counts and then saves. The safe engine locks the student row, then checks and takes the seat in one SQL statement. Both receive the same requests.',
+          title: 'The same requests for every engine',
+          description: 'The naive engine counts and then saves. The safe engine locks the student row, then checks and takes the seat in one SQL statement. Every engine receives the same requests.',
+        },
+        {
+          title: 'Would a unique index be enough?',
+          description: 'A third engine runs the naive code on tables with a unique index against repeated courses. This shows which mistakes the index stops and which ones still need locking.',
         },
         {
           title: 'PostgreSQL decides, Redis queues',
@@ -797,16 +801,16 @@ export const projects = [
         },
       ],
       toolkit: [
-        { area: 'Application', tools: ['Kotlin', 'Spring Boot'], use: 'Both engines, the queue, and the checker that counts broken rules.' },
+        { area: 'Application', tools: ['Kotlin', 'Spring Boot'], use: 'The three engines, the queue, and the checker that counts broken rules.' },
         { area: 'Data', tools: ['PostgreSQL'], use: 'Seats, enrollments, and stored answers, with row locks and transactions.' },
         { area: 'Queue', tools: ['Redis'], use: 'The order of the waiting students. It never decides about a seat.' },
         { area: 'Load tests', tools: ['k6'], use: 'Simulated students who join the queue and enroll.' },
         { area: 'Delivery', tools: ['Docker', 'GitHub Actions'], use: 'The whole system in containers, and automated tests for every pull request.' },
       ],
       contributionHeading: 'My contribution',
-      contributionIntro: 'I develop this project independently, from the database design and both engines to the tests and public demo.',
+      contributionIntro: 'I wrote the core of this project myself, including the safe enrollment engine and its SQL. I used an AI assistant for parts of the code, tests, and documentation.',
       contributions: [
-        'Built both engines and a checker that counts every broken rule after a run.',
+        'Built the three engines and a checker that counts every broken rule after a run.',
         'Added a virtual queue with Redis and stored answers that make a repeated request safe.',
         'Ran load tests, 100 smaller rushes, and 60 forced stops, and published the reports in the repository.',
         'Built the public demo, where visitors can join a rush and replay a recorded load test.',
@@ -828,12 +832,13 @@ export const projects = [
           detail: '60 forced stops, safe engine only',
         },
       ],
-      results: 'In 100 rushes of 1,000 simulated students without double clicks, the naive engine put more students than seats in a class in 96 rushes, and the safe engine in none. The application, PostgreSQL, or Redis was forced to stop 60 times while the safe engine was running, and no accepted enrollment was lost. In the six load tests with 10,000 simulated students, the highest p95 enrollment time of the safe engine was 214 ms without the time in the queue. The target was below 500 ms.',
+      results: 'In 100 rushes of 1,000 simulated students without double clicks, the naive engine put more students than seats in a class in 96 rushes, and the safe engine in none. In a separate measurement of 100 rushes with double clicks, the index stopped every repeated course, but 99 of the 100 rushes still broke another rule. The safe engine broke none. The application, PostgreSQL, or Redis was forced to stop 60 times while the safe engine was running, and no accepted enrollment was lost. In the six load tests with 10,000 simulated students, the highest p95 enrollment time of the safe engine was 214 ms without the time in the queue. The target was below 500 ms.',
       limitations: [
         'All tests ran on one laptop with simulated students and without a real network. The times are not those of a real server.',
         'There is no login, so anyone who can reach the API can act as any student.',
         'The application runs as a single process.',
         'Correctness has a cost: the naive engine was faster than the safe one in all six load tests.',
+        'The engine with the unique index was not part of the load tests or the forced stops.',
         'Only the safe engine was tested with forced stops. A power failure or a broken disk was not tested.',
         'When Redis stops, the order of the queue is lost and the waiting students have to join again.',
       ],
@@ -862,6 +867,7 @@ export const projects = [
         { label: 'Technical design', href: 'https://github.com/AlGibran18/war-krs/blob/main/docs/DESIGN.md' },
         { label: 'Load tests with 10,000 simulated students', href: 'https://github.com/AlGibran18/war-krs/blob/main/docs/results/phase-7b-load.md' },
         { label: '100 smaller rushes', href: 'https://github.com/AlGibran18/war-krs/blob/main/docs/results/phase-7b-rushes.md' },
+        { label: 'Three engines and the unique index', href: 'https://github.com/AlGibran18/war-krs/blob/main/docs/results/phase-9b-rushes.md' },
         { label: 'Forced stops of the application and PostgreSQL', href: 'https://github.com/AlGibran18/war-krs/blob/main/docs/results/phase-4-crashes.md' },
         { label: 'Forced stops of Redis', href: 'https://github.com/AlGibran18/war-krs/blob/main/docs/results/phase-5a-queue.md' },
       ],

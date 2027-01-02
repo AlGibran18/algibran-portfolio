@@ -39,7 +39,7 @@ Personal portfolio of **Mochammad Fani Al Gibran**, an Informatics Engineering s
     <td width="50%" valign="top">
       <img src="docs/images/war-krs.webp" alt="Two lecture halls after the same requests: 44 students for 40 seats with the naive engine, and 40 with the safe engine">
       <h3>4. War KRS</h3>
-      <p><b>End-to-end backend developer</b> · Completed, version 1.1</p>
+      <p><b>End-to-end backend developer</b> · Completed, version 1.2</p>
       <p>A course registration simulator that keeps class quotas correct under a rush. The safe engine broke no rule in 6 load tests with 10,000 simulated students each, and lost no accepted enrollment in 60 forced stops. All tests ran on one laptop, and there is no login.</p>
       <p>Kotlin, Spring Boot, PostgreSQL, Redis, Docker, k6</p>
       <p><a href="https://github.com/AlGibran18/war-krs">Code</a> · <a href="https://algibran18.github.io/war-krs/">Live demo</a></p>
@@ -88,9 +88,9 @@ Technologies and practices I use across my projects, as listed on the site:
 | Area | Technologies |
 | --- | --- |
 | **AI and machine learning** | Python, Scikit-learn, XGBoost, PyTorch, SHAP, RAG, Semantic search, BGE-M3, ONNX Runtime, Gemini API, YOLO11n, OpenCV, Pandas, NumPy |
-| **Backend and systems** | Java, PHP, Kotlin, SQL, OOP, Spring Boot, PostgreSQL, REST API, UML, Requirements analysis |
+| **Backend and systems** | Java, PHP, Kotlin, SQL, OOP, Spring Boot, PostgreSQL, Redis, REST API, UML, Requirements analysis |
 | **Frontend** | HTML, CSS, JavaScript, React, Streamlit, Responsive Design, Figma |
-| **Tools and engineering** | Git, GitHub, Docker, GitHub Actions, MLflow, DVC, Prometheus, Grafana, FastAPI, Godot, GDScript |
+| **Tools and engineering** | Git, GitHub, Docker, GitHub Actions, MLflow, DVC, Prometheus, Grafana, k6, FastAPI, Godot, GDScript |
 
 **This website** is built with React, Vite, JavaScript, CSS, and Lucide React.
 

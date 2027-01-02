@@ -29,15 +29,15 @@
 <p class="contact"><a href="mailto:fanigibran18@gmail.com">fanigibran18@gmail.com</a> | <a href="https://www.linkedin.com/in/mochammad-fani-al-gibran-a8742b322/">LinkedIn</a> | <a href="https://github.com/AlGibran18">github.com/AlGibran18</a> | <a href="https://algibran-portfolio.vercel.app/">algibran-portfolio.vercel.app</a></p>
 
 <h2>Summary</h2>
-<p>Third-year Informatics Engineering student building machine learning and LLM systems, from data to monitoring. Built three independent projects with held-out test results, automated tests and public demos, and led a community service team of 14 students. Seeking an AI/ML or MLOps Engineer internship.</p>
+<p>Third-year Informatics Engineering student building machine learning, LLM and backend systems, from data to monitoring. Built four independent projects with automated tests and public demos, and led a community service team of 14 students. Seeking an AI/ML, MLOps or Backend Engineer internship.</p>
 
 <h2>Skills</h2>
 <p><b>Machine learning:</b> Python, scikit-learn, XGBoost, PyTorch, SHAP, Pandas, NumPy</p>
 <p><b>LLM and search:</b> RAG, semantic search, BGE-M3, ONNX Runtime, Gemini API</p>
 <p><b>MLOps:</b> MLflow, DVC, Docker, GitHub Actions, Prometheus, Grafana</p>
-<p><b>Backend and data:</b> FastAPI, Spring Boot, PostgreSQL, SQL, REST API</p>
+<p><b>Backend and data:</b> FastAPI, Spring Boot, PostgreSQL, Redis, SQL, REST API</p>
 <p><b>Frontend and analysis:</b> React, JavaScript, Streamlit, UML, requirements analysis</p>
-<p><b>Other:</b> Kotlin, Java, GDScript, Git</p>
+<p><b>Other:</b> Kotlin, Java, GDScript, Git, k6</p>
 
 <h2>Projects</h2>
 <h3>PasalKerja <span>| Independent | Dec 2026 | <a href="https://github.com/AlGibran18/pasalkerja">Code</a> | <a href="https://algibran18.github.io/pasalkerja/">Live demo</a></span></h3>
@@ -73,6 +73,15 @@
   <li>Returned a failure score, an anomaly check and a SHAP explanation in one request (median 28.8 ms).</li>
   <li>Implemented model releases with human approval, canary rollout, rollback and 300+ automated tests.</li>
   <li>Secured releases with vulnerability audits and signed provenance, and APIs with role-based keys.</li>
+</ul>
+
+<h3>War KRS <span>| Independent, AI-assisted in parts | Dec 2026 – Jan 2027 | <a href="https://github.com/AlGibran18/war-krs">Code</a> | <a href="https://algibran18.github.io/war-krs/">Live demo</a></span></h3>
+<p>Kotlin, Spring Boot, PostgreSQL, Redis, Docker, k6, GitHub Actions</p>
+<ul>
+  <li>Built a course registration simulator that keeps class quotas correct under concurrent requests, using row locks and conditional updates in PostgreSQL.</li>
+  <li>Measured 0 rule violations in 6 load tests of the safe engine, each with 10,000 simulated students, with a highest p95 of 214 ms excluding queue time.</li>
+  <li>Lost no accepted enrollments in 60 forced stops of the application, PostgreSQL or Redis with the safe engine.</li>
+  <li>Showed that a unique index alone was not enough: 99 of 100 rushes with double clicks still broke a rule, compared with 0 for the safe engine.</li>
 </ul>
 
 <h3>SAM 2 Prompt Refinement <span>| Team of three | Nov – Dec 2026 | <a href="https://github.com/RadityaRamadhanEka/P04-SAM2-PA_DL">Code</a></span></h3>
