@@ -138,6 +138,18 @@ export const charts = {
       { label: 'Run 6', value: 47, note: 'The fastest of the six runs. 95% of the enrollments took at most 47 ms.', quiet: true },
     ],
   },
+  krsPlace: {
+    title: 'Closer to the database, faster rushes',
+    subtitle: 'Duration of one rush of the safe engine in seconds, 20 connections. Lower is better.',
+    footnote: 'Median of 8 rushes with 1,000 simulated students each, on one laptop',
+    decimals: 1,
+    unit: ' s',
+    rows: [
+      { label: 'Windows, shared', value: 7.3, note: 'The application shares one process with the simulated students.', quiet: true },
+      { label: 'Windows, separate', value: 8.3, note: 'The application has its own process. This did not make it faster.', quiet: true },
+      { label: 'Docker', value: 4.2, note: 'Next to PostgreSQL. 46% faster than in the shared process, in 8 of 8 comparisons.' },
+    ],
+  },
   countingError: {
     title: 'Counting error by preprocessing',
     subtitle: 'Mean absolute error in grapes per photo, 24 test photos. Lower is better.',
